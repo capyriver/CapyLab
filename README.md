@@ -2,25 +2,38 @@
   <img src="assets/banner.svg" width="100%" alt="CapyBrowser: give any LLM a real browser" />
 </p>
 
-<h1 align="center">CapyBrowser</h1>
-
 <p align="center">
-  <strong>Give any LLM a real browser.</strong><br />
   A single-file MCP server that drives your system Chrome / Edge / Brave / Chromium over the DevTools Protocol.<br />
   No Playwright. No Selenium. No Puppeteer. One link to install.
 </p>
 
 <p align="center">
-  <a href="#en">English</a> &nbsp;·&nbsp; <a href="#zh">简体中文</a> &nbsp;·&nbsp; <a href="#ru">Русский</a> &nbsp;·&nbsp; <a href="#kk">Қазақша</a>
+  <a href="#quick-start">Quick start</a>
+  &nbsp;·&nbsp;
+  <a href="#connect-to-your-app">Setup</a>
+  &nbsp;·&nbsp;
+  <a href="#faq">FAQ</a>
+  &nbsp;·&nbsp;
+  <a href="https://github.com/capyriver">CapyRiver</a>
+  &nbsp;·&nbsp;
+  <a href="https://t.me/CapyRiver">Telegram</a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/capyriver/CapyBrowser/actions/workflows/ci.yml"><img src="https://github.com/capyriver/CapyBrowser/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
-  <img src="https://img.shields.io/badge/python-3.10%2B-C97752" alt="Python 3.10+" />
-  <img src="https://img.shields.io/badge/MCP-stdio-C97752" alt="MCP stdio" />
-  <img src="https://img.shields.io/badge/Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-supported-C97752" alt="Windows, macOS, Linux" />
-  <img src="https://img.shields.io/badge/license-MIT-C97752" alt="MIT License" />
-  <a href="https://t.me/CapyRiver"><img src="https://img.shields.io/badge/Telegram-CapyRiver-26A5E4?logo=telegram&logoColor=white" alt="Telegram" /></a>
+  <img src="https://readme-typing-svg.demolab.com/?font=JetBrains%20Mono&weight=500&size=17&duration=2800&pause=900&color=C97752&center=true&vCenter=true&width=720&height=42&lines=Give+any+LLM+a+real+browser;One+link+to+install+%E2%80%94+no+Playwright;Works+with+small+local+models+(4B);Chrome+%C2%B7+Edge+%C2%B7+Brave+%C2%B7+Chromium" alt="Give any LLM a real browser · One link to install · Works with small local models · Chrome, Edge, Brave, Chromium" />
+</p>
+
+<p align="center">
+  🌍 <a href="#en"><b>English</b></a> &nbsp;·&nbsp; <a href="#zh"><b>简体中文</b></a> &nbsp;·&nbsp; <a href="#ru"><b>Русский</b></a> &nbsp;·&nbsp; <a href="#kk"><b>Қазақша</b></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/capyriver/CapyBrowser/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/capyriver/CapyBrowser/ci.yml?branch=main&style=flat-square&label=tests&color=C97752" alt="Tests" /></a>
+  <a href="https://github.com/capyriver/CapyBrowser/stargazers"><img src="https://img.shields.io/github/stars/capyriver/CapyBrowser?style=flat-square&color=C97752" alt="Stars" /></a>
+  <img src="https://img.shields.io/badge/python-3.10%2B-C97752?style=flat-square" alt="Python 3.10+" />
+  <img src="https://img.shields.io/badge/MCP-stdio-C97752?style=flat-square" alt="MCP stdio" />
+  <img src="https://img.shields.io/badge/Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-C97752?style=flat-square" alt="Windows, macOS, Linux" />
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-C97752?style=flat-square" alt="MIT License" /></a>
 </p>
 
 ---
@@ -73,6 +86,8 @@ The model answers with `type_text(3, "admin")`, `click(5)` — and a real browse
 - **Leaves nothing behind:** the browser process tree and its temporary profile are removed on exit, Ctrl+C and `SIGTERM`; leftovers from a hard kill are cleaned up on the next start.
 - **Safe defaults:** DevTools listens on `127.0.0.1` only; `file://`, `javascript:` and `chrome://` URLs are refused (`file://` can be enabled explicitly).
 
+<a id="quick-start"></a>
+
 ### Quick start
 
 **1. Install `uv`** (a fast Python package manager; it also installs Python for you):
@@ -103,6 +118,8 @@ curl -LsSf https://astral.sh/uv/install.sh | sh
 ```
 
 Restart the app and ask: *"Search the web for the latest Python release and open the official page."*
+
+<a id="connect-to-your-app"></a>
 
 ### Connect to your app
 
@@ -248,6 +265,8 @@ Example with options: [`examples/advanced_config.json`](examples/advanced_config
 - Web pages may contain text written to manipulate AI agents (prompt injection). Do not let an agent act on bank, email or work accounts unattended.
 - More details: [SECURITY.md](SECURITY.md).
 
+<a id="faq"></a>
+
 ### FAQ
 
 <details>
@@ -350,7 +369,7 @@ browser_mcp.py          the whole server (also runnable as a single PEP 723 scri
 pyproject.toml          package metadata and the `capybrowser` command
 examples/               MCP configs for popular apps and an Ollama agent
 tests/                  pytest suite (runs on Windows, macOS and Linux in CI)
-assets/                 banner
+assets/                 banner and social preview image
 ```
 
 Before the first release the server went through more than 40,000 automated checks: fuzzing on thousands of generated and broken HTML pages, connect/disconnect and crash/kill cycles with leak and zombie-process checks, invalid arguments over the real MCP protocol, and end-to-end runs where a 4B local model completed real tasks on live websites.
@@ -1097,5 +1116,10 @@ MIT — [LICENSE](LICENSE) қараңыз. Жоба Google, Microsoft, Brave н�
 ---
 
 <p align="center">
-  Made with ☕ by <a href="https://github.com/capyriver">CapyRiver</a> · <a href="https://t.me/CapyRiver">Telegram</a> · <a href="https://capyriver.pages.dev/">Website</a>
+  If CapyBrowser is useful to you, please ⭐ <b>star the repository</b> — it helps others find it.<br />
+  <sub>Made by <a href="https://github.com/capyriver">CapyRiver</a> · <a href="https://t.me/CapyRiver">Telegram</a> · <a href="https://capyriver.pages.dev/">Website</a></sub>
+</p>
+
+<p align="center">
+  <img src="https://capsule-render.vercel.app/api?type=waving&color=0:9A4F31,55:211B19,100:0B0D10&height=100&section=footer&animation=fadeIn" alt="" width="100%" />
 </p>
