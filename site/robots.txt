@@ -1,3 +1,0 @@
-User-agent: *
-Allow: /
-Sitemap: https://capybrowser.pages.dev/sitemap.xml

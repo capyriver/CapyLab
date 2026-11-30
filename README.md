@@ -18,8 +18,6 @@
   &nbsp;·&nbsp;
   <a href="#faq"><img src="assets/icons/capy-question.svg" width="30" height="30" alt="" /> FAQ</a>
   &nbsp;·&nbsp;
-  <a href="https://capybrowser.pages.dev/"><img src="assets/icons/capy-globe.svg" width="30" height="30" alt="" /> Website</a>
-  &nbsp;·&nbsp;
   <a href="https://github.com/capyriver"><img src="assets/icons/capy-heart.svg" width="30" height="30" alt="" /> CapyRiver</a>
   &nbsp;·&nbsp;
   <a href="https://t.me/CapyRiver"><img src="assets/icons/capy-plane.svg" width="30" height="30" alt="" /> Telegram</a>
@@ -94,18 +92,6 @@ The model answers with `type_text(3, "admin")`, `click(5)` — and a real browse
 <a id="quick-start"></a>
 
 ### <img src="assets/icons/capy-rocket.svg" width="40" height="40" alt="" align="absmiddle" /> Quick start
-
-**Fastest: one line** (installs uv if needed, then the `capybrowser` command):
-
-```sh
-curl -fsSL capybrowser.pages.dev | sh      # macOS / Linux
-```
-
-```powershell
-irm capybrowser.pages.dev | iex             # Windows
-```
-
-Or step by step:
 
 **1. Install `uv`** (a fast Python package manager; it also installs Python for you):
 
@@ -501,7 +487,6 @@ pyproject.toml          package metadata and the `capybrowser` command
 examples/               MCP configs for popular apps and an Ollama agent
 tests/                  pytest suite (runs on Windows, macOS and Linux in CI)
 assets/                 banner, tagline, footer, pixel-art capybara icons, panel screenshots, social preview image
-site/                   website capybrowser.pages.dev (static, deployed to Cloudflare Pages by .github/workflows/pages.yml)
 ```
 
 Before the first release the server went through more than 40,000 automated checks: fuzzing on thousands of generated and broken HTML pages, connect/disconnect and crash/kill cycles with leak and zombie-process checks, invalid arguments over the real MCP protocol, and end-to-end runs where a 4B local model completed real tasks on live websites.
@@ -559,18 +544,6 @@ Password
 - **安全默认值**：DevTools 只监听 `127.0.0.1`；拒绝 `file://`、`javascript:`、`chrome://` 链接（`file://` 可以显式开启）。
 
 ### <img src="assets/icons/capy-rocket.svg" width="40" height="40" alt="" align="absmiddle" /> 快速开始
-
-**最快：一行命令**（如需要会先安装 uv，然后安装 `capybrowser` 命令）：
-
-```sh
-curl -fsSL capybrowser.pages.dev | sh      # macOS / Linux
-```
-
-```powershell
-irm capybrowser.pages.dev | iex             # Windows
-```
-
-或者逐步安装：
 
 **1. 安装 `uv`**（快速的 Python 包管理器，也会自动为你安装 Python）：
 
@@ -889,18 +862,6 @@ Password
 - **Безопасные настройки по умолчанию:** DevTools слушает только `127.0.0.1`; ссылки `file://`, `javascript:` и `chrome://` запрещены (`file://` можно включить явно).
 
 ### <img src="assets/icons/capy-rocket.svg" width="40" height="40" alt="" align="absmiddle" /> Быстрый старт
-
-**Быстрее всего — одна строка** (поставит uv, если его нет, и команду `capybrowser`):
-
-```sh
-curl -fsSL capybrowser.pages.dev | sh      # macOS / Linux
-```
-
-```powershell
-irm capybrowser.pages.dev | iex             # Windows
-```
-
-Или по шагам:
 
 **1. Установите `uv`** (быстрый менеджер пакетов Python; он сам поставит и Python):
 
@@ -1333,18 +1294,6 @@ Password
 - **Қауіпсіз әдепкі баптаулар:** DevTools тек `127.0.0.1` мекенжайын тыңдайды; `file://`, `javascript:` және `chrome://` сілтемелеріне тыйым салынған (`file://` анық түрде қосуға болады).
 
 ### <img src="assets/icons/capy-rocket.svg" width="40" height="40" alt="" align="absmiddle" /> Жылдам бастау
-
-**Ең жылдамы — бір жол** (қажет болса uv, содан кейін `capybrowser` командасын орнатады):
-
-```sh
-curl -fsSL capybrowser.pages.dev | sh      # macOS / Linux
-```
-
-```powershell
-irm capybrowser.pages.dev | iex             # Windows
-```
-
-Немесе қадам бойынша:
 
 **1. `uv` орнатыңыз** (Python үшін жылдам пакет менеджері; Python-ды да өзі орнатады):
 
