@@ -1567,7 +1567,7 @@ MIT — [LICENSE](LICENSE) қараңыз. Жоба Google, Microsoft, Brave н�
 
 <p align="center">
   If CapyBrowser is useful to you, please ⭐ <b>star the repository</b> — it helps others find it.<br />
-  <sub>Made by <a href="https://github.com/capyriver">CapyRiver</a> · <a href="https://t.me/CapyRiver">Telegram</a> · <a href="https://capyriver.pages.dev/">Website</a></sub>
+  <sub>Made by <a href="https://github.com/capyriver">CapyRiver</a> · <a href="https://t.me/CapyRiver">Telegram</a></sub>
 </p>
 
 <p align="center">
