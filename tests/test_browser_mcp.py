@@ -599,6 +599,7 @@ def test_connectors_end_to_end(base, tmp_path, http_connector):
         listing = await call("list_connectors")
         assert "local [stdio]" in listing and "remote [streamable-http]" in listing
         found = await call("find_tools", {"query": "отправить письмо"})
+        assert "Use only the name before '('" in found.splitlines()[0]
         assert found.splitlines()[1].startswith("local.send_email(to: string, subject: string, body?: string)")
         assert (await call("find_tools", {"query": "github issue"})).splitlines()[1].startswith("remote.create_issue(")
         assert "local.list_tasks" in (await call("find_tools", {"query": "задачи"}))

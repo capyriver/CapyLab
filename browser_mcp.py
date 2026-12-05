@@ -1891,7 +1891,7 @@ def build_server():
     @mcp.tool()
     async def type_text(element_id: int, text: str, submit: bool = False) -> str:
         """Type text into the input field with this [id] (replaces its content; also picks options in a select).
-        Set submit=true to press Enter afterwards (e.g. to run a search)."""
+        For a dropdown, pass the option's visible label in text. Keep submit=false unless the user requested sending the form."""
         return await tool_type_text(element_id, text, submit)
 
     @mcp.tool()
@@ -1912,12 +1912,12 @@ def build_server():
     @mcp.tool()
     async def find_tools(query: str = "", connector: str | None = None, limit: int = 8) -> str:
         """Find connector tools by what you need (English or Russian, e.g. 'send email', 'задачи').
-        Returns tool names with arguments; then use call_tool."""
+        Returns signatures. For call_tool, use only the qualified name before the parentheses."""
         return await tool_find_tools(query, connector, limit)
 
     @mcp.tool()
     async def call_tool(tool: str, arguments: dict | str | None = None) -> str:
-        """Run a connector tool found with find_tools. tool = 'connector.tool', arguments = JSON object."""
+        """Run a connector tool found with find_tools. Pass 'connector.tool' with no parentheses; put arguments in a separate JSON object."""
         return await tool_call_tool(tool, arguments)
 
     return mcp
@@ -2842,7 +2842,8 @@ class Router:
         lines = [_signature(f"{c}.{t.name}", t) for _, c, t in scored[:limit]]
         out = []
         if lines:
-            out.append(f"Tools for '{_cut(query, 60)}' (arg? = optional). Call with call_tool(tool, arguments):")
+            out.append(f"Tools for '{_cut(query, 60)}' (arg? = optional). Call with call_tool(tool, arguments). "
+                       "Use only the name before '(' for the tool field:")
             out += lines
             if len(scored) > limit:
                 out.append(f"(+{len(scored) - limit} more; refine the query)")
