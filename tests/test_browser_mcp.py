@@ -213,6 +213,16 @@ def test_enter_submits_without_button(run, base):
 
 
 @needs_browser
+def test_trailing_newline_does_not_submit_without_opt_in(run, base):
+    out = run(bm.tool_open_url(base + "/form2"))
+    out = run(bm.tool_type_text(eid(out, '"First"'), "one\n", submit=False))
+    assert f"URL: {base}/form2" in out
+    assert "a=one" not in out
+    out = run(bm.tool_type_text(eid(out, '"First"'), "one", submit=True))
+    assert "a=one" in out
+
+
+@needs_browser
 def test_spa_and_masks(run, base):
     out = run(bm.tool_open_url(base + "/spa"))
     out = run(bm.tool_type_text(eid(out, '"Controlled"'), "abc"))
