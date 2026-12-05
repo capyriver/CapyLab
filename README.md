@@ -44,6 +44,16 @@
 
 ## English
 
+### <img src="assets/icons/capy-rocket.svg" width="28" height="28" alt="" align="absmiddle" /> Start here: your first browser task
+
+**What it does:** CapyBrowser is the bridge between an AI chat and the browser on your computer. The model decides what to do; CapyBrowser opens pages and returns a compact view of the visible text and controls. It’s not a model or a separate browser.
+
+**Quick start:** Install `uv` and make sure Chrome, Edge, Brave or Chromium is installed. Add the configuration from [Quick start](#quick-start) to your MCP client, then restart the client.
+
+**Try it:** Ask: “Open the official Python downloads page and tell me which installer I need for Windows.” Start with a read-only task so you can check what the model saw.
+
+**Good to know:** If no browser tools appear, check that the client loaded the MCP entry. If the browser doesn’t open, check browser detection in the [control panel](#control-panel). Local and cloud models can both use the bridge, but a cloud model receives the page content you pass to it.
+
 ### <img src="assets/icons/capy-window.svg" width="40" height="40" alt="" align="absmiddle" /> What is it?
 
 CapyBrowser is an [MCP](https://modelcontextprotocol.io) server. You plug it into an AI app (Claude Desktop, Claude Code, Cursor, VS Code, LM Studio, your own Ollama agent…) and the model gets a browser it can actually use: search the web, open pages, read them, click buttons, fill in forms, scroll and go back.
@@ -501,6 +511,16 @@ MIT — see [LICENSE](LICENSE). Not affiliated with Google, Microsoft, Brave or 
 
 ## 简体中文
 
+### <img src="assets/icons/capy-rocket.svg" width="28" height="28" alt="" align="absmiddle" /> 从这里开始：第一个浏览任务
+
+**用途:** CapyBrowser 将 AI 聊天客户端连接到电脑上的浏览器。模型决定下一步，CapyBrowser 打开页面，并返回精简的可见文字与控件。它既不是模型，也不另装一套浏览器。
+
+**快速开始:** 安装 `uv`，并确认已安装 Chrome、Edge、Brave 或 Chromium。把[快速开始](#quick-start)中的配置加入 MCP 客户端，然后重启客户端。
+
+**试试看:** 试着问：“打开 Python 官方下载页面，告诉我 Windows 应该下载哪个安装包。”先从只读任务开始，方便核对模型实际看到的内容。
+
+**注意事项:** 找不到浏览器工具？确认客户端加载了 MCP 配置。浏览器未启动？在[控制面板](#control-panel)检查浏览器检测。本地和云端模型都可以使用，但传给云端模型的页面内容会离开本机。
+
 ### <img src="assets/icons/capy-window.svg" width="40" height="40" alt="" align="absmiddle" /> 这是什么？
 
 CapyBrowser 是一个 [MCP](https://modelcontextprotocol.io) 服务器。把它接入 AI 应用（Claude Desktop、Claude Code、Cursor、VS Code、LM Studio、你自己的 Ollama 智能体……），模型就能真正使用浏览器：搜索网页、打开页面、阅读内容、点击按钮、填写表单、滚动和后退。
@@ -818,6 +838,16 @@ MIT，见 [LICENSE](LICENSE)。本项目与 Google、Microsoft、Brave、Anthrop
 <a id="ru"></a>
 
 ## Русский
+
+### <img src="assets/icons/capy-rocket.svg" width="28" height="28" alt="" align="absmiddle" /> С чего начать: первая задача в браузере
+
+**Что это:** CapyBrowser соединяет ИИ-чат с браузером на твоём компьютере. Модель решает, что делать, а CapyBrowser открывает страницы и отдаёт ей короткий список видимого текста и элементов. Это не модель и не отдельный браузер.
+
+**Быстрый старт:** Установи `uv` и проверь, что есть Chrome, Edge, Brave или Chromium. Добавь конфигурацию из [быстрого старта](#quick-start) в свой MCP-клиент и перезапусти его.
+
+**На практике:** Попробуй: «Открой официальную страницу Python и скажи, какой установщик выбрать для Windows». Начни с задачи без изменений на сайте, чтобы сверить, что увидела модель.
+
+**Что важно:** Нет инструментов браузера? Проверь, загрузил ли клиент MCP-конфигурацию. Не открывается браузер? Посмотри, обнаружен ли он в [панели управления](#control-panel). Инструмент работает и с локальными, и с облачными моделями, но облачная модель получает переданный ей текст страницы.
 
 ### <img src="assets/icons/capy-window.svg" width="40" height="40" alt="" align="absmiddle" /> Что это?
 
@@ -1250,6 +1280,16 @@ MIT — см. [LICENSE](LICENSE). Проект не связан с Google, Micr
 <a id="kk"></a>
 
 ## Қазақша
+
+### <img src="assets/icons/capy-rocket.svg" width="28" height="28" alt="" align="absmiddle" /> Осы жерден бастаңыз: браузердегі алғашқы тапсырма
+
+**Не істейді:** CapyBrowser AI чат пен компьютеріңіздегі браузерді байланыстырады. Модель не істеу керегін таңдайды, ал CapyBrowser бетті ашып, көрінетін мәтін мен басқару элементтерін ықшам түрде қайтарады. Бұл жеке модель де, бөлек браузер де емес.
+
+**Жылдам бастау:** `uv` орнатып, Chrome, Edge, Brave немесе Chromium барын тексеріңіз. [Жылдам бастау](#quick-start) бөліміндегі конфигурацияны MCP клиентіне қосып, клиентті қайта іске қосыңыз.
+
+**Мысал:** «Python-ның ресми жүктеу бетін ашып, Windows үшін қай орнатқышты таңдау керегін айт» деп сұрап көріңіз. Модельдің не көргенін тексеру үшін алдымен сайтта өзгеріс жасамайтын тапсырма беріңіз.
+
+**Ескеріңіз:** Браузер құралдары көрінбесе, клиент MCP конфигурациясын жүктегенін тексеріңіз. Браузер ашылмаса, [басқару панелінен](#control-panel) браузердің табылғанын қараңыз. Жергілікті де, бұлттық та модельдер қолданылады, бірақ бұлттық модельге берілген бет мәтіні құрылғыдан тыс жіберіледі.
 
 ### <img src="assets/icons/capy-window.svg" width="40" height="40" alt="" align="absmiddle" /> Бұл не?
 
