@@ -43,7 +43,7 @@ wheels = [
 ]
 
 [[package]]
-name = "capybrowser"
+name = "capylab"
 source = { editable = "." }
 dependencies = [
     { name = "httpx" },

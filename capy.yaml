@@ -1,8 +1,8 @@
-# capy.yaml - CapyBrowser config: browser settings + extra MCP servers ("connectors").
-# Your AI app starts only CapyBrowser. The model gets the 6 browser tools plus three
+# capy.yaml - CapyLab config: browser settings + extra MCP servers ("connectors").
+# Your AI app starts only CapyLab. The model gets the 6 browser tools plus three
 # router tools (list_connectors, find_tools, call_tool) that reach every connector below.
 # The file is re-read automatically when it changes. Docs:
-# https://github.com/capyriver/CapyBrowser#capyyaml
+# https://github.com/capyriver/CapyLab#capyyaml
 
 browser:
   headed: false              # true = show the browser window
@@ -10,7 +10,7 @@ browser:
   max_chars: 3500            # max size of any tool response
   nav_timeout: 25            # seconds to wait for a page to load
   allow_local_files: false   # allow file:// URLs
-  # profile_dir: ~/.capybrowser/profile   # keep cookies/logins between runs (default: temporary profile)
+  # profile_dir: ~/.capylab/profile   # keep cookies/logins between runs (default: temporary profile)
   # browser: /path/to/chrome              # a specific browser executable
 
 # env_file: .env             # KEY=VALUE file next to capy.yaml (loaded automatically if present)

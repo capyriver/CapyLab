@@ -25,4 +25,4 @@ jobs:
       - name: Tests (real system Chrome)
         run: uv run --extra dev pytest -q
       - name: CLI smoke
-        run: uv run capybrowser --version
+        run: uv run capylab --version
