@@ -1,9 +1,9 @@
 {
   "mcpServers": {
-    "capybrowser": {
+    "capylab": {
       "command": "uvx",
       "args": [
-        "--from", "git+https://github.com/capyriver/CapyBrowser", "capybrowser",
+        "--from", "git+https://github.com/capyriver/CapyLab", "capylab",
         "--config", "/path/to/capy.yaml",
         "--headed",
         "--lang", "ru-RU",

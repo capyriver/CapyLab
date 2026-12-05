@@ -1,4 +1,4 @@
-"""CapyBrowser test suite: pure units, real-browser integration and an MCP stdio smoke test.
+"""CapyLab test suite: pure units, real-browser integration and an MCP stdio smoke test.
 
     uv run --extra dev pytest -q
 Browser tests are skipped automatically when no Chromium-based browser is installed.
@@ -413,6 +413,7 @@ async def _session_call(cfg_path, scenario, extra_args=()):
     from mcp.client.stdio import stdio_client
 
     env = dict(os.environ)
+    env.pop("CAPYLAB_CONFIG", None)
     env.pop("CAPYBROWSER_CONFIG", None)
     params = StdioServerParameters(command=sys.executable, args=[str(ROOT / "browser_mcp.py"), "--config", str(cfg_path), *extra_args],
                                    env=env)
@@ -451,6 +452,7 @@ def test_capy_yaml_template_is_valid(tmp_path, monkeypatch):
 
 def test_config_defaults_empty_and_missing(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
+    monkeypatch.delenv("CAPYLAB_CONFIG", raising=False)
     monkeypatch.delenv("CAPYBROWSER_CONFIG", raising=False)
     monkeypatch.setenv("HOME", str(tmp_path))
     monkeypatch.setenv("USERPROFILE", str(tmp_path))
@@ -546,7 +548,7 @@ def test_find_tools_ranking_ru_en():
 
 
 def test_oauth_storage_and_callback(tmp_path, monkeypatch):
-    monkeypatch.setenv("CAPYBROWSER_HOME", str(tmp_path))
+    monkeypatch.setenv("CAPYLAB_HOME", str(tmp_path))
     from mcp.shared.auth import OAuthToken
 
     st = bm._FileTokenStorage("notion", "https://example.com/mcp", {"client_id": "abc", "redirect_uris": ["http://127.0.0.1:1/callback"]})
@@ -739,6 +741,7 @@ def test_check_and_bad_config_cli(tmp_path):
 
 def test_works_without_config(tmp_path):
     env = dict(os.environ, HOME=str(tmp_path), USERPROFILE=str(tmp_path))
+    env.pop("CAPYLAB_CONFIG", None)
     env.pop("CAPYBROWSER_CONFIG", None)
     proc = subprocess.Popen([sys.executable, str(ROOT / "browser_mcp.py")], cwd=tmp_path, env=env, stdin=subprocess.PIPE,
                             stdout=subprocess.PIPE, stderr=subprocess.PIPE)
@@ -789,7 +792,7 @@ def test_config_state_reload_unit(tmp_path):
         bm._CONFIG["max_chars"], bm.NAV_TIMEOUT = old_max, old_nav
 
 
-# --------------------------------------------------------------------------- web panel: capybrowser ui
+# --------------------------------------------------------------------------- web panel: capylab ui
 
 def test_capyfile_edits_keep_comments(tmp_path):
     f = tmp_path / "capy.yaml"
@@ -1014,9 +1017,9 @@ def test_ui_crud_env_config_preview(base, tmp_path):
         # ready-made chat configs
         chat = {c["id"]: c for c in ui.api("GET", "/api/chat")["configs"]}
         assert set(chat) == {"lmstudio", "claude", "codex", "cursor", "openwebui", "ollama"}
-        mcp = json.loads(chat["lmstudio"]["text"])["mcpServers"]["capybrowser"]
+        mcp = json.loads(chat["lmstudio"]["text"])["mcpServers"]["capylab"]
         assert str(cfg) in mcp["args"] and (os.path.isabs(mcp["command"]) or mcp["command"] == "uv")
-        assert chat["codex"]["text"].startswith("[mcp_servers.capybrowser]") and str(cfg).replace("\\", "\\\\") in chat["codex"]["text"]
+        assert chat["codex"]["text"].startswith("[mcp_servers.capylab]") and str(cfg).replace("\\", "\\\\") in chat["codex"]["text"]
     finally:
         assert ui.stop() == 0
 
@@ -1049,9 +1052,40 @@ def test_ui_creates_template_when_missing(tmp_path):
     proc = subprocess.Popen([sys.executable, str(ROOT / "browser_mcp.py"), "ui", "--config", str(target), "--no-open", "--port", "0"],
                             stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     try:
-        assert "CapyBrowser UI" in proc.stdout.readline().decode()
+        assert "CapyLab UI" in proc.stdout.readline().decode()
         assert "created from template" in proc.stdout.readline().decode()
         assert target.read_text(encoding="utf-8") == bm.CAPY_YAML_TEMPLATE
     finally:
         proc.terminate()
         proc.wait(30)
+
+
+def test_brand_config_variable_precedes_legacy(tmp_path, monkeypatch):
+    legacy = tmp_path / "legacy.yaml"
+    current = tmp_path / "current.yaml"
+    legacy.touch()
+    current.touch()
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.delenv("CAPYLAB_CONFIG", raising=False)
+    monkeypatch.setenv("CAPYBROWSER_CONFIG", str(legacy))
+    assert bm.find_config(None) == str(legacy)
+    monkeypatch.setenv("CAPYLAB_CONFIG", str(current))
+    assert bm.find_config(None) == str(current)
+    assert bm.find_config(str(legacy)) == str(legacy)
+
+
+def test_oauth_state_survives_rebrand(tmp_path, monkeypatch):
+    for name in ("CAPYLAB_HOME", "CAPYBROWSER_HOME"):
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.setenv("USERPROFILE", str(tmp_path))
+    (tmp_path / ".capybrowser" / "oauth").mkdir(parents=True)
+
+    def get_path():
+        return Path(bm._FileTokenStorage("demo", "https://example.test/mcp", None).path)
+
+    assert get_path().parent == tmp_path / ".capybrowser" / "oauth"
+    (tmp_path / ".capylab").mkdir()
+    assert get_path().parent == tmp_path / ".capylab" / "oauth"
+    monkeypatch.setenv("CAPYLAB_HOME", str(tmp_path / "custom"))
+    assert get_path().parent == tmp_path / "custom" / "oauth"

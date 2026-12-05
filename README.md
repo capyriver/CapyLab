@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/banner.svg" width="100%" alt="CapyBrowser: give any LLM a real browser" />
+  <img src="assets/banner.svg" width="100%" alt="CapyLab: give any LLM a real browser" />
 </p>
 
 <p align="center">
@@ -32,7 +32,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/tested-Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-C97752?style=flat-square" alt="Tested on Windows, macOS, Linux" />
+  <img src="https://img.shields.io/badge/CI-Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-C97752?style=flat-square" alt="CI for Windows, macOS, Linux" />
   <img src="https://img.shields.io/badge/python-3.10%2B-C97752?style=flat-square" alt="Python 3.10+" />
   <img src="https://img.shields.io/badge/MCP-stdio-C97752?style=flat-square" alt="MCP stdio" />
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-C97752?style=flat-square" alt="MIT License" /></a>
@@ -46,7 +46,7 @@
 
 ### <img src="assets/icons/capy-rocket.svg" width="28" height="28" alt="" align="absmiddle" /> Start here: your first browser task
 
-**What it does:** CapyBrowser is the bridge between an AI chat and the browser on your computer. The model decides what to do; CapyBrowser opens pages and returns a compact view of the visible text and controls. It’s not a model or a separate browser.
+**What it does:** CapyLab connects an MCP client to a separate Chromium browser session on your computer. It sends back visible text and numbered controls instead of a full HTML dump. The repo contains the single-file server, the local control panel (`capylab ui`), connector configuration, client examples and tests. The panel runs on your own computer; there is no hosted project site.
 
 **Quick start:** Install `uv` and make sure Chrome, Edge, Brave or Chromium is installed. Add the configuration from [Quick start](#quick-start) to your MCP client, then restart the client.
 
@@ -56,7 +56,7 @@
 
 ### <img src="assets/icons/capy-window.svg" width="40" height="40" alt="" align="absmiddle" /> What is it?
 
-CapyBrowser is an [MCP](https://modelcontextprotocol.io) server. You plug it into an AI app (Claude Desktop, Claude Code, Cursor, VS Code, LM Studio, your own Ollama agent…) and the model gets a browser it can actually use: search the web, open pages, read them, click buttons, fill in forms, scroll and go back.
+CapyLab is an [MCP](https://modelcontextprotocol.io) server. You plug it into an AI app (Claude Desktop, Claude Code, Cursor, VS Code, LM Studio, your own Ollama agent…) and the model gets a browser it can actually use: search the web, open pages, read them, click buttons, fill in forms, scroll and go back.
 
 It was built for **small local models** first. Every page is compressed into a short, clean view — visible text plus a numbered list of clickable elements — capped at about 3,500 characters, so even a 4B model on a laptop can browse without drowning in HTML.
 
@@ -77,9 +77,9 @@ Password
 
 The model answers with `type_text(3, "admin")`, `click(5)` — and a real browser does it.
 
-### <img src="assets/icons/capy-chart.svg" width="40" height="40" alt="" align="absmiddle" /> Why CapyBrowser
+### <img src="assets/icons/capy-chart.svg" width="40" height="40" alt="" align="absmiddle" /> Why CapyLab
 
-| | CapyBrowser | Typical browser MCP servers |
+| | CapyLab | Typical browser MCP servers |
 |---|---|---|
 | Install | one link, `uvx` downloads everything | Node + Playwright + ~300 MB of bundled browsers |
 | Browser | the Chrome / Edge / Brave / Chromium you already have | a separate downloaded Chromium |
@@ -90,7 +90,7 @@ The model answers with `type_text(3, "admin")`, `click(5)` — and a real browse
 ### <img src="assets/icons/capy-bolt.svg" width="40" height="40" alt="" align="absmiddle" /> Features
 
 - **6 browser tools:** `web_search`, `open_url`, `click`, `type_text`, `scroll`, `go_back` — plus 3 router tools (`list_connectors`, `find_tools`, `call_tool`) for every other MCP server you add in [capy.yaml](#capyyaml).
-- **Control panel:** `capybrowser ui` — a local, offline web panel to add connectors from templates, test their tools, manage secrets, preview what the model sees and copy configs for your chat app ([details](#control-panel)).
+- **Control panel:** `capylab ui` — a local, offline web panel to add connectors from templates, test their tools, manage secrets, preview what the model sees and copy configs for your chat app ([details](#control-panel)).
 - **Finds your browser automatically** on Windows, macOS and Linux (Chrome, Edge, Brave, Chromium, Vivaldi; stable, beta, dev, Canary, Snap, Flatpak).
 - **Lazy start:** the browser launches on the first tool call, on a free port, with a fresh temporary profile. Your normal profile, passwords and cookies are never touched.
 - **Works on modern sites:** real mouse and keyboard events through CDP, with verified fallbacks for React/Vue inputs, input masks (phones, cards, dates), overlays, custom checkboxes, shadow DOM, scroll containers and infinite feeds.
@@ -117,14 +117,14 @@ curl -LsSf https://astral.sh/uv/install.sh | sh
 
 **2. Have Chrome, Edge, Brave or Chromium installed.** Windows already ships with Edge, so on Windows there is nothing to do.
 
-**3. Add CapyBrowser to your AI app.** This is the whole server — a single link:
+**3. Add CapyLab to your AI app.** This is the whole server — a single link:
 
 ```json
 {
   "mcpServers": {
-    "capybrowser": {
+    "capylab": {
       "command": "uvx",
-      "args": ["--from", "git+https://github.com/capyriver/CapyBrowser", "capybrowser"]
+      "args": ["--from", "git+https://github.com/capyriver/CapyLab", "capylab"]
     }
   }
 }
@@ -134,26 +134,21 @@ Restart the app and ask: *"Search the web for the latest Python release and open
 
 <a id="control-panel"></a>
 
-### <img src="assets/icons/capy-sliders.svg" width="40" height="40" alt="" align="absmiddle" /> Control panel: `capybrowser ui`
+### <img src="assets/icons/capy-sliders.svg" width="40" height="40" alt="" align="absmiddle" /> Control panel: `capylab ui`
 
 A local web panel for everything in `capy.yaml` — no YAML editing needed. It runs on your computer only, works fully offline and is built into the same single file.
 
 ```bash
-uvx --from git+https://github.com/capyriver/CapyBrowser capybrowser ui     # or: uv run browser_mcp.py ui
-capybrowser ui --config ~/.capy.yaml --port 8765 --no-open
+uvx --from git+https://github.com/capyriver/CapyLab capylab ui     # or: uv run browser_mcp.py ui
+capylab ui --config ~/.capy.yaml --port 8765 --no-open
 ```
-
-<p align="center">
-  <img src="assets/ui-hub.png" width="49%" alt="CapyBrowser control panel: connectors" />
-  <img src="assets/ui-preview.png" width="49%" alt="CapyBrowser control panel: how the model sees a page" />
-</p>
 
 - **Connectors** — cards with live status (`ready`, `connected`, `needs auth`, `missing env`, `disabled`, `error`), an on/off switch, **Test & tools** (connect, see every tool with its arguments and run it with JSON arguments), **Authorize** for OAuth servers, **Edit** and **Delete**. **+ Add connector** offers templates: any remote MCP server (URL + OAuth / Bearer — Gmail / Google Workspace, Zapier, Composio, Cloudflare…), one-click Cloudflare, Linear and Sentry (OAuth), GitHub, Notion, Filesystem, PostgreSQL, SQLite, custom stdio and custom http/sse.
 - **Browser & LLM preview** — all browser options (headed, language, `max_chars` with 4B / 8B / 32B presets, page timeout, profile folder, browser path) and a sandbox that shows **exactly what the model receives** for any URL or search, with character and token counts; click, type, scroll and go back right from the panel.
 - **Config & secrets** — every `${VAR}` used in `capy.yaml` with its status; values you enter are written to `.env` next to the config (mode 600, added to `.gitignore`) and are never sent back to the page. A `capy.yaml` editor with **Validate** and **Save** that refuses a broken file.
 - **Connect to chat** — copy-ready configs with absolute paths for LM Studio, Claude Desktop, Codex CLI, Cursor, Open WebUI (via mcpo) and the Python Ollama agent.
 
-Every change is saved to `capy.yaml` (comments are kept) and a running CapyBrowser picks it up automatically. Options: `--config PATH` (default `./capy.yaml`, then `~/.capy.yaml`; a commented template is created if none exists), `--host` (default `127.0.0.1`), `--port` (default `8765`; a free port is used if it is busy), `--no-open`. Stop with Ctrl+C.
+Every change is saved to `capy.yaml` (comments are kept) and a running CapyLab picks it up automatically. Options: `--config PATH` (default `./capy.yaml`, then `~/.capy.yaml`; a commented template is created if none exists), `--host` (default `127.0.0.1`), `--port` (default `8765`; a free port is used if it is busy), `--no-open`. Stop with Ctrl+C.
 
 **Security.** The panel listens on `127.0.0.1` only. The link printed in the terminal contains a one-time session key; the page and every API call require it (`X-Capy-Token`), and requests with a foreign `Origin` or `Host` are rejected, so websites open in your browser cannot reach the panel (CSRF / DNS rebinding). A strict Content-Security-Policy is set and all data is rendered as text.
 
@@ -161,13 +156,13 @@ Every change is saved to `capy.yaml` (comments are kept) and a running CapyBrows
 
 ### <img src="assets/icons/capy-orange.svg" width="40" height="40" alt="" align="absmiddle" /> capy.yaml — one file: browser + all your MCP servers
 
-`capy.yaml` is CapyBrowser's config file: browser settings plus **any other MCP servers** ("connectors"). Your AI app starts only CapyBrowser, and the model gets a small, fixed set of tools: the 6 browser tools and 3 router tools that reach every connector. Fifty connector tools do not have to be squeezed into a small model's context.
+`capy.yaml` is CapyLab's config file: browser settings plus **any other MCP servers** ("connectors"). Your AI app starts only CapyLab, and the model gets a small, fixed set of tools: the 6 browser tools and 3 router tools that reach every connector. Fifty connector tools do not have to be squeezed into a small model's context.
 
 ```yaml
 browser:
   lang: en-US
   max_chars: 3500
-  # profile_dir: ~/.capybrowser/profile
+  # profile_dir: ~/.capylab/profile
 mcp_servers:
   time:
     command: uvx
@@ -197,8 +192,8 @@ call_tool("github.create_issue", {"owner": "me", "repo": "app", "title": "Bug"})
 **1. Create the file** (or copy [`capy.yaml`](capy.yaml) from this repository):
 
 ```bash
-uvx --from git+https://github.com/capyriver/CapyBrowser capybrowser init ~/.capy.yaml
-uvx --from git+https://github.com/capyriver/CapyBrowser capybrowser check --connect   # validate and test the connectors
+uvx --from git+https://github.com/capyriver/CapyLab capylab init ~/.capy.yaml
+uvx --from git+https://github.com/capyriver/CapyLab capylab check --connect   # validate and test the connectors
 ```
 
 **2. Point your app to it.** Add `--config` and the path to the `args`. If the file is `~/.capy.yaml` (or `./capy.yaml`), it is found automatically and this step can be skipped.
@@ -206,9 +201,9 @@ uvx --from git+https://github.com/capyriver/CapyBrowser capybrowser check --conn
 ```json
 {
   "mcpServers": {
-    "capybrowser": {
+    "capylab": {
       "command": "uvx",
-      "args": ["--from", "git+https://github.com/capyriver/CapyBrowser", "capybrowser",
+      "args": ["--from", "git+https://github.com/capyriver/CapyLab", "capylab",
                "--config", "/path/to/capy.yaml"]
     }
   }
@@ -227,19 +222,19 @@ uvx --from git+https://github.com/capyriver/CapyBrowser capybrowser check --conn
 
 - **Local (stdio):** `command`, `args`, `env`, `cwd` — the same format as `claude_desktop_config.json`.
 - **Remote:** `type: streamable-http` (or `sse`), `url`, optional `headers`.
-- **Auth:** `auth: {type: bearer, token: ${TOKEN}}`, or `auth: {type: oauth}` for OAuth 2.0 + PKCE: on first use your browser opens the provider's sign-in page; tokens are stored in `~/.capybrowser/oauth/` (file mode 600) and refreshed automatically. Optional: `client_id`, `client_secret`, `scopes`, `redirect_port` (default 33418).
+- **Auth:** `auth: {type: bearer, token: ${TOKEN}}`, or `auth: {type: oauth}` for OAuth 2.0 + PKCE: on first use your browser opens the provider's sign-in page; tokens are stored in `~/.capylab/oauth/` (file mode 600) and refreshed automatically. Optional: `client_id`, `client_secret`, `scopes`, `redirect_port` (default 33418).
 - **Also:** `description` (helps `find_tools`), `enabled: false`, `timeout` (seconds, default 120).
 
 **Secrets.** Write `${VAR}` instead of tokens. Values come from the environment or from a `.env` file next to `capy.yaml` (`KEY=value` lines; another name can be set with `env_file:`). `.env` is in `.gitignore`. Configured secrets and common token formats are masked in every connector answer and in the logs.
 
 **Good to know**
 
-- Lookup order: `--config`, `CAPYBROWSER_CONFIG`, `./capy.yaml`, `~/.capy.yaml`. Without a file, CapyBrowser runs the browser only.
+- Lookup order: `--config`, `CAPYLAB_CONFIG`, `./capy.yaml`, `~/.capy.yaml`. Without a file, CapyLab runs the browser only.
 - `browser` options: `headed`, `browser` (path), `lang`, `max_chars`, `nav_timeout`, `profile_dir`, `allow_local_files`. Command-line flags win over the file. Browser launch options apply from the next page opened.
 - A broken edit does not break a running server: the last valid config stays active and `list_connectors` shows the error.
 - Typos are not silently ignored: unknown sections or options, wrong types and invalid YAML are reported with the exact field.
 - A connector that fails to start is reported by `list_connectors`; the browser and the other connectors keep working.
-- All connector processes are stopped together with CapyBrowser (exit, Ctrl+C, `SIGTERM`, `SIGHUP`, `SIGBREAK`).
+- All connector processes are stopped together with CapyLab (exit, Ctrl+C, `SIGTERM`, `SIGHUP`, `SIGBREAK`).
 
 <a id="connect-to-your-app"></a>
 
@@ -260,9 +255,9 @@ Paste the JSON from the quick start (merge it into an existing `mcpServers` bloc
 <summary><b>Claude Code</b></summary>
 
 ```bash
-claude mcp add capybrowser -- uvx --from git+https://github.com/capyriver/CapyBrowser capybrowser
+claude mcp add capylab -- uvx --from git+https://github.com/capyriver/CapyLab capylab
 # available in every project:
-claude mcp add -s user capybrowser -- uvx --from git+https://github.com/capyriver/CapyBrowser capybrowser
+claude mcp add -s user capylab -- uvx --from git+https://github.com/capyriver/CapyLab capylab
 ```
 </details>
 
@@ -280,10 +275,10 @@ Create `.vscode/mcp.json` — note the key is `servers`, not `mcpServers`:
 ```json
 {
   "servers": {
-    "capybrowser": {
+    "capylab": {
       "type": "stdio",
       "command": "uvx",
-      "args": ["--from", "git+https://github.com/capyriver/CapyBrowser", "capybrowser"]
+      "args": ["--from", "git+https://github.com/capyriver/CapyLab", "capylab"]
     }
   }
 }
@@ -308,20 +303,20 @@ Any client that can start a **stdio** MCP server works.
 `~/.codex/config.toml`:
 
 ```toml
-[mcp_servers.capybrowser]
+[mcp_servers.capylab]
 command = "uvx"
-args = ["--from", "git+https://github.com/capyriver/CapyBrowser", "capybrowser"]
+args = ["--from", "git+https://github.com/capyriver/CapyLab", "capylab"]
 ```
 </details>
 
 <details>
 <summary><b>Ollama and other local models</b></summary>
 
-Ollama itself does not speak MCP, so the repository includes a ready-made agent, [`examples/ollama_agent.py`](examples/ollama_agent.py), that connects any Ollama model with tool calling to CapyBrowser:
+Ollama itself does not speak MCP, so the repository includes a ready-made agent, [`examples/ollama_agent.py`](examples/ollama_agent.py), that connects any Ollama model with tool calling to CapyLab:
 
 ```bash
 ollama pull qwen3:4b-instruct
-uv run https://raw.githubusercontent.com/capyriver/CapyBrowser/main/examples/ollama_agent.py "Open https://news.ycombinator.com and tell me the top story"
+uv run https://raw.githubusercontent.com/capyriver/CapyLab/main/examples/ollama_agent.py "Open https://news.ycombinator.com and tell me the top story"
 ```
 
 Set `OLLAMA_MODEL` to use another model (Qwen 3, Llama 3.1+, Mistral, Gemma 3 and other models with tool support).
@@ -331,19 +326,19 @@ Set `OLLAMA_MODEL` to use another model (Qwen 3, Llama 3.1+, Mistral, Gemma 3 an
 
 ```bash
 # Run without installing (always the latest version from GitHub)
-uvx --from git+https://github.com/capyriver/CapyBrowser capybrowser
+uvx --from git+https://github.com/capyriver/CapyLab capylab
 
-# Install the `capybrowser` command permanently
-uv tool install git+https://github.com/capyriver/CapyBrowser
-pipx install git+https://github.com/capyriver/CapyBrowser
-pip install git+https://github.com/capyriver/CapyBrowser
+# Install the `capylab` command permanently
+uv tool install git+https://github.com/capyriver/CapyLab
+pipx install git+https://github.com/capyriver/CapyLab
+pip install git+https://github.com/capyriver/CapyLab
 
 # It is a single file: run it straight from the URL or from a download
-uv run https://raw.githubusercontent.com/capyriver/CapyBrowser/main/browser_mcp.py
+uv run https://raw.githubusercontent.com/capyriver/CapyLab/main/browser_mcp.py
 uv run browser_mcp.py
 ```
 
-After `uv tool install`, the MCP config can simply be `"command": "capybrowser"` with no arguments. Update with `uv tool upgrade capybrowser`.
+After `uv tool install`, the MCP config can simply be `"command": "capylab"` with no arguments. Update with `uv tool upgrade capylab`.
 
 ### <img src="assets/icons/capy-wrench.svg" width="40" height="40" alt="" align="absmiddle" /> Tools
 
@@ -363,7 +358,7 @@ Every tool returns the updated page, so the model always sees the result of its 
 
 | Flag | Environment variable | Default | Meaning |
 |---|---|---|---|
-| `--config PATH` | `CAPYBROWSER_CONFIG` | `./capy.yaml`, `~/.capy.yaml` | Config file with browser settings and extra MCP servers, see [capy.yaml](#capyyaml). |
+| `--config PATH` | `CAPYLAB_CONFIG` | `./capy.yaml`, `~/.capy.yaml` | Config file with browser settings and extra MCP servers, see [capy.yaml](#capyyaml). |
 | `--headed` | — | off | Show the browser window (useful to watch or debug the agent). |
 | `--browser PATH` | `BROWSER_MCP_PATH` | auto | Use a specific browser executable. |
 | `--max-chars N` | `BROWSER_MCP_MAX_CHARS` | `3500` | Maximum size of every tool response. Raise it for large-context models. |
@@ -377,8 +372,8 @@ Example with options: [`examples/advanced_config.json`](examples/advanced_config
 
 ### <img src="assets/icons/capy-gear.svg" width="40" height="40" alt="" align="absmiddle" /> How it works
 
-1. The MCP client starts `capybrowser` and talks to it over stdio.
-2. On the first tool call, CapyBrowser finds your browser and starts it with `--remote-debugging-port` on a free local port and a temporary `--user-data-dir` (headless by default; `--no-sandbox` is added automatically for root/containers on Linux).
+1. The MCP client starts `capylab` and talks to it over stdio.
+2. On the first tool call, CapyLab finds your browser and starts it with `--remote-debugging-port` on a free local port and a temporary `--user-data-dir` (headless by default; `--no-sandbox` is added automatically for root/containers on Linux).
 3. It connects to the page over the Chrome DevTools Protocol (a WebSocket) and drives it with `Page.*`, `Runtime.evaluate` and `Input.*` commands.
 4. A small script inside the page marks the visible clickable elements with `data-mcp-id` and extracts the readable text from the current scroll position; the result is trimmed to the size limit.
 5. On exit the whole browser process tree is killed and the temporary profile is deleted.
@@ -397,7 +392,7 @@ Example with options: [`examples/advanced_config.json`](examples/advanced_config
 <details>
 <summary><b>Why do I need this? My chatbot can already search the web.</b></summary>
 
-Built-in search returns snippets. CapyBrowser gives the model a real browser: it can open any page, read the full content, log in to a test account, fill and submit forms, click through a multi-step site, read pages rendered by JavaScript — and it works with **local models** that have no internet access at all.
+Built-in search returns snippets. CapyLab gives the model a real browser: it can open any page, read the full content, log in to a test account, fill and submit forms, click through a multi-step site, read pages rendered by JavaScript — and it works with **local models** that have no internet access at all.
 </details>
 
 <details>
@@ -415,7 +410,7 @@ No Node.js and no Playwright. `uv` downloads a suitable Python and its small Pyt
 <details>
 <summary><b>Which browsers are supported? What about Firefox and Safari?</b></summary>
 
-Google Chrome, Microsoft Edge, Brave, Chromium and Vivaldi (including beta/dev/Canary builds, Snap and Flatpak). Firefox and Safari are not supported: CapyBrowser speaks the Chrome DevTools Protocol. If you have several browsers, choose one with `--browser`.
+Google Chrome, Microsoft Edge, Brave, Chromium and Vivaldi (including beta/dev/Canary builds, Snap and Flatpak). Firefox and Safari are not supported: CapyLab speaks the Chrome DevTools Protocol. If you have several browsers, choose one with `--browser`.
 </details>
 
 <details>
@@ -427,7 +422,7 @@ No. By default every session uses a fresh temporary profile in the system temp f
 <details>
 <summary><b>Can I watch what the AI is doing?</b></summary>
 
-Yes: add `--headed` to the `args` and a normal browser window opens. On Linux this requires a desktop session (`DISPLAY`/`WAYLAND_DISPLAY`); without one CapyBrowser falls back to headless mode.
+Yes: add `--headed` to the `args` and a normal browser window opens. On Linux this requires a desktop session (`DISPLAY`/`WAYLAND_DISPLAY`); without one CapyLab falls back to headless mode.
 </details>
 
 <details>
@@ -439,7 +434,7 @@ It can type into login forms like a person would, which is handy for test accoun
 <details>
 <summary><b>Does it solve CAPTCHAs or bypass bot protection?</b></summary>
 
-No. CapyBrowser removes the obvious `HeadlessChrome` marker from the user agent, but it is not a stealth or anti-bot tool. If a search engine shows a CAPTCHA, `web_search` falls back to another engine and otherwise reports the problem.
+No. CapyLab removes the obvious `HeadlessChrome` marker from the user agent, but it is not a stealth or anti-bot tool. If a search engine shows a CAPTCHA, `web_search` falls back to another engine and otherwise reports the problem.
 </details>
 
 <details>
@@ -463,7 +458,7 @@ The model can call `scroll` to read further; every page view says how much of th
 <details>
 <summary><b>How do I update?</b></summary>
 
-With `uvx --from git+…` you get the latest version on every start (uv caches it; `uv cache clean` forces a refresh). With `uv tool install`, run `uv tool upgrade capybrowser`.
+With `uvx --from git+…` you get the latest version on every start (uv caches it; `uv cache clean` forces a refresh). With `uv tool install`, run `uv tool upgrade capylab`.
 </details>
 
 ### <img src="assets/icons/capy-bug.svg" width="40" height="40" alt="" align="absmiddle" /> Troubleshooting
@@ -480,11 +475,11 @@ With `uvx --from git+…` you get the latest version on every start (uv caches i
 ### <img src="assets/icons/capy-terminal.svg" width="40" height="40" alt="" align="absmiddle" /> Development
 
 ```bash
-git clone https://github.com/capyriver/CapyBrowser
-cd CapyBrowser
+git clone https://github.com/capyriver/CapyLab
+cd CapyLab
 uv run --extra dev pytest -q      # unit + real-browser + MCP protocol tests
 uv run --extra dev ruff check .
-uv run capybrowser --headed       # run from source
+uv run capylab --headed       # run from source
 ```
 
 Project layout:
@@ -493,13 +488,13 @@ Project layout:
 browser_mcp.py          the whole server and the `ui` control panel (also runnable as a single PEP 723 script)
 capy.yaml               example config: browser settings + connectors (other MCP servers)
 uv.lock                 locked dependency versions
-pyproject.toml          package metadata and the `capybrowser` command
+pyproject.toml          package metadata and the `capylab` command
 examples/               MCP configs for popular apps and an Ollama agent
 tests/                  pytest suite (runs on Windows, macOS and Linux in CI)
 assets/                 banner, tagline, footer, pixel-art capybara icons, panel screenshots, social preview image
 ```
 
-Before the first release the server went through more than 40,000 automated checks: fuzzing on thousands of generated and broken HTML pages, connect/disconnect and crash/kill cycles with leak and zombie-process checks, invalid arguments over the real MCP protocol, and end-to-end runs where a 4B local model completed real tasks on live websites.
+The checked-in [test suite](tests/test_browser_mcp.py) covers configuration, MCP over stdio, the loopback control panel and browser integration using local fixture servers. CI defines the test matrix in [`.github/workflows/ci.yml`](.github/workflows/ci.yml).
 
 ### <img src="assets/icons/capy-doc.svg" width="40" height="40" alt="" align="absmiddle" /> License
 
@@ -513,7 +508,7 @@ MIT — see [LICENSE](LICENSE). Not affiliated with Google, Microsoft, Brave or 
 
 ### <img src="assets/icons/capy-rocket.svg" width="28" height="28" alt="" align="absmiddle" /> 从这里开始：第一个浏览任务
 
-**用途:** CapyBrowser 将 AI 聊天客户端连接到电脑上的浏览器。模型决定下一步，CapyBrowser 打开页面，并返回精简的可见文字与控件。它既不是模型，也不另装一套浏览器。
+**用途:** CapyLab 把 MCP 客户端接入电脑上独立的 Chromium 浏览器会话。它返回可见文字和带编号的控件，而不是整页 HTML。仓库包含单文件服务、本地控制面板（`capylab ui`）、连接器配置、客户端示例和测试。面板在自己的电脑上运行，不是托管网站。
 
 **快速开始:** 安装 `uv`，并确认已安装 Chrome、Edge、Brave 或 Chromium。把[快速开始](#quick-start)中的配置加入 MCP 客户端，然后重启客户端。
 
@@ -523,7 +518,7 @@ MIT — see [LICENSE](LICENSE). Not affiliated with Google, Microsoft, Brave or 
 
 ### <img src="assets/icons/capy-window.svg" width="40" height="40" alt="" align="absmiddle" /> 这是什么？
 
-CapyBrowser 是一个 [MCP](https://modelcontextprotocol.io) 服务器。把它接入 AI 应用（Claude Desktop、Claude Code、Cursor、VS Code、LM Studio、你自己的 Ollama 智能体……），模型就能真正使用浏览器：搜索网页、打开页面、阅读内容、点击按钮、填写表单、滚动和后退。
+CapyLab 是一个 [MCP](https://modelcontextprotocol.io) 服务器。把它接入 AI 应用（Claude Desktop、Claude Code、Cursor、VS Code、LM Studio、你自己的 Ollama 智能体……），模型就能真正使用浏览器：搜索网页、打开页面、阅读内容、点击按钮、填写表单、滚动和后退。
 
 它首先是为**小型本地模型**设计的。每个页面都会被压缩成简短清晰的视图——可见文本加上带编号的可点击元素列表——长度约 3500 个字符以内，因此即使是笔记本上的 4B 模型也能浏览网页而不会被 HTML 淹没。
 
@@ -541,9 +536,9 @@ Password
 
 模型只需回复 `type_text(3, "admin")`、`click(5)`，真实的浏览器就会执行。
 
-### <img src="assets/icons/capy-chart.svg" width="40" height="40" alt="" align="absmiddle" /> 为什么选择 CapyBrowser
+### <img src="assets/icons/capy-chart.svg" width="40" height="40" alt="" align="absmiddle" /> 为什么选择 CapyLab
 
-| | CapyBrowser | 常见的浏览器 MCP 服务器 |
+| | CapyLab | 常见的浏览器 MCP 服务器 |
 |---|---|---|
 | 安装 | 一个链接，`uvx` 自动下载一切 | Node + Playwright + 约 300 MB 的捆绑浏览器 |
 | 浏览器 | 使用你已安装的 Chrome / Edge / Brave / Chromium | 单独下载的 Chromium |
@@ -554,7 +549,7 @@ Password
 ### <img src="assets/icons/capy-bolt.svg" width="40" height="40" alt="" align="absmiddle" /> 功能
 
 - **6 个浏览器工具：** `web_search`、`open_url`、`click`、`type_text`、`scroll`、`go_back`，以及用于 capy.yaml 中所有其他 MCP 服务器的 3 个路由工具（`list_connectors`、`find_tools`、`call_tool`）。
-- **控制面板：** `capybrowser ui` —— 本地离线网页面板，可用模板添加连接器、测试工具、管理密钥、预览模型看到的内容并复制聊天应用配置。
+- **控制面板：** `capylab ui` —— 本地离线网页面板，可用模板添加连接器、测试工具、管理密钥、预览模型看到的内容并复制聊天应用配置。
 - **自动查找浏览器**：支持 Windows、macOS、Linux（Chrome、Edge、Brave、Chromium、Vivaldi；稳定版、Beta、Dev、Canary、Snap、Flatpak）。
 - **按需启动**：首次调用工具时才启动浏览器，使用空闲端口和全新的临时配置文件，绝不触碰你平时的配置、密码和 Cookie。
 - **适配现代网站**：通过 CDP 发送真实的鼠标和键盘事件，并为 React/Vue 输入框、输入掩码（电话、银行卡、日期）、遮罩层、自定义复选框、Shadow DOM、滚动容器和无限加载列表提供经过验证的后备方案。
@@ -579,14 +574,14 @@ curl -LsSf https://astral.sh/uv/install.sh | sh
 
 **2. 安装 Chrome、Edge、Brave 或 Chromium 之一。** Windows 自带 Edge，无需额外操作。
 
-**3. 把 CapyBrowser 添加到 AI 应用。** 整个服务器就是一个链接：
+**3. 把 CapyLab 添加到 AI 应用。** 整个服务器就是一个链接：
 
 ```json
 {
   "mcpServers": {
-    "capybrowser": {
+    "capylab": {
       "command": "uvx",
-      "args": ["--from", "git+https://github.com/capyriver/CapyBrowser", "capybrowser"]
+      "args": ["--from", "git+https://github.com/capyriver/CapyLab", "capylab"]
     }
   }
 }
@@ -594,38 +589,33 @@ curl -LsSf https://astral.sh/uv/install.sh | sh
 
 重启应用后试着问：*“搜索 Python 的最新版本并打开官方页面。”*
 
-### <img src="assets/icons/capy-sliders.svg" width="40" height="40" alt="" align="absmiddle" /> 控制面板：`capybrowser ui`
+### <img src="assets/icons/capy-sliders.svg" width="40" height="40" alt="" align="absmiddle" /> 控制面板：`capylab ui`
 
 用于管理 `capy.yaml` 全部内容的本地网页面板，无需手动编辑 YAML。它只在你的电脑上运行，完全离线可用，并且内置在同一个文件中。
 
 ```bash
-uvx --from git+https://github.com/capyriver/CapyBrowser capybrowser ui     # or: uv run browser_mcp.py ui
-capybrowser ui --config ~/.capy.yaml --port 8765 --no-open
+uvx --from git+https://github.com/capyriver/CapyLab capylab ui     # or: uv run browser_mcp.py ui
+capylab ui --config ~/.capy.yaml --port 8765 --no-open
 ```
-
-<p align="center">
-  <img src="assets/ui-hub.png" width="49%" alt="CapyBrowser control panel: connectors" />
-  <img src="assets/ui-preview.png" width="49%" alt="CapyBrowser control panel: how the model sees a page" />
-</p>
 
 - **连接器**：显示实时状态（`ready`、`connected`、`needs auth`、`missing env`、`disabled`、`error`）的卡片，开关、**Test & tools**（连接后查看所有工具及参数，并用 JSON 参数直接运行）、OAuth 服务器的 **Authorize**、**Edit** 和 **Delete**。**+ Add connector** 提供模板：任意远程 MCP 服务器（URL + OAuth / Bearer：Gmail / Google Workspace、Zapier、Composio、Cloudflare 等）、一键接入 Cloudflare、Linear、Sentry（OAuth）、GitHub、Notion、Filesystem、PostgreSQL、SQLite、自定义 stdio 和 http/sse。
 - **浏览器与 LLM 预览**：所有浏览器选项（窗口、语言、带 4B / 8B / 32B 预设的 `max_chars`、加载超时、配置文件夹、浏览器路径），以及一个沙盒，可显示任意网址或搜索下**模型实际收到的内容**及字符数和 token 数；可直接在面板中点击、输入、滚动和后退。
 - **配置与密钥**：列出 `capy.yaml` 中使用的所有 `${VAR}` 及状态；输入的值写入配置旁的 `.env`（权限 600，并加入 `.gitignore`），且永远不会返回到页面。带 **Validate** 和 **Save** 的 `capy.yaml` 编辑器，拒绝保存无效文件。
 - **连接到聊天**：为 LM Studio、Claude Desktop、Codex CLI、Cursor、Open WebUI（通过 mcpo）和 Python Ollama 智能体提供带绝对路径、可一键复制的配置。
 
-所有修改都会保存到 `capy.yaml`（保留注释），正在运行的 CapyBrowser 会自动加载。参数：`--config PATH`（默认 `./capy.yaml`，其次 `~/.capy.yaml`；都不存在时会创建带注释的模板）、`--host`（默认 `127.0.0.1`）、`--port`（默认 `8765`，被占用时自动换用空闲端口）、`--no-open`。按 Ctrl+C 停止。
+所有修改都会保存到 `capy.yaml`（保留注释），正在运行的 CapyLab 会自动加载。参数：`--config PATH`（默认 `./capy.yaml`，其次 `~/.capy.yaml`；都不存在时会创建带注释的模板）、`--host`（默认 `127.0.0.1`）、`--port`（默认 `8765`，被占用时自动换用空闲端口）、`--no-open`。按 Ctrl+C 停止。
 
 **安全。** 面板只监听 `127.0.0.1`。终端中打印的链接包含一次性会话密钥；页面和所有 API 调用都需要它（`X-Capy-Token`），来自其他 `Origin` 或 `Host` 的请求会被拒绝，因此浏览器中打开的网站无法访问面板（CSRF / DNS 重绑定）。页面启用严格的 Content-Security-Policy，所有数据都以纯文本显示。
 
 ### <img src="assets/icons/capy-orange.svg" width="40" height="40" alt="" align="absmiddle" /> capy.yaml —— 一个文件：浏览器 + 你所有的 MCP 服务器
 
-`capy.yaml` 是 CapyBrowser 的配置文件：浏览器设置以及**任意其他 MCP 服务器**（"连接器"）。你的 AI 应用只需启动 CapyBrowser，模型得到的是一组固定且精简的工具：6 个浏览器工具和 3 个路由工具，通过它们可以使用所有连接器。几十个连接器工具不必全部塞进小模型的上下文。
+`capy.yaml` 是 CapyLab 的配置文件：浏览器设置以及**任意其他 MCP 服务器**（"连接器"）。你的 AI 应用只需启动 CapyLab，模型得到的是一组固定且精简的工具：6 个浏览器工具和 3 个路由工具，通过它们可以使用所有连接器。几十个连接器工具不必全部塞进小模型的上下文。
 
 ```yaml
 browser:
   lang: zh-CN
   max_chars: 3500
-  # profile_dir: ~/.capybrowser/profile
+  # profile_dir: ~/.capylab/profile
 mcp_servers:
   time:
     command: uvx
@@ -655,8 +645,8 @@ call_tool("github.create_issue", {"owner": "me", "repo": "app", "title": "Bug"})
 **1. 创建文件**（或复制本仓库中的 [`capy.yaml`](capy.yaml)）：
 
 ```bash
-uvx --from git+https://github.com/capyriver/CapyBrowser capybrowser init ~/.capy.yaml
-uvx --from git+https://github.com/capyriver/CapyBrowser capybrowser check --connect   # validate and test the connectors
+uvx --from git+https://github.com/capyriver/CapyLab capylab init ~/.capy.yaml
+uvx --from git+https://github.com/capyriver/CapyLab capylab check --connect   # validate and test the connectors
 ```
 
 **2. 让应用使用它。** 在 `args` 中加入 `--config` 和文件路径。如果文件是 `~/.capy.yaml`（或 `./capy.yaml`），会被自动找到，可以跳过此步。
@@ -664,9 +654,9 @@ uvx --from git+https://github.com/capyriver/CapyBrowser capybrowser check --conn
 ```json
 {
   "mcpServers": {
-    "capybrowser": {
+    "capylab": {
       "command": "uvx",
-      "args": ["--from", "git+https://github.com/capyriver/CapyBrowser", "capybrowser",
+      "args": ["--from", "git+https://github.com/capyriver/CapyLab", "capylab",
                "--config", "/path/to/capy.yaml"]
     }
   }
@@ -685,24 +675,24 @@ uvx --from git+https://github.com/capyriver/CapyBrowser capybrowser check --conn
 
 - **本地（stdio）：** `command`、`args`、`env`、`cwd`，格式与 `claude_desktop_config.json` 相同。
 - **远程：** `type: streamable-http`（或 `sse`）、`url`，可选 `headers`。
-- **认证：** `auth: {type: bearer, token: ${TOKEN}}`，或 `auth: {type: oauth}`（OAuth 2.0 + PKCE）：首次使用时会在浏览器中打开登录页，令牌保存在 `~/.capybrowser/oauth/`（权限 600）并自动刷新。可选：`client_id`、`client_secret`、`scopes`、`redirect_port`（默认 33418）。
+- **认证：** `auth: {type: bearer, token: ${TOKEN}}`，或 `auth: {type: oauth}`（OAuth 2.0 + PKCE）：首次使用时会在浏览器中打开登录页，令牌保存在 `~/.capylab/oauth/`（权限 600）并自动刷新。可选：`client_id`、`client_secret`、`scopes`、`redirect_port`（默认 33418）。
 - **其他：** `description`（帮助 `find_tools`）、`enabled: false`、`timeout`（秒，默认 120）。
 
 **密钥。** 用 `${VAR}` 代替令牌。取值来自环境变量或 `capy.yaml` 旁边的 `.env` 文件（`KEY=value`；可用 `env_file:` 指定其他文件名）。`.env` 已在 `.gitignore` 中。配置中的密钥和常见令牌格式会在所有连接器回答和日志中被屏蔽。
 
 **须知**
 
-- 查找顺序：`--config`、`CAPYBROWSER_CONFIG`、`./capy.yaml`、`~/.capy.yaml`。没有文件时只运行浏览器。
+- 查找顺序：`--config`、`CAPYLAB_CONFIG`、`./capy.yaml`、`~/.capy.yaml`。没有文件时只运行浏览器。
 - `browser` 选项：`headed`、`browser`（路径）、`lang`、`max_chars`、`nav_timeout`、`profile_dir`、`allow_local_files`。命令行参数优先。浏览器启动选项从下一次打开页面时生效。
 - 错误的修改不会影响正在运行的服务器：继续使用上一个有效配置，`list_connectors` 会显示错误。
 - 拼写错误不会被忽略：未知的分区或选项、错误的类型和无效的 YAML 都会准确指出字段。
 - 无法启动的连接器会在 `list_connectors` 中显示，浏览器和其他连接器照常工作。
-- 所有连接器进程都会随 CapyBrowser 一起结束（退出、Ctrl+C、`SIGTERM`、`SIGHUP`、`SIGBREAK`）。
+- 所有连接器进程都会随 CapyLab 一起结束（退出、Ctrl+C、`SIGTERM`、`SIGHUP`、`SIGBREAK`）。
 
 ### <img src="assets/icons/capy-plug.svg" width="40" height="40" alt="" align="absmiddle" /> 接入应用
 
 - **Claude Desktop：** 设置 → 开发者 → 编辑配置，或直接打开 `%APPDATA%\Claude\claude_desktop_config.json`（Windows）/ `~/Library/Application Support/Claude/claude_desktop_config.json`（macOS），粘贴上面的 JSON 并重启。
-- **Claude Code：** `claude mcp add capybrowser -- uvx --from git+https://github.com/capyriver/CapyBrowser capybrowser`（加 `-s user` 可用于所有项目）。
+- **Claude Code：** `claude mcp add capylab -- uvx --from git+https://github.com/capyriver/CapyLab capylab`（加 `-s user` 可用于所有项目）。
 - **Cursor：** `~/.cursor/mcp.json` 或 `.cursor/mcp.json`，示例见 [`examples/cursor_mcp.json`](examples/cursor_mcp.json)。
 - **VS Code（Copilot 智能体模式）：** `.vscode/mcp.json`，注意键名是 `servers`，示例见 [`examples/vscode_mcp.json`](examples/vscode_mcp.json)。
 - **LM Studio / Windsurf / Gemini CLI：** 使用相同的 `mcpServers` JSON（`mcp.json`、`~/.codeium/windsurf/mcp_config.json`、`~/.gemini/settings.json`）。
@@ -711,19 +701,19 @@ uvx --from git+https://github.com/capyriver/CapyBrowser capybrowser check --conn
 
 ```bash
 ollama pull qwen3:4b-instruct
-uv run https://raw.githubusercontent.com/capyriver/CapyBrowser/main/examples/ollama_agent.py "打开 https://news.ycombinator.com 告诉我排名第一的新闻"
+uv run https://raw.githubusercontent.com/capyriver/CapyLab/main/examples/ollama_agent.py "打开 https://news.ycombinator.com 告诉我排名第一的新闻"
 ```
 
 ### <img src="assets/icons/capy-box.svg" width="40" height="40" alt="" align="absmiddle" /> 其他安装方式
 
 ```bash
-uvx --from git+https://github.com/capyriver/CapyBrowser capybrowser     # 无需安装，始终是最新版本
-uv tool install git+https://github.com/capyriver/CapyBrowser            # 永久安装 capybrowser 命令
-pipx install git+https://github.com/capyriver/CapyBrowser
-uv run https://raw.githubusercontent.com/capyriver/CapyBrowser/main/browser_mcp.py   # 单文件直接运行
+uvx --from git+https://github.com/capyriver/CapyLab capylab     # 无需安装，始终是最新版本
+uv tool install git+https://github.com/capyriver/CapyLab            # 永久安装 capylab 命令
+pipx install git+https://github.com/capyriver/CapyLab
+uv run https://raw.githubusercontent.com/capyriver/CapyLab/main/browser_mcp.py   # 单文件直接运行
 ```
 
-使用 `uv tool install` 后，MCP 配置可以简化为 `"command": "capybrowser"`。升级：`uv tool upgrade capybrowser`。
+使用 `uv tool install` 后，MCP 配置可以简化为 `"command": "capylab"`。升级：`uv tool upgrade capylab`。
 
 ### <img src="assets/icons/capy-wrench.svg" width="40" height="40" alt="" align="absmiddle" /> 工具
 
@@ -743,7 +733,7 @@ uv run https://raw.githubusercontent.com/capyriver/CapyBrowser/main/browser_mcp.
 
 | 参数 | 环境变量 | 默认值 | 说明 |
 |---|---|---|---|
-| `--config PATH` | `CAPYBROWSER_CONFIG` | `./capy.yaml`、`~/.capy.yaml` | 包含浏览器设置和其他 MCP 服务器的配置文件，见 capy.yaml 一节。 |
+| `--config PATH` | `CAPYLAB_CONFIG` | `./capy.yaml`、`~/.capy.yaml` | 包含浏览器设置和其他 MCP 服务器的配置文件，见 capy.yaml 一节。 |
 | `--headed` | — | 关 | 显示浏览器窗口（便于观察或调试）。 |
 | `--browser PATH` | `BROWSER_MCP_PATH` | 自动 | 指定浏览器可执行文件。 |
 | `--max-chars N` | `BROWSER_MCP_MAX_CHARS` | `3500` | 每个工具响应的最大长度。 |
@@ -758,7 +748,7 @@ uv run https://raw.githubusercontent.com/capyriver/CapyBrowser/main/browser_mcp.
 <details>
 <summary><b>聊天机器人已经能联网搜索了，为什么还需要它？</b></summary>
 
-内置搜索只返回摘要。CapyBrowser 提供的是真正的浏览器：可以打开任意页面、阅读完整内容、登录测试账号、填写并提交表单、在多步骤网站中点击、阅读由 JavaScript 渲染的页面——而且适用于完全没有联网能力的**本地模型**。
+内置搜索只返回摘要。CapyLab 提供的是真正的浏览器：可以打开任意页面、阅读完整内容、登录测试账号、填写并提交表单、在多步骤网站中点击、阅读由 JavaScript 渲染的页面——而且适用于完全没有联网能力的**本地模型**。
 </details>
 
 <details>
@@ -776,7 +766,7 @@ uv run https://raw.githubusercontent.com/capyriver/CapyBrowser/main/browser_mcp.
 <details>
 <summary><b>支持哪些浏览器？Firefox 和 Safari 呢？</b></summary>
 
-Chrome、Edge、Brave、Chromium、Vivaldi（含 Beta/Dev/Canary、Snap、Flatpak）。不支持 Firefox 和 Safari，因为 CapyBrowser 使用 Chrome DevTools Protocol。安装了多个浏览器时可以用 `--browser` 指定。
+Chrome、Edge、Brave、Chromium、Vivaldi（含 Beta/Dev/Canary、Snap、Flatpak）。不支持 Firefox 和 Safari，因为 CapyLab 使用 Chrome DevTools Protocol。安装了多个浏览器时可以用 `--browser` 指定。
 </details>
 
 <details>
@@ -841,7 +831,7 @@ MIT，见 [LICENSE](LICENSE)。本项目与 Google、Microsoft、Brave、Anthrop
 
 ### <img src="assets/icons/capy-rocket.svg" width="28" height="28" alt="" align="absmiddle" /> С чего начать: первая задача в браузере
 
-**Что это:** CapyBrowser соединяет ИИ-чат с браузером на твоём компьютере. Модель решает, что делать, а CapyBrowser открывает страницы и отдаёт ей короткий список видимого текста и элементов. Это не модель и не отдельный браузер.
+**Что это:** CapyLab подключает MCP-клиент к отдельной сессии Chromium-браузера на твоём компьютере. Вместо всего HTML он отдаёт видимый текст и список пронумерованных элементов. В репозитории есть однофайловый сервер, локальная панель (`capylab ui`), настройка коннекторов, примеры для клиентов и тесты. Панель запускается у тебя на компьютере, отдельного сайта у проекта нет.
 
 **Быстрый старт:** Установи `uv` и проверь, что есть Chrome, Edge, Brave или Chromium. Добавь конфигурацию из [быстрого старта](#quick-start) в свой MCP-клиент и перезапусти его.
 
@@ -851,7 +841,7 @@ MIT，见 [LICENSE](LICENSE)。本项目与 Google、Microsoft、Brave、Anthrop
 
 ### <img src="assets/icons/capy-window.svg" width="40" height="40" alt="" align="absmiddle" /> Что это?
 
-CapyBrowser — это [MCP](https://modelcontextprotocol.io)-сервер. Подключаете его к AI-приложению (Claude Desktop, Claude Code, Cursor, VS Code, LM Studio, свой агент на Ollama…) — и модель получает настоящий браузер: ищет в интернете, открывает страницы, читает их, нажимает кнопки, заполняет формы, листает и возвращается назад.
+CapyLab — это [MCP](https://modelcontextprotocol.io)-сервер. Подключаете его к AI-приложению (Claude Desktop, Claude Code, Cursor, VS Code, LM Studio, свой агент на Ollama…) — и модель получает настоящий браузер: ищет в интернете, открывает страницы, читает их, нажимает кнопки, заполняет формы, листает и возвращается назад.
 
 В первую очередь он сделан для **маленьких локальных моделей**. Каждая страница сжимается в короткое чистое представление — видимый текст плюс пронумерованный список кликабельных элементов — не длиннее ~3500 символов. Поэтому даже 4B-модель на ноутбуке может пользоваться интернетом и не тонуть в HTML.
 
@@ -869,9 +859,9 @@ Password
 
 Модель отвечает `type_text(3, "admin")`, `click(5)` — и настоящий браузер это делает.
 
-### <img src="assets/icons/capy-chart.svg" width="40" height="40" alt="" align="absmiddle" /> Почему CapyBrowser
+### <img src="assets/icons/capy-chart.svg" width="40" height="40" alt="" align="absmiddle" /> Почему CapyLab
 
-| | CapyBrowser | Обычные браузерные MCP-серверы |
+| | CapyLab | Обычные браузерные MCP-серверы |
 |---|---|---|
 | Установка | одна ссылка, `uvx` скачивает всё сам | Node + Playwright + ~300 МБ своих браузеров |
 | Браузер | ваш уже установленный Chrome / Edge / Brave / Chromium | отдельно скачанный Chromium |
@@ -882,7 +872,7 @@ Password
 ### <img src="assets/icons/capy-bolt.svg" width="40" height="40" alt="" align="absmiddle" /> Возможности
 
 - **6 инструментов браузера:** `web_search`, `open_url`, `click`, `type_text`, `scroll`, `go_back` — плюс 3 инструмента-роутера (`list_connectors`, `find_tools`, `call_tool`) для всех остальных MCP-серверов из capy.yaml.
-- **Панель управления:** `capybrowser ui` — локальная офлайн веб-панель: добавить коннекторы из шаблонов, проверить их инструменты, задать секреты, посмотреть, что видит модель, и скопировать конфиг для чата.
+- **Панель управления:** `capylab ui` — локальная офлайн веб-панель: добавить коннекторы из шаблонов, проверить их инструменты, задать секреты, посмотреть, что видит модель, и скопировать конфиг для чата.
 - **Сам находит браузер** на Windows, macOS и Linux (Chrome, Edge, Brave, Chromium, Vivaldi; stable, beta, dev, Canary, Snap, Flatpak).
 - **Ленивый запуск:** браузер стартует при первом вызове инструмента, на свободном порту, с новым временным профилем. Ваш обычный профиль, пароли и cookies не затрагиваются.
 - **Работает на современных сайтах:** настоящие события мыши и клавиатуры через CDP с проверенными запасными вариантами для полей React/Vue, масок ввода (телефоны, карты, даты), перекрывающих слоёв, кастомных чекбоксов, shadow DOM, контейнеров со своим скроллом и бесконечных лент.
@@ -907,14 +897,14 @@ curl -LsSf https://astral.sh/uv/install.sh | sh
 
 **2. Нужен Chrome, Edge, Brave или Chromium.** В Windows уже есть Edge, так что ничего ставить не нужно.
 
-**3. Добавьте CapyBrowser в AI-приложение.** Весь сервер — это одна ссылка:
+**3. Добавьте CapyLab в AI-приложение.** Весь сервер — это одна ссылка:
 
 ```json
 {
   "mcpServers": {
-    "capybrowser": {
+    "capylab": {
       "command": "uvx",
-      "args": ["--from", "git+https://github.com/capyriver/CapyBrowser", "capybrowser"]
+      "args": ["--from", "git+https://github.com/capyriver/CapyLab", "capylab"]
     }
   }
 }
@@ -922,38 +912,33 @@ curl -LsSf https://astral.sh/uv/install.sh | sh
 
 Перезапустите приложение и попросите: *«Найди в интернете последнюю версию Python и открой официальную страницу».*
 
-### <img src="assets/icons/capy-sliders.svg" width="40" height="40" alt="" align="absmiddle" /> Панель управления: `capybrowser ui`
+### <img src="assets/icons/capy-sliders.svg" width="40" height="40" alt="" align="absmiddle" /> Панель управления: `capylab ui`
 
 Локальная веб-панель для всего, что есть в `capy.yaml`, — без ручной правки YAML. Работает только на вашем компьютере, полностью офлайн и встроена в тот же единственный файл.
 
 ```bash
-uvx --from git+https://github.com/capyriver/CapyBrowser capybrowser ui     # or: uv run browser_mcp.py ui
-capybrowser ui --config ~/.capy.yaml --port 8765 --no-open
+uvx --from git+https://github.com/capyriver/CapyLab capylab ui     # or: uv run browser_mcp.py ui
+capylab ui --config ~/.capy.yaml --port 8765 --no-open
 ```
-
-<p align="center">
-  <img src="assets/ui-hub.png" width="49%" alt="CapyBrowser control panel: connectors" />
-  <img src="assets/ui-preview.png" width="49%" alt="CapyBrowser control panel: how the model sees a page" />
-</p>
 
 - **Коннекторы** — карточки с живым статусом (`ready`, `connected`, `needs auth`, `missing env`, `disabled`, `error`), переключатель вкл/выкл, **Test & tools** (подключиться, увидеть все инструменты с аргументами и запустить любой с JSON-аргументами), **Authorize** для серверов с OAuth, **Edit** и **Delete**. Кнопка **+ Add connector** открывает каталог шаблонов: любой удалённый MCP (URL + OAuth / Bearer — Gmail / Google Workspace, Zapier, Composio, Cloudflare…), Cloudflare, Linear и Sentry в один клик (OAuth), GitHub, Notion, Filesystem, PostgreSQL, SQLite, свой stdio и свой http/sse.
 - **Браузер и превью** — все параметры браузера (окно, язык, `max_chars` с пресетами под 4B / 8B / 32B, таймаут загрузки, папка профиля, путь к браузеру) и песочница, которая показывает **ровно то, что получит модель**, для любого адреса или поиска, с подсчётом символов и токенов; кликать, вводить текст, листать и возвращаться можно прямо из панели.
 - **Конфиг и секреты** — все `${VAR}` из `capy.yaml` со статусом; введённые значения записываются в `.env` рядом с конфигом (права 600, добавляется в `.gitignore`) и никогда не возвращаются на страницу. Редактор `capy.yaml` с кнопками **Validate** и **Save**, который не даст сохранить сломанный файл.
 - **Подключение к чату** — готовые конфиги с абсолютными путями для LM Studio, Claude Desktop, Codex CLI, Cursor, Open WebUI (через mcpo) и Python-агента для Ollama, копирование в один клик.
 
-Все изменения сохраняются в `capy.yaml` (комментарии остаются на месте), работающий CapyBrowser подхватывает их сам. Параметры: `--config PATH` (по умолчанию `./capy.yaml`, затем `~/.capy.yaml`; если файла нет, создаётся шаблон с комментариями), `--host` (по умолчанию `127.0.0.1`), `--port` (по умолчанию `8765`; если занят — берётся свободный), `--no-open`. Остановка — Ctrl+C.
+Все изменения сохраняются в `capy.yaml` (комментарии остаются на месте), работающий CapyLab подхватывает их сам. Параметры: `--config PATH` (по умолчанию `./capy.yaml`, затем `~/.capy.yaml`; если файла нет, создаётся шаблон с комментариями), `--host` (по умолчанию `127.0.0.1`), `--port` (по умолчанию `8765`; если занят — берётся свободный), `--no-open`. Остановка — Ctrl+C.
 
 **Безопасность.** Панель слушает только `127.0.0.1`. Ссылка в терминале содержит одноразовый ключ сессии; без него не открываются ни страница, ни API (`X-Capy-Token`), а запросы с чужим `Origin` или `Host` отклоняются — сайты, открытые в вашем браузере, не могут обратиться к панели (CSRF / DNS rebinding). Включена строгая Content-Security-Policy, все данные выводятся как текст.
 
 ### <img src="assets/icons/capy-orange.svg" width="40" height="40" alt="" align="absmiddle" /> capy.yaml — один файл: браузер + все ваши MCP-серверы
 
-`capy.yaml` — файл настроек CapyBrowser: параметры браузера плюс **любые другие MCP-серверы** («коннекторы»). Приложение запускает только CapyBrowser, а модель получает маленький постоянный набор инструментов: 6 браузерных и 3 инструмента-роутера, через которые доступны все коннекторы. Не нужно запихивать десятки схем инструментов в контекст маленькой модели.
+`capy.yaml` — файл настроек CapyLab: параметры браузера плюс **любые другие MCP-серверы** («коннекторы»). Приложение запускает только CapyLab, а модель получает маленький постоянный набор инструментов: 6 браузерных и 3 инструмента-роутера, через которые доступны все коннекторы. Не нужно запихивать десятки схем инструментов в контекст маленькой модели.
 
 ```yaml
 browser:
   lang: ru-RU
   max_chars: 3500
-  # profile_dir: ~/.capybrowser/profile
+  # profile_dir: ~/.capylab/profile
 mcp_servers:
   time:
     command: uvx
@@ -983,8 +968,8 @@ call_tool("github.create_issue", {"owner": "me", "repo": "app", "title": "Bug"})
 **1. Создайте файл** (или скопируйте [`capy.yaml`](capy.yaml) из этого репозитория):
 
 ```bash
-uvx --from git+https://github.com/capyriver/CapyBrowser capybrowser init ~/.capy.yaml
-uvx --from git+https://github.com/capyriver/CapyBrowser capybrowser check --connect   # validate and test the connectors
+uvx --from git+https://github.com/capyriver/CapyLab capylab init ~/.capy.yaml
+uvx --from git+https://github.com/capyriver/CapyLab capylab check --connect   # validate and test the connectors
 ```
 
 **2. Укажите его приложению.** Добавьте в `args` флаг `--config` и путь к файлу. Если файл лежит в `~/.capy.yaml` (или `./capy.yaml`), он находится автоматически — шаг можно пропустить.
@@ -992,9 +977,9 @@ uvx --from git+https://github.com/capyriver/CapyBrowser capybrowser check --conn
 ```json
 {
   "mcpServers": {
-    "capybrowser": {
+    "capylab": {
       "command": "uvx",
-      "args": ["--from", "git+https://github.com/capyriver/CapyBrowser", "capybrowser",
+      "args": ["--from", "git+https://github.com/capyriver/CapyLab", "capylab",
                "--config", "/path/to/capy.yaml"]
     }
   }
@@ -1013,19 +998,19 @@ uvx --from git+https://github.com/capyriver/CapyBrowser capybrowser check --conn
 
 - **Локальные (stdio):** `command`, `args`, `env`, `cwd` — тот же формат, что `claude_desktop_config.json`.
 - **Удалённые:** `type: streamable-http` (или `sse`), `url`, необязательные `headers`.
-- **Авторизация:** `auth: {type: bearer, token: ${TOKEN}}` или `auth: {type: oauth}` для OAuth 2.0 + PKCE. При первом обращении в браузере откроется страница входа сервиса. Токены хранятся в `~/.capybrowser/oauth/` (права 600) и обновляются автоматически. Необязательно: `client_id`, `client_secret`, `scopes`, `redirect_port` (по умолчанию 33418).
+- **Авторизация:** `auth: {type: bearer, token: ${TOKEN}}` или `auth: {type: oauth}` для OAuth 2.0 + PKCE. При первом обращении в браузере откроется страница входа сервиса. Токены хранятся в `~/.capylab/oauth/` (права 600) и обновляются автоматически. Необязательно: `client_id`, `client_secret`, `scopes`, `redirect_port` (по умолчанию 33418).
 - **Ещё:** `description` (помогает `find_tools`), `enabled: false`, `timeout` (секунды, по умолчанию 120).
 
 **Секреты.** Вместо токенов пишите `${VAR}`. Значения берутся из переменных окружения или из файла `.env` рядом с `capy.yaml` (строки `KEY=value`; другое имя можно задать через `env_file:`). `.env` есть в `.gitignore`. Секреты из конфига и типичные форматы токенов маскируются во всех ответах коннекторов и в логах.
 
 **Полезно знать**
 
-- Порядок поиска файла: `--config`, `CAPYBROWSER_CONFIG`, `./capy.yaml`, `~/.capy.yaml`. Без файла CapyBrowser работает только как браузер.
+- Порядок поиска файла: `--config`, `CAPYLAB_CONFIG`, `./capy.yaml`, `~/.capy.yaml`. Без файла CapyLab работает только как браузер.
 - Параметры `browser`: `headed`, `browser` (путь), `lang`, `max_chars`, `nav_timeout`, `profile_dir`, `allow_local_files`. Флаги командной строки важнее файла. Параметры запуска браузера применяются со следующего открытия страницы.
 - Ошибка в правке не ломает работающий сервер: остаётся последний рабочий конфиг, а `list_connectors` показывает ошибку.
 - Опечатки не игнорируются молча: неизвестные разделы и параметры, неверные типы и битый YAML сообщаются с точным указанием поля.
 - Коннектор, который не запустился, виден в `list_connectors`; браузер и остальные коннекторы продолжают работать.
-- Все процессы коннекторов завершаются вместе с CapyBrowser (выход, Ctrl+C, `SIGTERM`, `SIGHUP`, `SIGBREAK`).
+- Все процессы коннекторов завершаются вместе с CapyLab (выход, Ctrl+C, `SIGTERM`, `SIGHUP`, `SIGBREAK`).
 
 ### <img src="assets/icons/capy-plug.svg" width="40" height="40" alt="" align="absmiddle" /> Подключение к приложениям
 
@@ -1044,9 +1029,9 @@ uvx --from git+https://github.com/capyriver/CapyBrowser capybrowser check --conn
 <summary><b>Claude Code</b></summary>
 
 ```bash
-claude mcp add capybrowser -- uvx --from git+https://github.com/capyriver/CapyBrowser capybrowser
+claude mcp add capylab -- uvx --from git+https://github.com/capyriver/CapyLab capylab
 # для всех проектов сразу:
-claude mcp add -s user capybrowser -- uvx --from git+https://github.com/capyriver/CapyBrowser capybrowser
+claude mcp add -s user capylab -- uvx --from git+https://github.com/capyriver/CapyLab capylab
 ```
 </details>
 
@@ -1064,10 +1049,10 @@ JSON из быстрого старта — в `~/.cursor/mcp.json` (для вс
 ```json
 {
   "servers": {
-    "capybrowser": {
+    "capylab": {
       "type": "stdio",
       "command": "uvx",
-      "args": ["--from", "git+https://github.com/capyriver/CapyBrowser", "capybrowser"]
+      "args": ["--from", "git+https://github.com/capyriver/CapyLab", "capylab"]
     }
   }
 }
@@ -1092,20 +1077,20 @@ JSON из быстрого старта — в `~/.cursor/mcp.json` (для вс
 `~/.codex/config.toml`:
 
 ```toml
-[mcp_servers.capybrowser]
+[mcp_servers.capylab]
 command = "uvx"
-args = ["--from", "git+https://github.com/capyriver/CapyBrowser", "capybrowser"]
+args = ["--from", "git+https://github.com/capyriver/CapyLab", "capylab"]
 ```
 </details>
 
 <details>
 <summary><b>Ollama и другие локальные модели</b></summary>
 
-Сам Ollama не умеет MCP, поэтому в репозитории есть готовый агент [`examples/ollama_agent.py`](examples/ollama_agent.py), который соединяет любую модель Ollama с поддержкой инструментов и CapyBrowser:
+Сам Ollama не умеет MCP, поэтому в репозитории есть готовый агент [`examples/ollama_agent.py`](examples/ollama_agent.py), который соединяет любую модель Ollama с поддержкой инструментов и CapyLab:
 
 ```bash
 ollama pull qwen3:4b-instruct
-uv run https://raw.githubusercontent.com/capyriver/CapyBrowser/main/examples/ollama_agent.py "Открой https://news.ycombinator.com и скажи, какая новость первая"
+uv run https://raw.githubusercontent.com/capyriver/CapyLab/main/examples/ollama_agent.py "Открой https://news.ycombinator.com и скажи, какая новость первая"
 ```
 
 Другую модель задайте через `OLLAMA_MODEL` (Qwen 3, Llama 3.1+, Mistral, Gemma 3 и другие модели с поддержкой инструментов).
@@ -1115,19 +1100,19 @@ uv run https://raw.githubusercontent.com/capyriver/CapyBrowser/main/examples/oll
 
 ```bash
 # Запуск без установки (всегда свежая версия с GitHub)
-uvx --from git+https://github.com/capyriver/CapyBrowser capybrowser
+uvx --from git+https://github.com/capyriver/CapyLab capylab
 
-# Поставить команду `capybrowser` насовсем
-uv tool install git+https://github.com/capyriver/CapyBrowser
-pipx install git+https://github.com/capyriver/CapyBrowser
-pip install git+https://github.com/capyriver/CapyBrowser
+# Поставить команду `capylab` насовсем
+uv tool install git+https://github.com/capyriver/CapyLab
+pipx install git+https://github.com/capyriver/CapyLab
+pip install git+https://github.com/capyriver/CapyLab
 
 # Это один файл: можно запустить прямо по ссылке или из скачанного файла
-uv run https://raw.githubusercontent.com/capyriver/CapyBrowser/main/browser_mcp.py
+uv run https://raw.githubusercontent.com/capyriver/CapyLab/main/browser_mcp.py
 uv run browser_mcp.py
 ```
 
-После `uv tool install` в конфиге MCP достаточно `"command": "capybrowser"` без аргументов. Обновление — `uv tool upgrade capybrowser`.
+После `uv tool install` в конфиге MCP достаточно `"command": "capylab"` без аргументов. Обновление — `uv tool upgrade capylab`.
 
 ### <img src="assets/icons/capy-wrench.svg" width="40" height="40" alt="" align="absmiddle" /> Инструменты
 
@@ -1147,7 +1132,7 @@ uv run browser_mcp.py
 
 | Флаг | Переменная окружения | По умолчанию | Что делает |
 |---|---|---|---|
-| `--config PATH` | `CAPYBROWSER_CONFIG` | `./capy.yaml`, `~/.capy.yaml` | Файл с настройками браузера и дополнительными MCP-серверами, см. раздел capy.yaml. |
+| `--config PATH` | `CAPYLAB_CONFIG` | `./capy.yaml`, `~/.capy.yaml` | Файл с настройками браузера и дополнительными MCP-серверами, см. раздел capy.yaml. |
 | `--headed` | — | выкл. | Показывать окно браузера (чтобы смотреть за агентом или отлаживать). |
 | `--browser PATH` | `BROWSER_MCP_PATH` | авто | Конкретный исполняемый файл браузера. |
 | `--max-chars N` | `BROWSER_MCP_MAX_CHARS` | `3500` | Максимальный размер ответа любого инструмента. Для моделей с большим контекстом можно увеличить. |
@@ -1161,8 +1146,8 @@ uv run browser_mcp.py
 
 ### <img src="assets/icons/capy-gear.svg" width="40" height="40" alt="" align="absmiddle" /> Как это работает
 
-1. MCP-клиент запускает `capybrowser` и общается с ним через stdio.
-2. При первом вызове инструмента CapyBrowser находит браузер и запускает его с `--remote-debugging-port` на свободном локальном порту и временным `--user-data-dir` (по умолчанию без окна; на Linux под root/в контейнере автоматически добавляется `--no-sandbox`).
+1. MCP-клиент запускает `capylab` и общается с ним через stdio.
+2. При первом вызове инструмента CapyLab находит браузер и запускает его с `--remote-debugging-port` на свободном локальном порту и временным `--user-data-dir` (по умолчанию без окна; на Linux под root/в контейнере автоматически добавляется `--no-sandbox`).
 3. Подключается к странице по Chrome DevTools Protocol (WebSocket) и управляет ею командами `Page.*`, `Runtime.evaluate` и `Input.*`.
 4. Небольшой скрипт внутри страницы помечает видимые кликабельные элементы атрибутом `data-mcp-id` и собирает читаемый текст с текущего места прокрутки; результат обрезается до лимита.
 5. При выходе завершается всё дерево процессов браузера и удаляется временный профиль.
@@ -1179,7 +1164,7 @@ uv run browser_mcp.py
 <details>
 <summary><b>Зачем это нужно, если чат-бот и так умеет искать в интернете?</b></summary>
 
-Встроенный поиск отдаёт только сниппеты. CapyBrowser даёт модели настоящий браузер: открыть любую страницу, прочитать её целиком, войти в тестовый аккаунт, заполнить и отправить форму, пройти многошаговый сайт, прочитать страницы, которые рисует JavaScript. И всё это работает с **локальными моделями**, у которых интернета нет вообще.
+Встроенный поиск отдаёт только сниппеты. CapyLab даёт модели настоящий браузер: открыть любую страницу, прочитать её целиком, войти в тестовый аккаунт, заполнить и отправить форму, пройти многошаговый сайт, прочитать страницы, которые рисует JavaScript. И всё это работает с **локальными моделями**, у которых интернета нет вообще.
 </details>
 
 <details>
@@ -1197,7 +1182,7 @@ Node.js и Playwright не нужны. `uv` при первом запуске �
 <details>
 <summary><b>Какие браузеры поддерживаются? А Firefox и Safari?</b></summary>
 
-Google Chrome, Microsoft Edge, Brave, Chromium и Vivaldi (включая beta/dev/Canary, Snap и Flatpak). Firefox и Safari не поддерживаются: CapyBrowser работает через Chrome DevTools Protocol. Если браузеров несколько, нужный можно выбрать через `--browser`.
+Google Chrome, Microsoft Edge, Brave, Chromium и Vivaldi (включая beta/dev/Canary, Snap и Flatpak). Firefox и Safari не поддерживаются: CapyLab работает через Chrome DevTools Protocol. Если браузеров несколько, нужный можно выбрать через `--browser`.
 </details>
 
 <details>
@@ -1209,7 +1194,7 @@ Google Chrome, Microsoft Edge, Brave, Chromium и Vivaldi (включая beta/d
 <details>
 <summary><b>Можно посмотреть, что делает ИИ?</b></summary>
 
-Да: добавьте `--headed` в `args`, и откроется обычное окно браузера. На Linux для этого нужен рабочий стол (`DISPLAY`/`WAYLAND_DISPLAY`); без него CapyBrowser автоматически работает без окна.
+Да: добавьте `--headed` в `args`, и откроется обычное окно браузера. На Linux для этого нужен рабочий стол (`DISPLAY`/`WAYLAND_DISPLAY`); без него CapyLab автоматически работает без окна.
 </details>
 
 <details>
@@ -1221,7 +1206,7 @@ Google Chrome, Microsoft Edge, Brave, Chromium и Vivaldi (включая beta/d
 <details>
 <summary><b>Он проходит капчи или обходит защиту от ботов?</b></summary>
 
-Нет. CapyBrowser убирает очевидную метку `HeadlessChrome` из user agent, но это не инструмент для скрытности или обхода защиты. Если поисковик показал капчу, `web_search` переключится на другой поисковик, а если не получится — честно сообщит об этом.
+Нет. CapyLab убирает очевидную метку `HeadlessChrome` из user agent, но это не инструмент для скрытности или обхода защиты. Если поисковик показал капчу, `web_search` переключится на другой поисковик, а если не получится — честно сообщит об этом.
 </details>
 
 <details>
@@ -1245,7 +1230,7 @@ Google Chrome, Microsoft Edge, Brave, Chromium и Vivaldi (включая beta/d
 <details>
 <summary><b>Как обновиться?</b></summary>
 
-С `uvx --from git+…` при каждом запуске берётся свежая версия (uv её кэширует; `uv cache clean` принудительно обновит). С `uv tool install` — `uv tool upgrade capybrowser`.
+С `uvx --from git+…` при каждом запуске берётся свежая версия (uv её кэширует; `uv cache clean` принудительно обновит). С `uv tool install` — `uv tool upgrade capylab`.
 </details>
 
 ### <img src="assets/icons/capy-bug.svg" width="40" height="40" alt="" align="absmiddle" /> Решение проблем
@@ -1262,14 +1247,14 @@ Google Chrome, Microsoft Edge, Brave, Chromium и Vivaldi (включая beta/d
 ### <img src="assets/icons/capy-terminal.svg" width="40" height="40" alt="" align="absmiddle" /> Разработка
 
 ```bash
-git clone https://github.com/capyriver/CapyBrowser
-cd CapyBrowser
+git clone https://github.com/capyriver/CapyLab
+cd CapyLab
 uv run --extra dev pytest -q      # юнит-тесты, тесты с настоящим браузером и по протоколу MCP
 uv run --extra dev ruff check .
-uv run capybrowser --headed       # запуск из исходников
+uv run capylab --headed       # запуск из исходников
 ```
 
-Перед первым релизом сервер прошёл больше 40 000 автоматических проверок: фаззинг на тысячах сгенерированных и битых HTML-страниц, циклы подключения/отключения и убийства процессов с проверкой утечек и зомби-процессов, некорректные аргументы через настоящий MCP-протокол и сквозные прогоны, где локальная 4B-модель выполняла реальные задачи на живых сайтах.
+[Тесты в репозитории](tests/test_browser_mcp.py) проверяют настройки, MCP через stdio, локальную панель и работу браузера на локальных тестовых страницах. Конфигурация CI находится в [`.github/workflows/ci.yml`](.github/workflows/ci.yml).
 
 ### <img src="assets/icons/capy-doc.svg" width="40" height="40" alt="" align="absmiddle" /> Лицензия
 
@@ -1283,7 +1268,7 @@ MIT — см. [LICENSE](LICENSE). Проект не связан с Google, Micr
 
 ### <img src="assets/icons/capy-rocket.svg" width="28" height="28" alt="" align="absmiddle" /> Осы жерден бастаңыз: браузердегі алғашқы тапсырма
 
-**Не істейді:** CapyBrowser AI чат пен компьютеріңіздегі браузерді байланыстырады. Модель не істеу керегін таңдайды, ал CapyBrowser бетті ашып, көрінетін мәтін мен басқару элементтерін ықшам түрде қайтарады. Бұл жеке модель де, бөлек браузер де емес.
+**Не істейді:** CapyLab MCP клиентін компьютеріңіздегі бөлек Chromium браузер сессиясына қосады. Толық HTML орнына көрінетін мәтін мен нөмірленген басқару элементтерін қайтарады. Репозиторийде бір файлдық сервер, жергілікті панель (`capylab ui`), қосқыш баптаулары, клиент мысалдары және сынақтар бар. Панель компьютеріңізде іске қосылады, жобаның бөлек сайты жоқ.
 
 **Жылдам бастау:** `uv` орнатып, Chrome, Edge, Brave немесе Chromium барын тексеріңіз. [Жылдам бастау](#quick-start) бөліміндегі конфигурацияны MCP клиентіне қосып, клиентті қайта іске қосыңыз.
 
@@ -1293,7 +1278,7 @@ MIT — см. [LICENSE](LICENSE). Проект не связан с Google, Micr
 
 ### <img src="assets/icons/capy-window.svg" width="40" height="40" alt="" align="absmiddle" /> Бұл не?
 
-CapyBrowser — [MCP](https://modelcontextprotocol.io) сервері. Оны AI қолданбасына (Claude Desktop, Claude Code, Cursor, VS Code, LM Studio, Ollama негізіндегі өз агентіңіз…) қоссаңыз, модель нағыз браузерді пайдалана алады: интернеттен іздейді, беттерді ашады, оқиды, батырмаларды басады, формаларды толтырады, бетті айналдырады және артқа қайтады.
+CapyLab — [MCP](https://modelcontextprotocol.io) сервері. Оны AI қолданбасына (Claude Desktop, Claude Code, Cursor, VS Code, LM Studio, Ollama негізіндегі өз агентіңіз…) қоссаңыз, модель нағыз браузерді пайдалана алады: интернеттен іздейді, беттерді ашады, оқиды, батырмаларды басады, формаларды толтырады, бетті айналдырады және артқа қайтады.
 
 Ол ең алдымен **шағын жергілікті модельдерге** арналған. Әр бет қысқа әрі таза көрініске айналады — көрінетін мәтін мен нөмірленген басылатын элементтер тізімі — шамамен 3500 таңбадан аспайды. Сондықтан ноутбуктағы 4B модель де HTML-ге батып қалмай интернетті қолдана алады.
 
@@ -1311,9 +1296,9 @@ Password
 
 Модель `type_text(3, "admin")`, `click(5)` деп жауап береді — ал нағыз браузер оны орындайды.
 
-### <img src="assets/icons/capy-chart.svg" width="40" height="40" alt="" align="absmiddle" /> Неге CapyBrowser
+### <img src="assets/icons/capy-chart.svg" width="40" height="40" alt="" align="absmiddle" /> Неге CapyLab
 
-| | CapyBrowser | Әдеттегі браузер MCP серверлері |
+| | CapyLab | Әдеттегі браузер MCP серверлері |
 |---|---|---|
 | Орнату | бір сілтеме, `uvx` бәрін өзі жүктейді | Node + Playwright + ~300 МБ қосымша браузерлер |
 | Браузер | компьютеріңізде бар Chrome / Edge / Brave / Chromium | бөлек жүктелген Chromium |
@@ -1324,7 +1309,7 @@ Password
 ### <img src="assets/icons/capy-bolt.svg" width="40" height="40" alt="" align="absmiddle" /> Мүмкіндіктері
 
 - **Браузердің 6 құралы:** `web_search`, `open_url`, `click`, `type_text`, `scroll`, `go_back` — және capy.yaml-дағы басқа MCP серверлері үшін 3 бағыттаушы құрал (`list_connectors`, `find_tools`, `call_tool`).
-- **Басқару панелі:** `capybrowser ui` — жергілікті офлайн веб-панель: үлгілерден коннектор қосу, құралдарын тексеру, құпияларды басқару, модель не көретінін қарау және чат баптауын көшіру.
+- **Басқару панелі:** `capylab ui` — жергілікті офлайн веб-панель: үлгілерден коннектор қосу, құралдарын тексеру, құпияларды басқару, модель не көретінін қарау және чат баптауын көшіру.
 - **Браузерді өзі табады** — Windows, macOS және Linux жүйелерінде (Chrome, Edge, Brave, Chromium, Vivaldi; stable, beta, dev, Canary, Snap, Flatpak).
 - **Кейінге қалдырылған іске қосу:** браузер құрал алғаш шақырылғанда бос портта, жаңа уақытша профильмен ашылады. Әдеттегі профиліңізге, құпиясөздер мен cookie-ге тиіспейді.
 - **Заманауи сайттарда жұмыс істейді:** CDP арқылы нағыз тінтуір мен пернетақта оқиғалары, ал React/Vue өрістеріне, енгізу маскаларына (телефон, карта, күн), үстіңгі қабаттарға, арнайы белгі құсбелгілеріне, shadow DOM-ға, өз айналдыруы бар контейнерлерге және шексіз лентаға тексерілген қосалқы тәсілдер бар.
@@ -1349,14 +1334,14 @@ curl -LsSf https://astral.sh/uv/install.sh | sh
 
 **2. Chrome, Edge, Brave немесе Chromium керек.** Windows-та Edge бар, сондықтан ештеңе орнатудың қажеті жоқ.
 
-**3. CapyBrowser-ді AI қолданбасына қосыңыз.** Бүкіл сервер — бір сілтеме:
+**3. CapyLab-ді AI қолданбасына қосыңыз.** Бүкіл сервер — бір сілтеме:
 
 ```json
 {
   "mcpServers": {
-    "capybrowser": {
+    "capylab": {
       "command": "uvx",
-      "args": ["--from", "git+https://github.com/capyriver/CapyBrowser", "capybrowser"]
+      "args": ["--from", "git+https://github.com/capyriver/CapyLab", "capylab"]
     }
   }
 }
@@ -1364,38 +1349,33 @@ curl -LsSf https://astral.sh/uv/install.sh | sh
 
 Қолданбаны қайта іске қосып, сұраңыз: *«Python-ның соңғы нұсқасын интернеттен тауып, ресми бетін аш».*
 
-### <img src="assets/icons/capy-sliders.svg" width="40" height="40" alt="" align="absmiddle" /> Басқару панелі: `capybrowser ui`
+### <img src="assets/icons/capy-sliders.svg" width="40" height="40" alt="" align="absmiddle" /> Басқару панелі: `capylab ui`
 
 `capy.yaml` ішіндегінің бәріне арналған жергілікті веб-панель — YAML-ды қолмен өзгертудің қажеті жоқ. Тек сіздің компьютеріңізде, толықтай офлайн жұмыс істейді және сол бір файлға кірістірілген.
 
 ```bash
-uvx --from git+https://github.com/capyriver/CapyBrowser capybrowser ui     # or: uv run browser_mcp.py ui
-capybrowser ui --config ~/.capy.yaml --port 8765 --no-open
+uvx --from git+https://github.com/capyriver/CapyLab capylab ui     # or: uv run browser_mcp.py ui
+capylab ui --config ~/.capy.yaml --port 8765 --no-open
 ```
-
-<p align="center">
-  <img src="assets/ui-hub.png" width="49%" alt="CapyBrowser control panel: connectors" />
-  <img src="assets/ui-preview.png" width="49%" alt="CapyBrowser control panel: how the model sees a page" />
-</p>
 
 - **Коннекторлар** — тірі күйі көрсетілген карточкалар (`ready`, `connected`, `needs auth`, `missing env`, `disabled`, `error`), қосу/өшіру ауыстырғышы, **Test & tools** (қосылып, барлық құралдарды аргументтерімен көру және кез келгенін JSON аргументтерімен іске қосу), OAuth серверлері үшін **Authorize**, **Edit** және **Delete**. **+ Add connector** үлгілер каталогын ашады: кез келген қашықтағы MCP (URL + OAuth / Bearer — Gmail / Google Workspace, Zapier, Composio, Cloudflare…), бір басумен Cloudflare, Linear және Sentry (OAuth), GitHub, Notion, Filesystem, PostgreSQL, SQLite, өз stdio және өз http/sse.
 - **Браузер және алдын ала қарау** — браузердің барлық параметрлері (терезе, тіл, 4B / 8B / 32B алдын ала мәндері бар `max_chars`, жүктеу уақыты, профиль қалтасы, браузер жолы) және кез келген мекенжай не іздеу үшін **модель нақты не алатынын** таңбалар мен токендер санымен көрсететін құмсалғыш; басу, мәтін енгізу, айналдыру және артқа қайту тікелей панельден.
 - **Баптау және құпиялар** — `capy.yaml` ішіндегі барлық `${VAR}` және олардың күйі; енгізілген мәндер баптау жанындағы `.env` файлына жазылады (рұқсат 600, `.gitignore`-ға қосылады) және бетке ешқашан қайтарылмайды. **Validate** және **Save** батырмалары бар `capy.yaml` редакторы бұзылған файлды сақтауға жол бермейді.
 - **Чатқа қосу** — LM Studio, Claude Desktop, Codex CLI, Cursor, Open WebUI (mcpo арқылы) және Ollama үшін Python агентіне абсолютті жолдары бар, бір басумен көшірілетін дайын баптаулар.
 
-Барлық өзгерістер `capy.yaml`-ға сақталады (түсініктемелер сақталады), ал жұмыс істеп тұрған CapyBrowser оларды өздігінен қабылдайды. Параметрлер: `--config PATH` (әдепкі `./capy.yaml`, содан кейін `~/.capy.yaml`; файл болмаса, түсініктемелері бар үлгі жасалады), `--host` (әдепкі `127.0.0.1`), `--port` (әдепкі `8765`; бос болмаса, басқа бос порт алынады), `--no-open`. Тоқтату — Ctrl+C.
+Барлық өзгерістер `capy.yaml`-ға сақталады (түсініктемелер сақталады), ал жұмыс істеп тұрған CapyLab оларды өздігінен қабылдайды. Параметрлер: `--config PATH` (әдепкі `./capy.yaml`, содан кейін `~/.capy.yaml`; файл болмаса, түсініктемелері бар үлгі жасалады), `--host` (әдепкі `127.0.0.1`), `--port` (әдепкі `8765`; бос болмаса, басқа бос порт алынады), `--no-open`. Тоқтату — Ctrl+C.
 
 **Қауіпсіздік.** Панель тек `127.0.0.1` тыңдайды. Терминалдағы сілтемеде бір реттік сессия кілті бар; онсыз бет те, API да (`X-Capy-Token`) ашылмайды, ал бөгде `Origin` не `Host` сұраулары қабылданбайды — браузеріңізде ашылған сайттар панельге қол жеткізе алмайды (CSRF / DNS rebinding). Қатаң Content-Security-Policy қосылған, барлық деректер мәтін ретінде шығарылады.
 
 ### <img src="assets/icons/capy-orange.svg" width="40" height="40" alt="" align="absmiddle" /> capy.yaml — бір файл: браузер + барлық MCP серверлеріңіз
 
-`capy.yaml` — CapyBrowser баптау файлы: браузер параметрлері және **кез келген басқа MCP серверлері** («коннекторлар»). Қолданба тек CapyBrowser-ді іске қосады, ал модель шағын әрі тұрақты құралдар жинағын алады: браузердің 6 құралы және барлық коннекторларға жол ашатын 3 бағыттаушы құрал. Ондаған құрал сұлбасын шағын модельдің контексіне тығудың қажеті жоқ.
+`capy.yaml` — CapyLab баптау файлы: браузер параметрлері және **кез келген басқа MCP серверлері** («коннекторлар»). Қолданба тек CapyLab-ді іске қосады, ал модель шағын әрі тұрақты құралдар жинағын алады: браузердің 6 құралы және барлық коннекторларға жол ашатын 3 бағыттаушы құрал. Ондаған құрал сұлбасын шағын модельдің контексіне тығудың қажеті жоқ.
 
 ```yaml
 browser:
   lang: kk-KZ
   max_chars: 3500
-  # profile_dir: ~/.capybrowser/profile
+  # profile_dir: ~/.capylab/profile
 mcp_servers:
   time:
     command: uvx
@@ -1425,8 +1405,8 @@ call_tool("github.create_issue", {"owner": "me", "repo": "app", "title": "Bug"})
 **1. Файлды жасаңыз** (немесе осы репозиторийдегі [`capy.yaml`](capy.yaml) файлын көшіріңіз):
 
 ```bash
-uvx --from git+https://github.com/capyriver/CapyBrowser capybrowser init ~/.capy.yaml
-uvx --from git+https://github.com/capyriver/CapyBrowser capybrowser check --connect   # validate and test the connectors
+uvx --from git+https://github.com/capyriver/CapyLab capylab init ~/.capy.yaml
+uvx --from git+https://github.com/capyriver/CapyLab capylab check --connect   # validate and test the connectors
 ```
 
 **2. Оны қолданбаға көрсетіңіз.** `args` ішіне `--config` жалаушасы мен файл жолын қосыңыз. Файл `~/.capy.yaml` (немесе `./capy.yaml`) болса, ол автоматты түрде табылады — бұл қадамды өткізіп жіберуге болады.
@@ -1434,9 +1414,9 @@ uvx --from git+https://github.com/capyriver/CapyBrowser capybrowser check --conn
 ```json
 {
   "mcpServers": {
-    "capybrowser": {
+    "capylab": {
       "command": "uvx",
-      "args": ["--from", "git+https://github.com/capyriver/CapyBrowser", "capybrowser",
+      "args": ["--from", "git+https://github.com/capyriver/CapyLab", "capylab",
                "--config", "/path/to/capy.yaml"]
     }
   }
@@ -1455,24 +1435,24 @@ uvx --from git+https://github.com/capyriver/CapyBrowser capybrowser check --conn
 
 - **Жергілікті (stdio):** `command`, `args`, `env`, `cwd` — `claude_desktop_config.json` форматымен бірдей.
 - **Қашықтағы:** `type: streamable-http` (немесе `sse`), `url`, қосымша `headers`.
-- **Авторизация:** `auth: {type: bearer, token: ${TOKEN}}` немесе OAuth 2.0 + PKCE үшін `auth: {type: oauth}`. Алғаш қолданғанда браузерде қызметтің кіру беті ашылады. Токендер `~/.capybrowser/oauth/` қалтасында (рұқсат 600) сақталып, автоматты түрде жаңартылады. Қосымша: `client_id`, `client_secret`, `scopes`, `redirect_port` (әдепкі 33418).
+- **Авторизация:** `auth: {type: bearer, token: ${TOKEN}}` немесе OAuth 2.0 + PKCE үшін `auth: {type: oauth}`. Алғаш қолданғанда браузерде қызметтің кіру беті ашылады. Токендер `~/.capylab/oauth/` қалтасында (рұқсат 600) сақталып, автоматты түрде жаңартылады. Қосымша: `client_id`, `client_secret`, `scopes`, `redirect_port` (әдепкі 33418).
 - **Тағы:** `description` (`find_tools`-қа көмектеседі), `enabled: false`, `timeout` (секунд, әдепкі 120).
 
 **Құпиялар.** Токендердің орнына `${VAR}` жазыңыз. Мәндер орта айнымалыларынан немесе `capy.yaml` жанындағы `.env` файлынан алынады (`KEY=value` жолдары; басқа атауды `env_file:` арқылы беруге болады). `.env` файлы `.gitignore` ішінде. Баптаудағы құпиялар мен кең тараған токен форматтары коннекторлардың барлық жауаптарында және журналдарда жасырылады.
 
 **Білген жөн**
 
-- Файлды іздеу реті: `--config`, `CAPYBROWSER_CONFIG`, `./capy.yaml`, `~/.capy.yaml`. Файл болмаса, CapyBrowser тек браузер ретінде жұмыс істейді.
+- Файлды іздеу реті: `--config`, `CAPYLAB_CONFIG`, `./capy.yaml`, `~/.capy.yaml`. Файл болмаса, CapyLab тек браузер ретінде жұмыс істейді.
 - `browser` параметрлері: `headed`, `browser` (жол), `lang`, `max_chars`, `nav_timeout`, `profile_dir`, `allow_local_files`. Командалық жол жалаушалары файлдан басым. Браузерді іске қосу параметрлері келесі бет ашылғанда күшіне енеді.
 - Қате түзету жұмыс істеп тұрған серверді бұзбайды: соңғы дұрыс баптау қала береді, ал `list_connectors` қатені көрсетеді.
 - Қате жазулар үнсіз еленбей қалмайды: белгісіз бөлімдер мен параметрлер, қате типтер және жарамсыз YAML нақты өріспен хабарланады.
 - Іске қосылмаған коннектор `list_connectors` ішінде көрінеді; браузер мен басқа коннекторлар жұмысын жалғастырады.
-- Коннекторлардың барлық процестері CapyBrowser-мен бірге тоқтатылады (шығу, Ctrl+C, `SIGTERM`, `SIGHUP`, `SIGBREAK`).
+- Коннекторлардың барлық процестері CapyLab-мен бірге тоқтатылады (шығу, Ctrl+C, `SIGTERM`, `SIGHUP`, `SIGBREAK`).
 
 ### <img src="assets/icons/capy-plug.svg" width="40" height="40" alt="" align="absmiddle" /> Қолданбаларға қосу
 
 - **Claude Desktop:** Баптаулар → Developer → Edit Config, немесе файлды тікелей ашыңыз: `%APPDATA%\Claude\claude_desktop_config.json` (Windows) / `~/Library/Application Support/Claude/claude_desktop_config.json` (macOS). Жоғарыдағы JSON-ды қойып, қолданбаны қайта іске қосыңыз.
-- **Claude Code:** `claude mcp add capybrowser -- uvx --from git+https://github.com/capyriver/CapyBrowser capybrowser` (барлық жобаларға `-s user` қосыңыз).
+- **Claude Code:** `claude mcp add capylab -- uvx --from git+https://github.com/capyriver/CapyLab capylab` (барлық жобаларға `-s user` қосыңыз).
 - **Cursor:** `~/.cursor/mcp.json` немесе `.cursor/mcp.json`, мысал: [`examples/cursor_mcp.json`](examples/cursor_mcp.json).
 - **VS Code (Copilot агент режимі):** `.vscode/mcp.json`, мұнда кілт `servers` деп аталады, мысал: [`examples/vscode_mcp.json`](examples/vscode_mcp.json).
 - **LM Studio / Windsurf / Gemini CLI:** сол `mcpServers` JSON (`mcp.json`, `~/.codeium/windsurf/mcp_config.json`, `~/.gemini/settings.json`).
@@ -1481,19 +1461,19 @@ uvx --from git+https://github.com/capyriver/CapyBrowser capybrowser check --conn
 
 ```bash
 ollama pull qwen3:4b-instruct
-uv run https://raw.githubusercontent.com/capyriver/CapyBrowser/main/examples/ollama_agent.py "https://news.ycombinator.com ашып, бірінші жаңалықты айт"
+uv run https://raw.githubusercontent.com/capyriver/CapyLab/main/examples/ollama_agent.py "https://news.ycombinator.com ашып, бірінші жаңалықты айт"
 ```
 
 ### <img src="assets/icons/capy-box.svg" width="40" height="40" alt="" align="absmiddle" /> Басқа орнату тәсілдері
 
 ```bash
-uvx --from git+https://github.com/capyriver/CapyBrowser capybrowser     # орнатусыз, әрқашан соңғы нұсқа
-uv tool install git+https://github.com/capyriver/CapyBrowser            # capybrowser командасын тұрақты орнату
-pipx install git+https://github.com/capyriver/CapyBrowser
-uv run https://raw.githubusercontent.com/capyriver/CapyBrowser/main/browser_mcp.py   # бір файлды тікелей іске қосу
+uvx --from git+https://github.com/capyriver/CapyLab capylab     # орнатусыз, әрқашан соңғы нұсқа
+uv tool install git+https://github.com/capyriver/CapyLab            # capylab командасын тұрақты орнату
+pipx install git+https://github.com/capyriver/CapyLab
+uv run https://raw.githubusercontent.com/capyriver/CapyLab/main/browser_mcp.py   # бір файлды тікелей іске қосу
 ```
 
-`uv tool install` кейін MCP баптауында `"command": "capybrowser"` жеткілікті. Жаңарту: `uv tool upgrade capybrowser`.
+`uv tool install` кейін MCP баптауында `"command": "capylab"` жеткілікті. Жаңарту: `uv tool upgrade capylab`.
 
 ### <img src="assets/icons/capy-wrench.svg" width="40" height="40" alt="" align="absmiddle" /> Құралдар
 
@@ -1513,7 +1493,7 @@ uv run https://raw.githubusercontent.com/capyriver/CapyBrowser/main/browser_mcp.
 
 | Жалауша | Орта айнымалысы | Әдепкі | Мағынасы |
 |---|---|---|---|
-| `--config PATH` | `CAPYBROWSER_CONFIG` | `./capy.yaml`, `~/.capy.yaml` | Браузер баптаулары мен қосымша MCP серверлері бар файл, capy.yaml бөлімін қараңыз. |
+| `--config PATH` | `CAPYLAB_CONFIG` | `./capy.yaml`, `~/.capy.yaml` | Браузер баптаулары мен қосымша MCP серверлері бар файл, capy.yaml бөлімін қараңыз. |
 | `--headed` | — | өшірулі | Браузер терезесін көрсету (агентті бақылау не жөндеу үшін). |
 | `--browser PATH` | `BROWSER_MCP_PATH` | авто | Нақты браузер файлы. |
 | `--max-chars N` | `BROWSER_MCP_MAX_CHARS` | `3500` | Кез келген құрал жауабының ең үлкен көлемі. |
@@ -1528,7 +1508,7 @@ uv run https://raw.githubusercontent.com/capyriver/CapyBrowser/main/browser_mcp.
 <details>
 <summary><b>Чат-бот онсыз да интернеттен іздей алса, бұл не үшін керек?</b></summary>
 
-Кірістірілген іздеу тек үзінділерді береді. CapyBrowser модельге нағыз браузер береді: кез келген бетті ашу, толық оқу, тест аккаунтына кіру, форманы толтырып жіберу, көп қадамды сайттан өту, JavaScript салатын беттерді оқу. Мұның бәрі интернеті мүлде жоқ **жергілікті модельдермен** де жұмыс істейді.
+Кірістірілген іздеу тек үзінділерді береді. CapyLab модельге нағыз браузер береді: кез келген бетті ашу, толық оқу, тест аккаунтына кіру, форманы толтырып жіберу, көп қадамды сайттан өту, JavaScript салатын беттерді оқу. Мұның бәрі интернеті мүлде жоқ **жергілікті модельдермен** де жұмыс істейді.
 </details>
 
 <details>
@@ -1546,7 +1526,7 @@ Node.js пен Playwright керек емес. `uv` алғашқы іске қо
 <details>
 <summary><b>Қандай браузерлер қолдау табады? Firefox пен Safari ше?</b></summary>
 
-Chrome, Edge, Brave, Chromium, Vivaldi (beta/dev/Canary, Snap, Flatpak қоса). Firefox пен Safari қолдау таппайды, себебі CapyBrowser Chrome DevTools Protocol арқылы жұмыс істейді. Бірнеше браузер болса, қажеттісін `--browser` арқылы таңдауға болады.
+Chrome, Edge, Brave, Chromium, Vivaldi (beta/dev/Canary, Snap, Flatpak қоса). Firefox пен Safari қолдау таппайды, себебі CapyLab Chrome DevTools Protocol арқылы жұмыс істейді. Бірнеше браузер болса, қажеттісін `--browser` арқылы таңдауға болады.
 </details>
 
 <details>
@@ -1606,7 +1586,7 @@ MIT — [LICENSE](LICENSE) қараңыз. Жоба Google, Microsoft, Brave н�
 </p>
 
 <p align="center">
-  If CapyBrowser is useful to you, please ⭐ <b>star the repository</b> — it helps others find it.<br />
+  If CapyLab is useful to you, please ⭐ <b>star the repository</b> — it helps others find it.<br />
   <sub>Made by <a href="https://github.com/capyriver">CapyRiver</a> · <a href="https://t.me/CapyRiver">Telegram</a></sub>
 </p>
 

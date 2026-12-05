@@ -1,8 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Rebranded the project, MCP server and local panel as **CapyLab**. New installs use the `capylab` command and the `CAPYLAB_*` environment variables. Existing launcher command, environment settings and OAuth state remain compatible.
+
 ## 1.3.0 — 2026-11-27
 
-- **`capybrowser ui`** (also `uv run browser_mcp.py ui`): a local web control panel built into the same single file — no frontend build, no CDN, works offline, no new dependencies (Starlette/Uvicorn come with `mcp`).
+- **`capylab ui`** (also `uv run browser_mcp.py ui`): a local web control panel built into the same single file — no frontend build, no CDN, works offline, no new dependencies (Starlette/Uvicorn come with `mcp`).
   - **Connectors Hub:** live status (`ready`, `connected`, `needs auth`, `missing env`, `disabled`, `error`), on/off switch, Test & tools (list every tool with its arguments and run it with JSON), OAuth sign-in, edit and delete; a catalog of templates (remote MCP with URL + OAuth/Bearer, GitHub, Notion, Filesystem, PostgreSQL, SQLite, custom stdio, custom http/sse).
   - **Browser & LLM preview:** all browser options with 4B/8B/32B presets, detected browser, and a sandbox that shows exactly the page view the model receives (characters and estimated tokens), with click / type / scroll / back.
   - **Config & secrets:** status of every `${VAR}`; values go to `.env` (mode 600, added to `.gitignore`) and are never returned by the API; a `capy.yaml` editor with validation that refuses broken files.
@@ -15,21 +19,21 @@
 ## 1.2.0 — 2026-11-27
 
 - **Connector router.** The model now gets a fixed, compact tool set: the 6 browser tools plus `list_connectors`, `find_tools` and `call_tool`, instead of every tool of every MCP server. `find_tools` understands English and Russian with synonyms (email/почта/gmail, tasks/задачи/notion, code/код/github…) and returns one-line signatures; `call_tool` accepts arguments as an object or a JSON string, connects lazily, reconnects once after a crash, masks secrets and stays within `max_chars`.
-- **Remote connectors:** `streamable-http` and `sse` servers with custom headers, Bearer tokens or OAuth 2.0 + PKCE (browser sign-in, tokens stored in `~/.capybrowser/oauth` with mode 600 and refreshed automatically).
+- **Remote connectors:** `streamable-http` and `sse` servers with custom headers, Bearer tokens or OAuth 2.0 + PKCE (browser sign-in, tokens stored in `~/.capylab/oauth` with mode 600 and refreshed automatically).
 - **capy.yaml:** new `browser` options `profile_dir` (persistent profile, closed gracefully so data is flushed) and `nav_timeout`; `browser` is the executable path (`path` still accepted); `.env` next to the file (or `env_file:`) for `${VAR}`; strict validation with the exact field in every error; hot reload on change without restarting the MCP client — an invalid edit keeps the last valid config.
-- `capybrowser check [--connect]` validates the config and tests the connectors.
+- `capylab check [--connect]` validates the config and tests the connectors.
 - Secrets from the config and common token formats are masked in connector answers and logs.
 - Connector processes are tracked and killed together with the browser on exit and on `SIGINT`/`SIGTERM`/`SIGHUP`/`SIGBREAK`.
-- `--profile-dir` flag; the MCP server reports the CapyBrowser version.
+- `--profile-dir` flag; the MCP server reports the CapyLab version.
 - Dependencies: `mcp>=1.13`, `httpx` added; `uv.lock` committed.
 
 ## 1.1.0 — 2026-11-27
 
-- **`capy.yaml`** — one config file: browser settings plus any other MCP servers. The AI app starts only CapyBrowser; CapyBrowser starts the servers from the file and exposes their tools.
-- `--config PATH`, `CAPYBROWSER_CONFIG`, `./capy.yaml` or `~/.capy.yaml`; command-line flags override the file.
+- **`capy.yaml`** — one config file: browser settings plus any other MCP servers. The AI app starts only CapyLab; CapyLab starts the servers from the file and exposes their tools.
+- `--config PATH`, `CAPYLAB_CONFIG`, `./capy.yaml` or `~/.capy.yaml`; command-line flags override the file.
 - `${VAR}` environment expansion, so tokens stay out of the file; unknown sections, options and invalid YAML stop the start with a clear message.
 - Tool-name clashes between servers are resolved as `server__tool`; a server that fails to start is skipped with a warning.
-- `capybrowser init` creates a commented `capy.yaml`.
+- `capylab init` creates a commented `capy.yaml`.
 - New dependency: `pyyaml`.
 
 ## 1.0.0 — 2026-11-27
@@ -45,4 +49,4 @@ First public release.
 - Self-healing: a crashed or hung browser is restarted and the last page is reopened.
 - Guaranteed cleanup of the browser process tree and temporary profile on exit, `SIGINT`, `SIGTERM`; stale profiles from killed runs are removed.
 - `file://` URLs disabled by default (`--allow-local-files`); configurable `--lang`, `--max-chars`, `--browser`, `--headed`.
-- One-line install from GitHub: `uvx --from git+https://github.com/capyriver/CapyBrowser capybrowser`.
+- One-line install from GitHub: `uvx --from git+https://github.com/capyriver/CapyLab capylab`.

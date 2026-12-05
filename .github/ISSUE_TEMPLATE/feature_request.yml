@@ -1,5 +1,5 @@
 name: Feature request
-description: Suggest an idea for CapyBrowser
+description: Suggest an idea for CapyLab
 labels: [enhancement]
 body:
   - type: textarea

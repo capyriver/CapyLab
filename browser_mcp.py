@@ -8,17 +8,17 @@
 #     "httpx>=0.27",
 # ]
 # ///
-"""CapyBrowser (browser_mcp.py) - a single-file MCP server that lets an LLM drive the system browser.
+"""CapyLab (browser_mcp.py) - a single-file MCP server that lets an LLM drive the system browser.
 
 Talks to Chrome / Edge / Brave / Chromium directly over the Chrome DevTools Protocol
 (WebSocket). No Playwright, Selenium or Puppeteer.
-https://github.com/capyriver/CapyBrowser
+https://github.com/capyriver/CapyLab
 
     uv run browser_mcp.py            # headless (default)
     uv run browser_mcp.py --headed   # visible window, for debugging
-    uvx --from git+https://github.com/capyriver/CapyBrowser capybrowser
-    capybrowser --config capy.yaml   # browser settings + extra MCP servers ("connectors") from one file
-    capybrowser init | check         # create / validate capy.yaml
+    uvx --from git+https://github.com/capyriver/CapyLab capylab
+    capylab --config capy.yaml   # browser settings + extra MCP servers ("connectors") from one file
+    capylab init | check         # create / validate capy.yaml
 
 Options: --browser PATH (or env BROWSER_MCP_PATH), --max-chars N (default 3500),
 --lang ru-RU (or env BROWSER_MCP_LANG; default: system locale),
@@ -1870,7 +1870,7 @@ def build_server():
             await ROUTER.close_all()
             kill_connector_processes()
 
-    mcp = FastMCP("capybrowser", lifespan=lifespan)
+    mcp = FastMCP("capylab", lifespan=lifespan)
     mcp._mcp_server.version = __version__
 
     @mcp.tool()
@@ -1986,11 +1986,11 @@ class _MaskingFilter(logging.Filter):
 # --------------------------------------------------------------------------- capy.yaml
 
 CAPY_YAML_TEMPLATE = """\
-# capy.yaml - CapyBrowser config: browser settings + extra MCP servers ("connectors").
-# Your AI app starts only CapyBrowser. The model gets the 6 browser tools plus three
+# capy.yaml - CapyLab config: browser settings + extra MCP servers ("connectors").
+# Your AI app starts only CapyLab. The model gets the 6 browser tools plus three
 # router tools (list_connectors, find_tools, call_tool) that reach every connector below.
 # The file is re-read automatically when it changes. Docs:
-# https://github.com/capyriver/CapyBrowser#capyyaml
+# https://github.com/capyriver/CapyLab#capyyaml
 
 browser:
   headed: false              # true = show the browser window
@@ -1998,7 +1998,7 @@ browser:
   max_chars: 3500            # max size of any tool response
   nav_timeout: 25            # seconds to wait for a page to load
   allow_local_files: false   # allow file:// URLs
-  # profile_dir: ~/.capybrowser/profile   # keep cookies/logins between runs (default: temporary profile)
+  # profile_dir: ~/.capylab/profile   # keep cookies/logins between runs (default: temporary profile)
   # browser: /path/to/chrome              # a specific browser executable
 
 # env_file: .env             # KEY=VALUE file next to capy.yaml (loaded automatically if present)
@@ -2037,12 +2037,12 @@ class ConfigError(ValueError):
 
 
 def find_config(path: str | None) -> str | None:
-    """Explicit path, then $CAPYBROWSER_CONFIG, ./capy.yaml, ~/.capy.yaml."""
+    """Explicit path, then $CAPYLAB_CONFIG, ./capy.yaml, ~/.capy.yaml."""
     if path:
         if not os.path.isfile(path):
             raise FileNotFoundError(f"config file not found: {path}")
         return path
-    for cand in (os.environ.get("CAPYBROWSER_CONFIG"), "capy.yaml", "capy.yml",
+    for cand in (os.environ.get("CAPYLAB_CONFIG"), os.environ.get("CAPYBROWSER_CONFIG"), "capy.yaml", "capy.yml",
                  os.path.join(os.path.expanduser("~"), ".capy.yaml")):
         if cand and os.path.isfile(cand):
             return cand
@@ -2175,7 +2175,7 @@ def _normalize_server(name: str, spec: Any) -> dict:
             register_secret(auth.get("client_secret"))
             out["auth"] = {"type": "oauth", "client_id": auth.get("client_id") or None,
                            "client_secret": auth.get("client_secret") or None, "scopes": [str(x) for x in scopes],
-                           "redirect_port": int(port), "client_name": str(auth.get("client_name") or "CapyBrowser")}
+                           "redirect_port": int(port), "client_name": str(auth.get("client_name") or "CapyLab")}
         else:
             raise ConfigError(f"{where}.auth.type: must be 'bearer' or 'oauth'")
     return out
@@ -2405,10 +2405,16 @@ class ConnectorError(RuntimeError):
 
 
 class _FileTokenStorage:
-    """OAuth tokens / client registration for one connector, stored in ~/.capybrowser/oauth (mode 600)."""
+    """OAuth tokens / client registration for one connector, stored in ~/.capylab/oauth (mode 600)."""
 
     def __init__(self, name: str, url: str, client: dict | None):
-        base = os.environ.get("CAPYBROWSER_HOME") or os.path.join(os.path.expanduser("~"), ".capybrowser")
+        home = os.path.expanduser("~")
+        base = os.environ.get("CAPYLAB_HOME") or os.environ.get("CAPYBROWSER_HOME")
+        if not base:
+            base = os.path.join(home, ".capylab")
+            legacy = os.path.join(home, ".capybrowser")
+            if not os.path.isdir(base) and os.path.isdir(os.path.join(legacy, "oauth")):
+                base = legacy
         digest = __import__("hashlib").sha256(url.encode()).hexdigest()[:10]
         self.path = os.path.join(base, "oauth", f"{name}-{digest}.json")
         self.client = client
@@ -2487,7 +2493,7 @@ class _OAuthCallback:
                 else:
                     outer.error = (q.get("error") or ["no authorization code"])[0]
                     body = "Authorization failed. You can close this window."
-                data = ("<!doctype html><meta charset=utf-8><title>CapyBrowser</title><p>" + body + "</p>").encode()
+                data = ("<!doctype html><meta charset=utf-8><title>CapyLab</title><p>" + body + "</p>").encode()
                 self.send_response(200)
                 self.send_header("Content-Type", "text/html; charset=utf-8")
                 self.send_header("Content-Length", str(len(data)))
@@ -2769,7 +2775,7 @@ class Router:
         lines = []
         if not self.connectors:
             lines.append("No connectors configured. Add MCP servers under mcp_servers: in capy.yaml "
-                         "(create one with: capybrowser init).")
+                         "(create one with: capylab init).")
         for c in self.connectors.values():
             if not c.spec["enabled"]:
                 state = "disabled"
@@ -3069,7 +3075,7 @@ async def tool_call_tool(tool: str, arguments: Any = None) -> str:
 
 
 def init_cli(argv: list[str]) -> None:
-    ap = argparse.ArgumentParser(prog="capybrowser init", description="Create a capy.yaml template")
+    ap = argparse.ArgumentParser(prog="capylab init", description="Create a capy.yaml template")
     ap.add_argument("path", nargs="?", default="capy.yaml")
     ap.add_argument("--force", action="store_true", help="overwrite an existing file")
     args = ap.parse_args(argv)
@@ -3082,7 +3088,7 @@ def init_cli(argv: list[str]) -> None:
 
 
 def check_cli(argv: list[str]) -> None:
-    ap = argparse.ArgumentParser(prog="capybrowser check", description="Validate capy.yaml (and optionally connect)")
+    ap = argparse.ArgumentParser(prog="capylab check", description="Validate capy.yaml (and optionally connect)")
     ap.add_argument("-c", "--config", default=None)
     ap.add_argument("--connect", action="store_true", help="also connect to every server and count its tools")
     args = ap.parse_args(argv)
@@ -3526,9 +3532,9 @@ def preset_spec(preset_id: str, f: dict) -> tuple[str, dict]:
 
 
 def launch_command(config_path: str) -> tuple[str, list[str]]:
-    """Absolute command line an AI app should use to start CapyBrowser with this config."""
+    """Absolute command line an AI app should use to start CapyLab with this config."""
     cfg = os.path.abspath(config_path)
-    exe = shutil.which("capybrowser")
+    exe = shutil.which("capylab")
     if exe:
         return exe, ["--config", cfg]
     uv = shutil.which("uv") or "uv"
@@ -3538,17 +3544,17 @@ def launch_command(config_path: str) -> tuple[str, list[str]]:
 def chat_configs(config_path: str) -> list[dict]:
     cmd, args = launch_command(config_path)
     entry = {"command": cmd, "args": args}
-    mcp_json = json.dumps({"mcpServers": {"capybrowser": entry}}, indent=2, ensure_ascii=False)
+    mcp_json = json.dumps({"mcpServers": {"capylab": entry}}, indent=2, ensure_ascii=False)
     toml_args = ", ".join(json.dumps(a, ensure_ascii=False) for a in args)
-    toml = f'[mcp_servers.capybrowser]\ncommand = {json.dumps(cmd, ensure_ascii=False)}\nargs = [{toml_args}]\n'
+    toml = f'[mcp_servers.capylab]\ncommand = {json.dumps(cmd, ensure_ascii=False)}\nargs = [{toml_args}]\n'
     shell_cmd = " ".join(_shell_quote(x) for x in [cmd, *args])
     if IS_WIN:
         claude_path = r"%APPDATA%\Claude\claude_desktop_config.json"
-        agent = f"$env:CAPYBROWSER_CMD = '{shell_cmd}'\nuv run https://raw.githubusercontent.com/capyriver/CapyBrowser/main/examples/ollama_agent.py \"your task\""
+        agent = f"$env:CAPYLAB_CMD = '{shell_cmd}'\nuv run https://raw.githubusercontent.com/capyriver/CapyLab/main/examples/ollama_agent.py \"your task\""
     else:
         claude_path = ("~/Library/Application Support/Claude/claude_desktop_config.json" if sys.platform == "darwin"
                        else "~/.config/Claude/claude_desktop_config.json")
-        agent = (f"CAPYBROWSER_CMD={_shell_quote(shell_cmd)} \\\n  uv run https://raw.githubusercontent.com/capyriver/CapyBrowser/"
+        agent = (f"CAPYLAB_CMD={_shell_quote(shell_cmd)} \\\n  uv run https://raw.githubusercontent.com/capyriver/CapyLab/"
                  "main/examples/ollama_agent.py \"your task\"")
     openwebui = f"uvx mcpo --port 8000 -- {shell_cmd}\n# then in Open WebUI: Settings > Tools > add http://localhost:8000"
     return [
@@ -3580,7 +3586,7 @@ UI_HTML = r'''<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CapyBrowser</title>
+<title>CapyLab</title>
 <style>
 :root{--bg:#120d0a;--panel:#1c1511;--panel2:#241b16;--line:#3a2b22;--text:#f3e7dc;--muted:#b49b89;--dim:#8a7464;
 --accent:#d9824f;--accent2:#f2b84b;--ok:#5cb85c;--warn:#f2b84b;--err:#e0574a;--info:#2f9e92;--radius:14px;
@@ -3672,7 +3678,7 @@ footer{color:var(--dim);text-align:center;font-size:12px;padding:20px}
 <body>
 <header>
   <img class="logo" alt="" id="logo">
-  <div><h1>Capy<span>Browser</span></h1><div class="meta" id="meta"></div></div>
+  <div><h1>Capy<span>Lab</span></h1><div class="meta" id="meta"></div></div>
   <div class="spacer"></div>
   <div class="langs"><button data-lang="en">EN</button> <button data-lang="ru">RU</button></div>
 </header>
@@ -3707,7 +3713,7 @@ footer{color:var(--dim);text-align:center;font-size:12px;padding:20px}
         <button class="btn" data-max="3500">4B</button><button class="btn" data-max="6000">8B</button><button class="btn" data-max="12000">32B</button></div>
     </div>
     <div class="form-grid" style="margin-top:14px">
-      <label class="f"><span data-i18n="br_profile"></span><input type="text" id="b-profile" placeholder="~/.capybrowser/profile"></label>
+      <label class="f"><span data-i18n="br_profile"></span><input type="text" id="b-profile" placeholder="~/.capylab/profile"></label>
       <label class="f"><span data-i18n="br_path"></span><input type="text" id="b-path"></label>
     </div>
     <p class="muted" style="margin:10px 0 0"><span data-i18n="br_detected"></span> <span class="mono" id="b-detected"></span></p>
@@ -3755,7 +3761,7 @@ footer{color:var(--dim);text-align:center;font-size:12px;padding:20px}
   <div class="grid" id="chat-cards"></div>
 </section>
 </main>
-<footer>CapyBrowser <span id="ver"></span> · <span data-i18n="footer"></span></footer>
+<footer>CapyLab <span id="ver"></span> · <span data-i18n="footer"></span></footer>
 
 <div class="modal-bg" id="modal"><div class="modal" id="modal-box"></div></div>
 <div id="toasts"></div>
@@ -4037,7 +4043,7 @@ setInterval(()=>{ if(document.visibilityState==="visible" && !document.getElemen
 '''
 
 
-# --------------------------------------------------------------------------- local web panel: capybrowser ui
+# --------------------------------------------------------------------------- local web panel: capylab ui
 
 class _UIState:
     def __init__(self, cfile: CapyFile, state: ConfigState, token: str):
@@ -4149,7 +4155,7 @@ def build_ui_app(ui: _UIState) -> Any:
             return Response("Forbidden host", status_code=403)
         given = request.query_params.get("t") or request.cookies.get("capy_ui")
         if given != ui.token:
-            return HTMLResponse("<!doctype html><meta charset=utf-8><title>CapyBrowser</title>"
+            return HTMLResponse("<!doctype html><meta charset=utf-8><title>CapyLab</title>"
                                 "<p style='font-family:sans-serif'>Open the link printed in the terminal "
                                 "(it contains the session key).</p>", status_code=403)
         nonce = secrets_token(16)
@@ -4388,7 +4394,7 @@ def _ui_config_path(explicit: str | None) -> tuple[str, bool]:
 
 def ui_cli(argv: list[str]) -> None:
     global CONFIG_STATE
-    ap = argparse.ArgumentParser(prog="capybrowser ui", description="Local web panel for CapyBrowser and capy.yaml")
+    ap = argparse.ArgumentParser(prog="capylab ui", description="Local web panel for CapyLab and capy.yaml")
     ap.add_argument("-c", "--config", default=None, help="capy.yaml to edit (default: ./capy.yaml, then ~/.capy.yaml)")
     ap.add_argument("--host", default="127.0.0.1", help="interface to listen on (default 127.0.0.1)")
     ap.add_argument("--port", type=int, default=8765, help="port (a free one is used if it is busy)")
@@ -4453,7 +4459,7 @@ def ui_cli(argv: list[str]) -> None:
             while not server.started and not task.done():
                 await asyncio.sleep(0.05)
             if server.started:  # announce the URL only once the port is really listening
-                print(f"CapyBrowser UI {__version__}: {url}", flush=True)
+                print(f"CapyLab UI {__version__}: {url}", flush=True)
                 print(f"config: {path}" + (" (created from template)" if created else ""), flush=True)
                 print("Press Ctrl+C to stop.", flush=True)
                 if not args.no_open:
@@ -4484,13 +4490,13 @@ def main(argv: list[str] | None = None) -> None:
         return check_cli(argv[1:])
     if argv and argv[0] == "ui":
         return ui_cli(argv[1:])
-    ap = argparse.ArgumentParser(prog="capybrowser",
-                                 description="CapyBrowser: MCP server that drives the system Chromium-based browser over CDP. "
-                                             "Commands: 'capybrowser ui' opens the local control panel, 'capybrowser init' creates capy.yaml, "
-                                             "'capybrowser check' validates it.")
+    ap = argparse.ArgumentParser(prog="capylab",
+                                 description="CapyLab: MCP server that drives the system Chromium-based browser over CDP. "
+                                             "Commands: 'capylab ui' opens the local control panel, 'capylab init' creates capy.yaml, "
+                                             "'capylab check' validates it.")
     ap.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     ap.add_argument("-c", "--config", default=None,
-                    help="capy.yaml path (default: $CAPYBROWSER_CONFIG, ./capy.yaml, ~/.capy.yaml)")
+                    help="capy.yaml path (default: $CAPYLAB_CONFIG, ./capy.yaml, ~/.capy.yaml)")
     ap.add_argument("--headed", action="store_true", default=None, help="show the browser window (debugging)")
     ap.add_argument("--browser", default=None, help="path to the browser executable")
     ap.add_argument("--max-chars", type=int, default=None, help=f"max characters per tool response (default {MAX_CHARS})")

@@ -1,15 +1,15 @@
-# Contributing to CapyBrowser
+# Contributing to CapyLab
 
 Thanks for helping! Bug reports, site-compatibility reports and pull requests are all welcome.
 
 ## Quick setup
 
 ```bash
-git clone https://github.com/capyriver/CapyBrowser
-cd CapyBrowser
+git clone https://github.com/capyriver/CapyLab
+cd CapyLab
 uv run --extra dev pytest -q      # needs Chrome, Edge, Brave or Chromium installed
 uv run --extra dev ruff check .
-uv run capybrowser --headed       # watch the browser while you test
+uv run capylab --headed       # watch the browser while you test
 ```
 
 ## Guidelines
@@ -24,6 +24,6 @@ uv run capybrowser --headed       # watch the browser while you test
 
 ## Reporting a site that does not work
 
-Open an issue with the URL, what you asked the model to do, the tool calls it made and the page view CapyBrowser returned. Running with `--headed --log-level INFO` usually shows what went wrong.
+Open an issue with the URL, what you asked the model to do, the tool calls it made and the page view CapyLab returned. Running with `--headed --log-level INFO` usually shows what went wrong.
 
 Security problems: please follow [SECURITY.md](SECURITY.md) instead of opening a public issue.

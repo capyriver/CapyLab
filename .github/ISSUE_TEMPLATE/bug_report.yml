@@ -13,7 +13,7 @@ body:
     id: calls
     attributes:
       label: Tool calls and output
-      description: The tool calls (e.g. open_url, click) and the page view CapyBrowser returned. Logs from `--log-level INFO` help a lot.
+      description: The tool calls (e.g. open_url, click) and the page view CapyLab returned. Logs from `--log-level INFO` help a lot.
       render: text
   - type: input
     id: url

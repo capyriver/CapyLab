@@ -3,7 +3,7 @@
 # requires-python = ">=3.10"
 # dependencies = ["mcp>=1.2.0,<2"]
 # ///
-"""Minimal browsing agent: a local Ollama model + CapyBrowser over MCP.
+"""Minimal browsing agent: a local Ollama model + CapyLab over MCP.
 
     ollama pull qwen3:4b-instruct
     uv run examples/ollama_agent.py "Open https://news.ycombinator.com and tell me the top story"
@@ -11,8 +11,8 @@
 Environment:
     OLLAMA_MODEL      model name (default: qwen3:4b-instruct)
     OLLAMA_HOST       Ollama URL (default: http://127.0.0.1:11434)
-    CAPYBROWSER_CMD   command that starts the MCP server
-                      (default: uvx --from git+https://github.com/capyriver/CapyBrowser capybrowser)
+    CAPYLAB_CMD   command that starts the MCP server
+                      (default: uvx --from git+https://github.com/capyriver/CapyLab capylab)
 """
 from __future__ import annotations
 
@@ -28,8 +28,8 @@ from mcp.client.stdio import stdio_client
 
 MODEL = os.environ.get("OLLAMA_MODEL", "qwen3:4b-instruct")
 HOST = os.environ.get("OLLAMA_HOST", "http://127.0.0.1:11434").rstrip("/")
-CMD = shlex.split(os.environ.get("CAPYBROWSER_CMD",
-                                 "uvx --from git+https://github.com/capyriver/CapyBrowser capybrowser"))
+CMD = shlex.split(os.environ.get("CAPYLAB_CMD") or os.environ.get("CAPYBROWSER_CMD") or
+                                 "uvx --from git+https://github.com/capyriver/CapyLab capylab")
 MAX_STEPS = 15
 SYSTEM = (
     "You control a real web browser through tools. Use the tools to do the task; do not guess. "
