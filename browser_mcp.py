@@ -1836,8 +1836,7 @@ async def tool_type_text(element_id: Any, text: str, submit: bool = False) -> st
         return clip(f"Error: {e}", int(_CONFIG.get("max_chars") or MAX_CHARS))
     t = t.replace("\r\n", "\n")
     sub = bool(submit) if not isinstance(submit, str) else submit.strip().lower() in ("1", "true", "yes", "y")
-    if t.endswith("\n") and not t.endswith("\n\n"):
-        t, sub = t[:-1], True
+    # Pasted text must not submit a form without the explicit submit flag.
     return await run_tool("type_text", lambda b: b.type_text(eid, t, sub), retry=False)
 
 
