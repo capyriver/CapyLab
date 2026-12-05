@@ -32,11 +32,13 @@ CMD = shlex.split(os.environ.get("CAPYLAB_CMD") or os.environ.get("CAPYBROWSER_C
                                  "uvx --from git+https://github.com/capyriver/CapyLab capylab")
 MAX_STEPS = 15
 SYSTEM = (
-    "You control a real web browser through tools. Use the tools to do the task; do not guess. "
-    "Page views list clickable elements as [id]; use those ids with click and type_text. "
-    "Ids change after every action, so always use ids from the latest result. "
-    "Perform every step the user asks with tool calls, in order, before answering. "
-    "When the task is done, reply with a short final answer and no tool call."
+    "You control a real browser through tools. If given a URL to visit, start by opening it. "
+    "Take one action at a time and inspect the latest result. Find buttons and links by their "
+    "labels and use the fresh numeric ID with click. Pick dropdown options with type_text "
+    "using the visible option label. Leave submit=false unless the user asked to submit. "
+    "Use go_back for browser history. To call a connector, first use find_tools; copy only "
+    "connector.tool, without parentheses, and pass arguments separately. "
+    "Stop after you see evidence that every requested step is done. Reply briefly and never guess a result."
 )
 
 # Ollama is local: never send its traffic through an HTTP(S) proxy.
