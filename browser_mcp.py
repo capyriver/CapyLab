@@ -1058,9 +1058,9 @@ def compose(data: dict, max_chars: int = MAX_CHARS, note: str = "") -> str:
     if h > vp * 1.05:
         pct = min(100, round(100 * (sy + vp) / max(h, 1)))
         at_end = sy + vp >= h - 2
-        head.append(f"Scroll: {pct}% of page seen" + (" (end of page)" if at_end else ""))
+        head.append(f"Scroll progress: {pct}% (viewport position)" + (" (end of page)" if at_end else ""))
         if not at_end:
-            footer = f"\n[Only {pct}% of the page shown. Call scroll('down') to read further.]"
+            footer = "\n[There is more page below the viewport. Call scroll('down') to explore further.]"
     header = "\n".join(head)
 
     text = str(data.get("text") or "").strip()

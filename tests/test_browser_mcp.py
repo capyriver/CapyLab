@@ -114,6 +114,16 @@ def test_compose_never_exceeds_limit(mc):
         assert ids == list(range(1, len(ids) + 1))
 
 
+def test_compose_distinguishes_scroll_progress_from_extracted_text():
+    page = {"url": "https://example.test/", "scrollY": 0, "viewport": 1000, "height": 4000,
+            "text": "Visible heading\nText extracted further down the page"}
+    out = bm.compose(page)
+    assert "Scroll progress: 25% (viewport position)" in out
+    assert "Text extracted further down the page" in out
+    assert "Only 25% of the page shown" not in out
+    assert "scroll('down')" in out
+
+
 def test_compose_handles_garbage():
     for data in (None, [], "x", 5, {"elements": [None, 3, {"a": 1}], "more": "x", "status": "500"}):
         assert isinstance(bm.compose(data, 3500), str)
