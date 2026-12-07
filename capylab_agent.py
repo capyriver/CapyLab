@@ -11,6 +11,7 @@ from urllib.parse import urlsplit
 
 import httpx
 from capylab_browser import BrowserActionError, BrowserSession
+from capylab_models import ModelDiscoveryError, discover_models
 
 ELEMENTS = "\n--- ELEMENTS (use the [id] with click/type_text) ---\n"
 ID_LINE = re.compile(r'^\[(\d+)\] (\S+)(.*)$', re.M)
@@ -187,13 +188,38 @@ def local_endpoint(backend: str, base: str | None) -> str:
             base.removesuffix("/v1") + "/v1/chat/completions")
 
 
+
+async def resolve_model(args, endpoint: str) -> str:
+    if args.model:
+        return args.model
+    try:
+        models = await discover_models(endpoint, args.backend)
+    except ModelDiscoveryError as exc:
+        raise AgentError(str(exc)) from None
+    if not models:
+        raise AgentError("No installed local model was found. Install or load a model in your local server, then try again.")
+    if len(models) == 1:
+        return models[0]
+    if not sys.stdin.isatty():
+        raise AgentError("Several local models are available. Choose one with --model or CAPYLAB_MODEL.")
+    for i, name in enumerate(models, 1):
+        print(f"{i}. {name}", file=sys.stderr)
+    try:
+        choice = int(input("CapyLab model number: "))
+    except (EOFError, ValueError):
+        raise AgentError("No model selected; use --model or CAPYLAB_MODEL.") from None
+    if not 1 <= choice <= len(models):
+        raise AgentError("Model number is out of range; use --model or CAPYLAB_MODEL.")
+    return models[choice - 1]
+
 async def connect(args):
     endpoint = local_endpoint(args.backend, args.base_url)
+    model = await resolve_model(args, endpoint)
     browser = BrowserSession(path=args.browser)
     try:
         async with httpx.AsyncClient(timeout=180, trust_env=False) as http:
             async def complete(messages, available, observation):
-                body = {"model": args.model, "messages": messages, "stream": False}
+                body = {"model": model, "messages": messages, "stream": False}
                 if args.backend == "ollama":
                     body.update({"format": action_schema(available, observation), "options": {"temperature": 0}})
                 else:
@@ -232,8 +258,8 @@ async def connect(args):
 def main(argv=None):
     p = argparse.ArgumentParser(prog="capylab", description="Connect a local chat model to a Chromium browser. No MCP or connectors.")
     p.add_argument("--backend", choices=("ollama", "openai"), default="ollama")
-    p.add_argument("--model", default=os.environ.get("CAPYLAB_MODEL", "qwen2.5:0.5b"),
-                   help="local model identifier (default: CAPYLAB_MODEL or qwen2.5:0.5b)")
+    p.add_argument("--model", default=os.environ.get("CAPYLAB_MODEL"),
+                   help="local model ID (default: CAPYLAB_MODEL or local model discovery)")
     p.add_argument("--base-url", help="local endpoint base URL")
     p.add_argument("--plain-json", action="store_true", help="for OpenAI-compatible servers without JSON response mode")
     p.add_argument("--browser", help="Chromium-compatible executable path")
