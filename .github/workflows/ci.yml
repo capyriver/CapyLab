@@ -28,3 +28,8 @@ jobs:
         run: |
           uv run capylab --version
           uv run capylab --help
+      - name: Visible manual handoff (local fixture, Linux)
+        if: runner.os == 'Linux'
+        env:
+          CAPYLAB_TEST_VISIBLE_HANDOFF: "1"
+        run: xvfb-run -a uv run --extra dev pytest -q tests/test_manual_recovery.py -k visible_chromium
