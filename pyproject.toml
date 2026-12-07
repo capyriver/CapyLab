@@ -45,7 +45,7 @@ Issues = "https://github.com/capyriver/CapyLab/issues"
 Changelog = "https://github.com/capyriver/CapyLab/blob/main/CHANGELOG.md"
 
 [tool.setuptools]
-py-modules = ["browser_mcp"]
+py-modules = ["browser_mcp", "capylab_agent"]
 
 [tool.setuptools.dynamic]
 version = { attr = "browser_mcp.__version__" }
