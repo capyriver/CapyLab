@@ -34,8 +34,8 @@ __version__ = "3.0.0"
 
 log = logging.getLogger("capylab.browser")
 
-MAX_CHARS = int(os.environ.get("BROWSER_MCP_MAX_CHARS", "3500"))
-NAV_TIMEOUT = float(os.environ.get("BROWSER_MCP_NAV_TIMEOUT", "25"))
+MAX_CHARS = int(os.environ.get("CAPYLAB_BROWSER_MAX_CHARS", "3500"))
+NAV_TIMEOUT = float(os.environ.get("CAPYLAB_BROWSER_NAV_TIMEOUT", "25"))
 CDP_TIMEOUT = 30.0
 TMP_PREFIX = "capylab_browser_"
 IS_WIN = os.name == "nt"
@@ -114,7 +114,7 @@ def browser_candidates() -> list[str]:
 
 
 def find_browser(explicit: str | None = None) -> str | None:
-    for cand in (explicit, os.environ.get("BROWSER_MCP_PATH"), os.environ.get("CHROME_PATH")):
+    for cand in (explicit, os.environ.get("CAPYLAB_BROWSER"), os.environ.get("CHROME_PATH")):
         if cand:
             p = shutil.which(cand) or cand
             if os.path.isfile(p):
@@ -135,7 +135,7 @@ def normalize_lang(value: Any) -> str | None:
 
 
 def system_lang() -> str:
-    """UI language for the browser: BROWSER_MCP_LANG, else the OS locale, else en-US."""
+    """UI language for the browser: CAPYLAB_BROWSER_LANG, else the OS locale, else en-US."""
     def first(cands: list[Any]) -> str | None:
         for c in cands:
             n = normalize_lang(c)
@@ -143,7 +143,7 @@ def system_lang() -> str:
                 return n
         return None
 
-    found = first([os.environ.get("BROWSER_MCP_LANG")])
+    found = first([os.environ.get("CAPYLAB_BROWSER_LANG")])
     if not found and IS_WIN:
         try:
             import ctypes
@@ -504,7 +504,7 @@ INIT_JS = r"""
 
 # Shared helpers: element registry, visibility, labels.
 _JS_LIB = r"""
-const MCP = (() => {
+const CAPY = (() => {
   const W = window;
   const vis = new Map();
   function visible(el) {
@@ -622,7 +622,7 @@ const MCP = (() => {
 
 SNAPSHOT_JS = "((targetHint = null) => {" + _JS_LIB + r"""
   const W = window, D = document, vh = W.innerHeight || 800, vw = W.innerWidth || 1200;
-  MCP.reset();
+  CAPY.reset();
   const SEL = 'a[href],button,input:not([type=hidden]),textarea,select,summary,[role=button],[role=link],[role=tab],' +
     '[role=menuitem],[role=menuitemcheckbox],[role=menuitemradio],[role=checkbox],[role=radio],[role=switch],[role=option],' +
     '[role=combobox],[role=searchbox],[role=textbox],[role=treeitem],[onclick],[contenteditable=""],[contenteditable=true],' +
@@ -649,11 +649,11 @@ SNAPSHOT_JS = "((targetHint = null) => {" + _JS_LIB + r"""
   const NAVSEL = 'nav,aside,[role=navigation],[role=complementary],[role=banner] nav';
   for (let el of cands) {
     if (seen.has(el)) continue; seen.add(el);
-    if (!MCP.visible(el)) {
+    if (!CAPY.visible(el)) {
       // custom-styled checkbox/radio: the input is invisible but its <label> is clickable
       let lab = null;
       try { if (el.tagName === 'INPUT' && /^(checkbox|radio)$/i.test(el.type) && el.labels && el.labels.length) lab = el.labels[0]; } catch (e) {}
-      if (!lab || seen.has(lab) || !MCP.visible(lab)) continue;
+      if (!lab || seen.has(lab) || !CAPY.visible(lab)) continue;
       el = lab; seen.add(el);
     }
     const tag = el.tagName;
@@ -671,11 +671,11 @@ SNAPSHOT_JS = "((targetHint = null) => {" + _JS_LIB + r"""
     if (r.top < vh) { let nav = null; try { nav = el.closest(NAVSEL); } catch (e) {} g = nav ? 1 : 0; }
     groups[g].push(el);
   }
-  const normalizeLabel = s => MCP.clean(s).normalize('NFKC').toLowerCase();
+  const normalizeLabel = s => CAPY.clean(s).normalize('NFKC').toLowerCase();
   const hint = normalizeLabel(targetHint);
   const onScreen = groups[0].concat(groups[1]);
   // Use only exact labels. A full description from the page is not an instruction.
-  const matching = hint ? groups.flat().filter(el => normalizeLabel(MCP.labelOf(el)) === hint) : [];
+  const matching = hint ? groups.flat().filter(el => normalizeLabel(CAPY.labelOf(el)) === hint) : [];
   let focus = hint ? {state: 'missing'} : null;
   let preferred = null;
   if (matching.length > 1 || (hint && (cands.length > 4000 || scanned > 30000))) {
@@ -687,12 +687,12 @@ SNAPSHOT_JS = "((targetHint = null) => {" + _JS_LIB + r"""
     const rect = el.getBoundingClientRect();
     const left = Math.max(0, rect.left), right = Math.min(vw, rect.right);
     const top = Math.max(0, rect.top), bottom = Math.min(vh, rect.bottom);
-    const hit = left < right && top < bottom && MCP.deepHit((left + right) / 2, (top + bottom) / 2);
+    const hit = left < right && top < bottom && CAPY.deepHit((left + right) / 2, (top + bottom) / 2);
     if (disabled) focus = {state: 'disabled'};
     else if (!onScreen.includes(el)) focus = {state: 'below'};
-    else if (!hit || !MCP.contains(el, hit)) focus = {state: 'blocked'};
+    else if (!hit || !CAPY.contains(el, hit)) focus = {state: 'blocked'};
     else {
-      const kind = MCP.kindOf(el);
+      const kind = CAPY.kindOf(el);
       const nativeField = el.tagName === 'SELECT' || el.tagName === 'TEXTAREA' ||
                           el.isContentEditable || kind === 'input' || kind.startsWith('input:');
       focus = {state: 'match', tool: nativeField ? 'type_text' : 'click', kind};
@@ -704,10 +704,10 @@ SNAPSHOT_JS = "((targetHint = null) => {" + _JS_LIB + r"""
   const belowViewport = new Set(groups[2]);
   for (const el of order) {
     if (elems.length >= 150) { below++; continue; }
-    const id = MCP.mark(el);
+    const id = CAPY.mark(el);
     if (el === preferred) focus.id = id;
     const state = belowViewport.has(el) ? ' (below viewport)' : '';
-    elems.push(MCP.describe(el, id) + state);
+    elems.push(CAPY.describe(el, id) + state);
   }
   // ---- visible text from the current scroll position downwards
   const SKIP = new Set(['SCRIPT', 'STYLE', 'NOSCRIPT', 'TEMPLATE', 'HEAD', 'META', 'LINK', 'SVG', 'CANVAS', 'IFRAME', 'OBJECT']);
@@ -768,20 +768,20 @@ SNAPSHOT_JS = "((targetHint = null) => {" + _JS_LIB + r"""
       if (++steps > 60000 || total > LIMIT) break;
       if (n.nodeType === 1) { if (n.shadowRoot) walkText(n.shadowRoot, depth + 1); continue; }
       const p = n.parentElement;
-      if (!p || !MCP.visible(p)) continue;
+      if (!p || !CAPY.visible(p)) continue;
       { const m = p.closest && p.closest('[data-mcp-id]'); if (m && isControl(m)) continue; } // short controls are listed as elements
       let r;
       try { r = p.getBoundingClientRect(); } catch (e) { continue; }
       if (r.bottom <= 0 && r.height > 0) continue;
       const b = blockOf(p);
       if (b !== curBlock) { flush(); curBlock = b; }
-      cur += (cur ? ' ' : '') + MCP.clean(n.nodeValue);
+      cur += (cur ? ' ' : '') + CAPY.clean(n.nodeValue);
       if (cur.length > 2000) flush();
     }
   }
   let root = D.body;
   try {
-    const mains = Array.from(D.querySelectorAll('main,[role=main]')).filter(m => MCP.visible(m) && (m.innerText || '').trim().length > 200);
+    const mains = Array.from(D.querySelectorAll('main,[role=main]')).filter(m => CAPY.visible(m) && (m.innerText || '').trim().length > 200);
     if (mains.length === 1) root = mains[0];
   } catch (e) {}
   SKIPSEL = 'nav,[role=navigation]';
@@ -809,7 +809,7 @@ CLICK_JS = "((id) => {" + _JS_LIB + r"""
   try { if (el.tagName === 'A' && el.target && el.target !== '_self') el.target = '_self'; } catch (e) {}
   try { const f = el.form || (el.closest && el.closest('form')); if (f && f.target && f.target !== '_self') f.target = '_self'; } catch (e) {}
   try { el.scrollIntoView({block: 'center', inline: 'center', behavior: 'instant'}); } catch (e) { try { el.scrollIntoView(); } catch (e2) {} }
-  const desc = MCP.labelOf(el);
+  const desc = CAPY.labelOf(el);
   const rects = Array.from(el.getClientRects()).filter(r => r.width >= 1 && r.height >= 1);
   const vw = window.innerWidth, vh = window.innerHeight;
   const pts = [];
@@ -820,9 +820,9 @@ CLICK_JS = "((id) => {" + _JS_LIB + r"""
   }
   for (const [x, y] of pts) {
     if (x < 0 || y < 0 || x >= vw || y >= vh) continue;
-    const hit = MCP.deepHit(x, y);
+    const hit = CAPY.deepHit(x, y);
     if (!hit) continue;
-    let ok = hit === el || MCP.contains(el, hit);
+    let ok = hit === el || CAPY.contains(el, hit);
     if (!ok && hit.tagName === 'LABEL') { try { ok = hit.control === el; } catch (e) {} }
     if (ok) return {ok: true, mode: 'mouse', x, y, desc};
   }
@@ -861,7 +861,7 @@ FOCUS_JS = "((id, clear) => {" + _JS_LIB + r"""
     if (!isCE) { try { const n = el.value.length; el.setSelectionRange && el.setSelectionRange(n, n); } catch (e) {} }
     else { try { const s = getSelection(); s.removeAllRanges(); const r = document.createRange(); r.selectNodeContents(el); r.collapse(false); s.addRange(r); } catch (e) {} }
   }
-  const focused = MCP.deepActive(document) === el;
+  const focused = CAPY.deepActive(document) === el;
   const before = isCE ? (el.innerText || '') : (el.value || '');
   // Watch for form submission (used to decide whether Enter worked).
   window.__mcpSubmitted = false;
@@ -1170,7 +1170,6 @@ class Browser:
             exe,
             f"--remote-debugging-port={self.port}",
             "--remote-debugging-address=127.0.0.1",
-            "--remote-allow-origins=*",
             f"--user-data-dir={self.user_data_dir}",
             "--no-first-run", "--no-default-browser-check", "--disable-default-apps",
             "--disable-extensions", "--disable-sync", "--disable-translate",
@@ -1190,7 +1189,7 @@ class Browser:
             root = hasattr(os, "geteuid") and os.geteuid() == 0
             container = os.path.exists("/.dockerenv") or os.path.exists("/run/.containerenv") or bool(
                 os.environ.get("container") or os.environ.get("CI"))
-            if root or container or os.environ.get("BROWSER_MCP_NO_SANDBOX"):
+            if root or container or os.environ.get("CAPYLAB_BROWSER_NO_SANDBOX"):
                 args.append("--no-sandbox")
             args.append("--disable-dev-shm-usage")
             if not headed:
@@ -1202,7 +1201,7 @@ class Browser:
         exe = find_browser(self.path)
         if not exe:
             raise RuntimeError("No Chrome/Edge/Brave/Chromium found. Install one or pass --browser PATH "
-                               "(or set BROWSER_MCP_PATH).")
+                               "(or set CAPYLAB_BROWSER).")
         last_err: Exception | None = None
         for _attempt in range(3):
             try:
