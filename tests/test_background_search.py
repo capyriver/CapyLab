@@ -67,11 +67,14 @@ def test_background_search_does_not_touch_other_chromium_tabs(monkeypatch):
                 visits.append(query)
                 if query == "verification":
                     body = '<title>Verify</title><form id="challenge-form">Verify</form>'
+                elif query == "unknown":
+                    body = '<title>Unexpected</title><a href="/elsewhere">Continue</a>'
                 else:
                     body = '<title>Results</title><h1>Results</h1><a class="result__a" href="/result">Python docs</a>'
             else:
                 body = "<title>Personal-like fixture</title><h1>Private fixture</h1>"
-            self.send_response(200)
+            status = {"rate limited": 429, "denied": 403, "unavailable": 503}.get(query, 200) if path.path == "/search" else 200
+            self.send_response(status)
             self.send_header("Content-Type", "text/html")
             self.end_headers()
             self.wfile.write(body.encode())
@@ -103,6 +106,14 @@ def test_background_search_does_not_touch_other_chromium_tabs(monkeypatch):
                 with pytest.raises(transport.BrowserActionError, match="verification"):
                     await background.call("web_search", {"query": "verification"})
                 assert visits == ["python & docs", "verification"]
+                for query, error in [
+                    ("rate limited", "HTTP 429"), ("denied", "HTTP 403"),
+                    ("unavailable", "HTTP 503"), ("unknown", "not return recognizable results"),
+                ]:
+                    before = list(visits)
+                    with pytest.raises(transport.BrowserActionError, match=error):
+                        await background.call("web_search", {"query": query})
+                    assert visits == [*before, query]
             finally:
                 await background.close()
                 await personal.close()
