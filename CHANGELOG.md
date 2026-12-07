@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.0.0.1 — 2026-12-07
+
+- Search the public web with DuckDuckGo from the same headless Chromium session used for browsing.
+- Browser actions always use a temporary Chromium profile, never a personal Chrome or Edge tab.
+- The provider can see the search query. The runner stops if the provider requires verification.
+
 ## 3.0.0 — 2026-12-07
 
 - Start the browser directly with `uvx capylab`. Enter a task at the prompt or pass it as an argument.

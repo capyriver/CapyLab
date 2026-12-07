@@ -21,6 +21,13 @@ CapyLab discovers installed models in Ollama. It uses the only model automatical
 
 Когда у помощника есть доступ к терминалу **на компьютере с моделью**, можно написать: «Вот моя локальная модель. Открой репозиторий CapyLab, прочитай [AGENTS.md](https://github.com/capyriver/CapyLab/blob/main/AGENTS.md), подключи модель и проверь чтение заголовка страницы». Если терминал работает на другой машине, помощник не сможет подключиться к твоему локальному серверу напрямую.
 
+## Background search (3.0.0.1)
+
+Try: “Search the web for the official Python documentation.” CapyLab opens public DuckDuckGo
+results in its own headless Chromium session. Nothing is opened in your personal Chrome or Edge
+tabs; your regular profile and history are not used. The search provider receives the query.
+This does not hide the browser process or its network traffic.
+
 ## Scope
 
 The model can open a page, read the current view, click a control, fill/select a field, scroll, and go back. The runner validates action names and current control IDs, does not submit as part of typing, and uses a temporary browser profile. Model results still vary; verify before relying on an action on a real site.
