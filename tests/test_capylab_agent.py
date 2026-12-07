@@ -91,7 +91,7 @@ def test_short_command_prompts_for_task(monkeypatch, capsys):
 
     async def connect(args):
         assert args.task == 'Open https://example.com'
-        assert args.model == 'qwen2.5:0.5b'
+        assert args.model is None
         return 'Done'
 
     monkeypatch.delenv('CAPYLAB_MODEL', raising=False)
