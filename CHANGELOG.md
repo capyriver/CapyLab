@@ -4,6 +4,11 @@
 
 - Rebranded the project, MCP server and local panel as **CapyLab**. New installs use the `capylab` command and the `CAPYLAB_*` environment variables. Existing launcher command, environment settings and OAuth state remain compatible.
 
+## 2.1.0 — 2026-12-07
+
+- Start the local model runner with `uvx capylab agent` and enter a task at the prompt.
+- Use Ollama or a local OpenAI-compatible endpoint without changing model weights. Existing UI and MCP entry points are unchanged.
+
 ## 2.0.0 — 2026-12-07
 
 - First PyPI release of the CapyLab CLI. Launch the local UI with `uvx capylab ui`.
