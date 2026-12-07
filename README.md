@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/banner-classic.svg" width="100%" alt="CapyLab: give any LLM a real browser" />
+  <img src="assets/banner-classic-v2.svg" width="100%" alt="CapyLab: give any LLM a real browser" />
 </p>
 
 <p align="center">
