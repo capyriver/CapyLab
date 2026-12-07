@@ -139,7 +139,7 @@ Restart the app and ask: *"Search the web for the latest Python release and open
 A local web panel for everything in `capy.yaml` — no YAML editing needed. It runs on your computer only, works fully offline and is built into the same single file.
 
 ```bash
-uvx --from git+https://github.com/capyriver/CapyLab capylab ui     # or: uv run browser_mcp.py ui
+uvx capylab ui     # published on PyPI
 capylab ui --config ~/.capy.yaml --port 8765 --no-open
 ```
 
@@ -594,7 +594,7 @@ curl -LsSf https://astral.sh/uv/install.sh | sh
 用于管理 `capy.yaml` 全部内容的本地网页面板，无需手动编辑 YAML。它只在你的电脑上运行，完全离线可用，并且内置在同一个文件中。
 
 ```bash
-uvx --from git+https://github.com/capyriver/CapyLab capylab ui     # or: uv run browser_mcp.py ui
+uvx capylab ui     # published on PyPI
 capylab ui --config ~/.capy.yaml --port 8765 --no-open
 ```
 
@@ -917,7 +917,7 @@ curl -LsSf https://astral.sh/uv/install.sh | sh
 Локальная веб-панель для всего, что есть в `capy.yaml`, — без ручной правки YAML. Работает только на вашем компьютере, полностью офлайн и встроена в тот же единственный файл.
 
 ```bash
-uvx --from git+https://github.com/capyriver/CapyLab capylab ui     # or: uv run browser_mcp.py ui
+uvx capylab ui     # published on PyPI
 capylab ui --config ~/.capy.yaml --port 8765 --no-open
 ```
 
@@ -1354,7 +1354,7 @@ curl -LsSf https://astral.sh/uv/install.sh | sh
 `capy.yaml` ішіндегінің бәріне арналған жергілікті веб-панель — YAML-ды қолмен өзгертудің қажеті жоқ. Тек сіздің компьютеріңізде, толықтай офлайн жұмыс істейді және сол бір файлға кірістірілген.
 
 ```bash
-uvx --from git+https://github.com/capyriver/CapyLab capylab ui     # or: uv run browser_mcp.py ui
+uvx capylab ui     # published on PyPI
 capylab ui --config ~/.capy.yaml --port 8765 --no-open
 ```
 
