@@ -2730,9 +2730,26 @@ class Connector:
     async def call(self, tool: str, arguments: dict) -> Any:
         from datetime import timedelta
 
-        if not self.connected:
-            raise ConnectorError(f"connector '{self.name}' is not connected")
-        return await self.session.call_tool(tool, arguments, read_timeout_seconds=timedelta(seconds=self.spec["timeout"]))
+        session, lifecycle = self.session, self._task
+        if session is None or lifecycle is None or lifecycle.done():
+            raise ConnectionError(f"connector '{self.name}' connection closed")
+        timeout = timedelta(seconds=self.spec["timeout"])
+        if self.spec["type"] != "stdio":
+            return await session.call_tool(tool, arguments, read_timeout_seconds=timeout)
+
+        # A dying stdio transport can finish after the SDK's receive loop has
+        # swept its pending requests. Do not wait out the entire tool timeout
+        # for a request stranded on that old session.
+        request = asyncio.create_task(session.call_tool(tool, arguments, read_timeout_seconds=timeout))
+        try:
+            done, _ = await asyncio.wait((request, lifecycle), return_when=asyncio.FIRST_COMPLETED)
+            if request in done:
+                return request.result()
+            raise ConnectionError(f"connector '{self.name}' stdio connection closed")
+        finally:
+            if not request.done():
+                request.cancel()
+            await asyncio.gather(request, return_exceptions=True)
 
 
 _RETRYABLE = ("ClosedResourceError", "BrokenResourceError", "EndOfStream", "BrokenPipeError", "ConnectionError",
