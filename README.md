@@ -35,3 +35,9 @@ The model can open a page, read the current view, click a control, fill/select a
 If you depend on the legacy MCP server or its control panel, [CapyLab 2.0.0](https://pypi.org/project/capylab/2.0.0/) remains available under its original version. That functionality is not part of this package.
 
 [MIT license](LICENSE).
+
+### Manual recovery (interactive terminal)
+
+CapyLab starts in the background. If a site asks for human verification, CapyLab pauses and opens a separate Chromium window with a diagnostic and a link to the interrupted page. Open that link yourself, complete verification yourself, then type `continue` in the terminal. CapyLab checks the original page again and resumes with a fresh observation, without replaying the previous browser action. You can cancel instead. The visible window uses CapyLab's disposable profile and remains visible until the task ends.
+
+HTTP 429 and access denials stop the task; the diagnostic has no retry link. A network failure is reported separately. In a non-interactive process or on a machine without a graphical desktop, CapyLab reports the error and stops instead of opening a window. Sites can still block requests.
