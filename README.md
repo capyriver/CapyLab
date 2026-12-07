@@ -12,7 +12,7 @@ uvx capylab
 
 This short command requires **CapyLab 3.0 or later** on PyPI. From this checkout, use `uv run capylab` instead. Type a task at the prompt, for example: `Open https://example.com/ and tell me the page heading.`
 
-CapyLab uses the installed Ollama model `qwen2.5:0.5b` by default. Set `CAPYLAB_MODEL` or pass `--model MODEL_NAME` to use an existing model. For a local OpenAI-compatible server use `--backend openai --base-url http://127.0.0.1:8080 --model MODEL_ID`. CapyLab does not download the model for you.
+CapyLab discovers installed models in Ollama. It uses the only model automatically, or asks you to choose if several are available. Set `CAPYLAB_MODEL` or pass `--model MODEL_NAME` to use an existing model without a selection prompt. For a local OpenAI-compatible server use `--backend openai --base-url http://127.0.0.1:8080 --model MODEL_ID`. CapyLab does not download the model for you.
 
 - [Setup and troubleshooting](https://github.com/capyriver/CapyLab/blob/main/docs/browser-only.md)
 - [Install CapyLab for a local model from a coding assistant](https://github.com/capyriver/CapyLab/blob/main/AGENTS.md)
