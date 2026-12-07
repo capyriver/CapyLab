@@ -6,7 +6,7 @@ on:
       expected_version:
         description: Exact CapyLab version to build and publish
         required: true
-        default: "2.0.0"
+        default: "3.0.0"
         type: string
       publish:
         description: Upload the checked artifacts to PyPI
@@ -57,7 +57,13 @@ jobs:
           PY_CHECK
           python -m pip install dist/*.whl
           test "$(capylab --version)" = "capylab $EXPECTED_VERSION"
-          capylab ui --help
+          capylab --help
+          python - <<'PY_BROWSER_ONLY'
+          import importlib.util
+          assert importlib.util.find_spec("mcp") is None
+          assert importlib.util.find_spec("browser_mcp") is None
+          print("browser-only installation verified")
+          PY_BROWSER_ONLY
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: capylab-dist

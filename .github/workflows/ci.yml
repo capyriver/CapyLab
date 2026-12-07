@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        os: [ubuntu-latest, windows-latest, macos-15]
         python: ["3.10", "3.13"]
     steps:
       - uses: actions/checkout@v4
@@ -25,4 +25,6 @@ jobs:
       - name: Tests (real system Chrome)
         run: uv run --extra dev pytest -q
       - name: CLI smoke
-        run: uv run capylab --version
+        run: |
+          uv run capylab --version
+          uv run capylab --help
