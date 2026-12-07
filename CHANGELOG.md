@@ -4,6 +4,11 @@
 
 - Rebranded the project, MCP server and local panel as **CapyLab**. New installs use the `capylab` command and the `CAPYLAB_*` environment variables. Existing launcher command, environment settings and OAuth state remain compatible.
 
+## 2.0.0 — 2026-12-07
+
+- First PyPI release of the CapyLab CLI. Launch the local UI with `uvx capylab ui`.
+- Includes the existing browser and MCP functionality. Model weights and Colab artifacts are distributed separately.
+
 ## 1.3.0 — 2026-11-27
 
 - **`capylab ui`** (also `uv run browser_mcp.py ui`): a local web control panel built into the same single file — no frontend build, no CDN, works offline, no new dependencies (Starlette/Uvicorn come with `mcp`).

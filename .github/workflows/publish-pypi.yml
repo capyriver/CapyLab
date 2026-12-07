@@ -3,6 +3,11 @@ name: Publish CapyLab to PyPI
 on:
   workflow_dispatch:
     inputs:
+      expected_version:
+        description: Exact CapyLab version to build and publish
+        required: true
+        default: "2.0.0"
+        type: string
       publish:
         description: Upload the checked artifacts to PyPI
         required: true
@@ -31,10 +36,27 @@ jobs:
       - run: python -m pip install build==1.3.0 twine==6.2.0
       - run: python -m build
       - run: python -m twine check --strict dist/*
-      - name: Smoke-test the built CLI
+      - name: Verify the exact distribution and smoke-test the CLI
+        env:
+          EXPECTED_VERSION: ${{ inputs.expected_version }}
         run: |
+          python - <<'PY_CHECK'
+          import email
+          import os
+          import zipfile
+          from pathlib import Path
+          v = os.environ["EXPECTED_VERSION"]
+          dist = Path("dist")
+          expected = {f"capylab-{v}-py3-none-any.whl", f"capylab-{v}.tar.gz"}
+          actual = {f.name for f in dist.iterdir()}
+          assert actual == expected, (actual, expected)
+          with zipfile.ZipFile(dist / f"capylab-{v}-py3-none-any.whl") as wheel:
+              metadata, = [name for name in wheel.namelist() if name.endswith(".dist-info/METADATA")]
+              fields = email.message_from_bytes(wheel.read(metadata))
+              assert fields["Name"] == "capylab" and fields["Version"] == v
+          PY_CHECK
           python -m pip install dist/*.whl
-          capylab --version
+          test "$(capylab --version)" = "capylab $EXPECTED_VERSION"
           capylab ui --help
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
