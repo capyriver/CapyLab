@@ -10,13 +10,15 @@ CapyLab connects to a model already running on your computer. It opens a local C
 
 ## Ollama
 
-Run `ollama list` to find the model name. From this checkout:
+From this checkout, with Ollama running:
 
 ```sh
-uv run capylab --model MODEL_NAME
+uv run capylab
 ```
 
-If `qwen2.5:0.5b` is already installed and running through Ollama on its default address, `uv run capylab` is enough. To reuse a different default, set the `CAPYLAB_MODEL` environment variable.
+If Ollama has one installed model, CapyLab selects it automatically. If there are several, choose one at the prompt. Noninteractive runs with several models need an explicit selection. Use `ollama list` to check exact names, then pass `--model MODEL_NAME` or set the `CAPYLAB_MODEL` environment variable.
+
+If Ollama has no installed models, install one separately before running CapyLab. CapyLab does not automatically download models or adapters.
 
 ## OpenAI-compatible local server
 
@@ -30,7 +32,7 @@ If the server does not support JSON response mode, try `--plain-json`. A local e
 
 ## Published package
 
-Once the browser-only release is available on PyPI, replace `uv run` with `uvx` in the commands above. With the default Ollama model already installed, the short command is:
+Once browser-only CapyLab 3.0.0 or a newer browser-only release is available on PyPI, replace `uv run` with `uvx` in the commands above. With Ollama running and an installed model, the short command is:
 
 ```sh
 uvx capylab
