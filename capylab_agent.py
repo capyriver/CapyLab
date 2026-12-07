@@ -10,7 +10,7 @@ import sys
 from urllib.parse import urlsplit
 
 import httpx
-from capylab_browser import BrowserActionError, BrowserSession
+from capylab_browser import BrowserActionError, BrowserSession, ManualInterruption
 from capylab_models import ModelDiscoveryError, discover_models
 
 ELEMENTS = "\n--- ELEMENTS (use the [id] with click/type_text) ---\n"
@@ -228,6 +228,25 @@ async def resolve_model(args, endpoint: str) -> str:
         raise AgentError("Model number is out of range; use --model or CAPYLAB_MODEL.")
     return models[choice - 1]
 
+async def recover_in_terminal(browser, issue, read, write):
+    await browser.show_interruption(issue)
+    if not issue.resumable:
+        await read(f"[{issue.kind}] {issue} Press Enter to close the diagnostic window. ")
+        raise BrowserActionError(str(issue))
+    write(f"[{issue.kind}] {issue} Use the separate CapyLab window. Nothing is clicked or retried automatically.")
+    for _ in range(3):
+        choice = (await read("Type continue when the original page is ready, or cancel: ")).strip().casefold()
+        if choice not in {"continue", "продолжить"}:
+            raise BrowserActionError("Manual recovery canceled.")
+        try:
+            return await browser.resume_interruption(issue)
+        except BrowserActionError as exc:
+            write(f"Not resumed: {exc}")
+            if isinstance(exc, ManualInterruption) and not exc.resumable:
+                raise
+    raise BrowserActionError("Page still blocked or unverified. No browser actions were replayed.")
+
+
 async def connect(args):
     endpoint = local_endpoint(args.backend, args.base_url)
     model = await resolve_model(args, endpoint)
@@ -261,9 +280,20 @@ async def connect(args):
 
             async def call(name, kwargs):
                 try:
-                    return await browser.call(name, kwargs)
+                    try:
+                        return await browser.call(name, kwargs)
+                    except ManualInterruption as issue:
+                        if not (sys.stdin.isatty() and sys.stderr.isatty()):
+                            raise
+                        async def read(prompt):
+                            print(prompt, file=sys.stderr, end="", flush=True)
+                            line = await asyncio.to_thread(sys.stdin.readline)
+                            return line if line else "cancel"
+                        return await recover_in_terminal(browser, issue, read,
+                                                         lambda line: print(line, file=sys.stderr, flush=True))
                 except BrowserActionError as exc:
-                    raise AgentError(f"Browser did not complete {name}: {exc}") from None
+                    code = f"[{exc.kind}] " if isinstance(exc, ManualInterruption) else ""
+                    raise AgentError(f"Browser did not complete {name}: {code}{exc}") from None
 
             trace = (lambda name: print(f"-> {name}", file=sys.stderr)) if args.trace else None
             return await run_agent(args.task, complete, call, args.max_steps, trace)
@@ -299,6 +329,8 @@ def main(argv=None):
         result = asyncio.run(connect(args))
     except AgentError as exc:
         result = exc
+    except KeyboardInterrupt:
+        p.exit(130, "\n")
     if isinstance(result, AgentError):
         p.exit(1, f"capylab: {result}\n")
     print(result)
