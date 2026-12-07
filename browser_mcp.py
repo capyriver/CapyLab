@@ -4562,10 +4562,13 @@ def main(argv: list[str] | None = None) -> None:
         return check_cli(argv[1:])
     if argv and argv[0] == "ui":
         return ui_cli(argv[1:])
+    if argv and argv[0] == "agent":
+        from capylab_agent import main as agent_main
+        return agent_main(argv[1:])
     ap = argparse.ArgumentParser(prog="capylab",
                                  description="CapyLab: MCP server that drives the system Chromium-based browser over CDP. "
                                              "Commands: 'capylab ui' opens the local control panel, 'capylab init' creates capy.yaml, "
-                                             "'capylab check' validates it.")
+                                             "'capylab check' validates it, and 'capylab agent' runs a local chat model.")
     ap.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     ap.add_argument("-c", "--config", default=None,
                     help="capy.yaml path (default: $CAPYLAB_CONFIG, ./capy.yaml, ~/.capy.yaml)")
