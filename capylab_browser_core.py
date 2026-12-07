@@ -1141,6 +1141,7 @@ class Browser:
     def __init__(self, headed: bool = False, path: str | None = None, max_chars: int = MAX_CHARS,
                  lang: str | None = None, profile_dir: str | None = None):
         self.headed = headed
+        self.manual_control = False
         # Persistent profile (kept between runs) or None for a temporary one that is always deleted.
         self.profile_dir = os.path.abspath(os.path.expanduser(profile_dir)) if profile_dir else None
         self.user_data_dir: str | None = None
@@ -1275,7 +1276,7 @@ class Browser:
             await self.cdp.send("Page.setDownloadBehavior", {"behavior": "deny"})
 
     def _on_event(self, method: str, params: dict) -> None:
-        if method == "Page.javascriptDialogOpening" and self.cdp is not None:
+        if method == "Page.javascriptDialogOpening" and self.cdp is not None and not self.manual_control:
             # Auto-accept alert/confirm/prompt/beforeunload so the page never blocks.
             t = asyncio.ensure_future(self.cdp.send("Page.handleJavaScriptDialog", {"accept": True}, timeout=5))
             self._dialog_tasks.add(t)
@@ -1344,6 +1345,27 @@ class Browser:
                 proc = self.proc
                 await asyncio.to_thread(proc.wait, 10)
         await asyncio.to_thread(self.kill_sync)
+
+    async def open_manual_window(self) -> None:
+        """Switch once to visible Chromium without opening the real profile."""
+        if IS_LINUX and not (os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY")):
+            raise RuntimeError("No graphical desktop is available for manual recovery.")
+        self.manual_control = True
+        if self.headed and self.alive():
+            return
+        profile = self.tmp
+        if profile is None or self.profile_dir is not None:
+            raise RuntimeError("The temporary browser profile is unavailable for manual recovery.")
+        # Keep the owned temporary directory across a clean shutdown; it is still
+        # deleted by close() at the end of the task. Do not copy real profiles.
+        self.tmp, self.profile_dir = None, profile
+        try:
+            await self.close()
+            self.headed = True
+            await self.launch()  # about:blank; never replays the previous URL
+        finally:
+            self.profile_dir = None
+            self.tmp = profile
 
     async def ensure(self) -> bool:
         """Make sure a healthy browser is running. Returns True if it was (re)started."""
