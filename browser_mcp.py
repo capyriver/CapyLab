@@ -55,7 +55,7 @@ if os.name == "nt":
         with contextlib.suppress(Exception):
             _stream.reconfigure(encoding="utf-8", errors="replace")
 
-__version__ = "2.0.0"
+__version__ = "2.1.0"
 
 log = logging.getLogger("browser_mcp")
 
