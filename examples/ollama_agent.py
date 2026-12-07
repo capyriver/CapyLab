@@ -33,7 +33,7 @@ CMD = shlex.split(os.environ.get("CAPYLAB_CMD") or os.environ.get("CAPYBROWSER_C
 MAX_STEPS = 15
 SYSTEM = (
     "You control a real browser through tools. If given a URL to visit, start by opening it. "
-    "Take one action at a time and inspect the latest result. Find buttons and links by their "
+    "If the user gave an exact visible control label, pass it as target_hint when opening. Take one action at a time. Find controls by their "
     "labels and use the fresh numeric ID with click. Pick dropdown options with type_text "
     "using the visible option label. Leave submit=false unless the user asked to submit. "
     "Use go_back for browser history. To call a connector, first use find_tools; copy only "

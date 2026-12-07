@@ -643,11 +643,11 @@ const MCP = (() => {
     while (n && guard++ < 10000) { if (n === a) return true; n = n.parentNode || (n.host || null); }
     return false;
   }
-  return {visible, clean, reset, mark, labelOf, describe, deepActive, deepHit, contains, textOf};
+  return {visible, clean, reset, mark, labelOf, describe, deepActive, deepHit, contains, textOf, kindOf};
 })();
 """
 
-SNAPSHOT_JS = "(() => {" + _JS_LIB + r"""
+SNAPSHOT_JS = "((targetHint = null) => {" + _JS_LIB + r"""
   const W = window, D = document, vh = W.innerHeight || 800, vw = W.innerWidth || 1200;
   MCP.reset();
   const SEL = 'a[href],button,input:not([type=hidden]),textarea,select,summary,[role=button],[role=link],[role=tab],' +
@@ -698,11 +698,43 @@ SNAPSHOT_JS = "(() => {" + _JS_LIB + r"""
     if (r.top < vh) { let nav = null; try { nav = el.closest(NAVSEL); } catch (e) {} g = nav ? 1 : 0; }
     groups[g].push(el);
   }
+  const normalizeLabel = s => MCP.clean(s).normalize('NFKC').toLowerCase();
+  const hint = normalizeLabel(targetHint);
+  const onScreen = groups[0].concat(groups[1]);
+  // Use only exact labels. A full description from the page is not an instruction.
+  const matching = hint ? groups.flat().filter(el => normalizeLabel(MCP.labelOf(el)) === hint) : [];
+  let focus = hint ? {state: 'missing'} : null;
+  let preferred = null;
+  if (matching.length > 1 || (hint && (cands.length > 4000 || scanned > 30000))) {
+    focus = {state: 'ambiguous'};
+  } else if (matching.length === 1) {
+    const el = matching[0];
+    const disabled = el.matches(':disabled') || el.closest('[aria-disabled="true"],[inert]') ||
+                     (el.control && el.control.matches(':disabled'));
+    const rect = el.getBoundingClientRect();
+    const left = Math.max(0, rect.left), right = Math.min(vw, rect.right);
+    const top = Math.max(0, rect.top), bottom = Math.min(vh, rect.bottom);
+    const hit = left < right && top < bottom && MCP.deepHit((left + right) / 2, (top + bottom) / 2);
+    if (disabled) focus = {state: 'disabled'};
+    else if (!onScreen.includes(el)) focus = {state: 'below'};
+    else if (!hit || !MCP.contains(el, hit)) focus = {state: 'blocked'};
+    else {
+      const kind = MCP.kindOf(el);
+      const nativeField = el.tagName === 'SELECT' || el.tagName === 'TEXTAREA' ||
+                          el.isContentEditable || kind === 'input' || kind.startsWith('input:');
+      focus = {state: 'match', tool: nativeField ? 'type_text' : 'click', kind};
+      preferred = el;
+    }
+  }
   const elems = [];
-  for (const g of groups) for (const el of g) {
+  const order = preferred ? [preferred, ...groups.flat().filter(el => el !== preferred)] : groups.flat();
+  const belowViewport = new Set(groups[2]);
+  for (const el of order) {
     if (elems.length >= 150) { below++; continue; }
     const id = MCP.mark(el);
-    elems.push(MCP.describe(el, id));
+    if (el === preferred) focus.id = id;
+    const state = belowViewport.has(el) ? ' (below viewport)' : '';
+    elems.push(MCP.describe(el, id) + state);
   }
   // ---- visible text from the current scroll position downwards
   const SKIP = new Set(['SCRIPT', 'STYLE', 'NOSCRIPT', 'TEMPLATE', 'HEAD', 'META', 'LINK', 'SVG', 'CANVAS', 'IFRAME', 'OBJECT']);
@@ -790,9 +822,9 @@ SNAPSHOT_JS = "(() => {" + _JS_LIB + r"""
   return {
     url: location.href, title: D.title || '', status,
     scrollY: Math.round(W.scrollY || (se ? se.scrollTop : 0)), viewport: vh, height: Math.round(sh),
-    text: lines.join('\n'), elements: elems, more: below
+    text: lines.join('\n'), elements: elems, more: below, focus
   };
-})()
+})
 """
 
 # Locate a registered element and prepare a click. Returns click coordinates or does a JS click.
@@ -1071,6 +1103,26 @@ def compose(data: dict, max_chars: int = MAX_CHARS, note: str = "") -> str:
     more = num("more")
 
     t_label, e_label = "\n--- TEXT ---\n", "\n--- ELEMENTS (use the [id] with click/type_text) ---\n"
+    focus = data.get("focus")
+    if isinstance(focus, dict):
+        state = focus.get("state") if isinstance(focus.get("state"), str) else None
+        focus_note = {
+            "missing": "Target label not found in the current element list. Read the page or scroll if more is available.",
+            "ambiguous": "Can't verify a unique target label. Compare the controls; don't guess.",
+            "disabled": "Target is disabled. Read the current view before choosing another action.",
+            "below": "Target is below the viewport. Scroll down before acting.",
+            "blocked": "Target is covered or outside the visible area. Inspect the view before acting.",
+        }.get(state)
+        if state == "match" and focus.get("id") == 1 and elems and elems[0].startswith("[1] "):
+            if focus.get("tool") == "click":
+                focus_note = "Exact target [1] is on screen. If requested, use click(element_id=1)."
+            elif focus.get("tool") == "type_text":
+                action = "pass the option's visible label" if focus.get("kind") == "select" else "pass the requested text"
+                focus_note = f"Exact target [1] is on screen. Use type_text(element_id=1, text=...) and {action}."
+        if focus_note and len(header) + len(focus_note) + 360 <= max_chars:
+            header += "\n" + focus_note
+    if elems and not isinstance(focus, dict) and len(header) + 540 <= max_chars:
+        header += "\nActions: click buttons/links; type_text for fields/selects. Use an ID from this view."
     fixed = len(header) + len(t_label) + len(e_label) + len(footer)
     budget = max_chars - fixed - 50  # 50: room for the "(+N more elements ...)" line
     if budget < 100:
@@ -1515,8 +1567,8 @@ class Browser:
                 self.last_url = await self.eval("location.href", timeout=5) or url
         return err
 
-    async def snapshot(self, note: str = "") -> str:
-        data = await self.eval(SNAPSHOT_JS, timeout=20)
+    async def snapshot(self, note: str = "", target_hint: str | None = None) -> str:
+        data = await self.eval(f"({SNAPSHOT_JS})({json.dumps(target_hint)})", timeout=20)
         if isinstance(data, dict) and str(data.get("url", "")).startswith("chrome-error:"):
             real = self.failed_url or ""
             with contextlib.suppress(Exception):
@@ -1546,14 +1598,14 @@ class Browser:
         return url
 
     # ---------------------------------------------------------------- actions
-    async def open_url(self, url: str) -> str:
+    async def open_url(self, url: str, target_hint: str | None = None) -> str:
         err = await self.navigate(url)
         if err:
             note = f"Error: could not load {url}: {err}"
             with contextlib.suppress(Exception):
                 return await self.snapshot(note)
             return note
-        return await self.snapshot()
+        return await self.snapshot(target_hint=target_hint)
 
     async def click(self, eid: int) -> str:
         info_box: dict = {}
@@ -1812,12 +1864,13 @@ async def tool_web_search(query: str) -> str:
     return await run_tool("web_search", lambda b: b.search(q))
 
 
-async def tool_open_url(url: str) -> str:
+async def tool_open_url(url: str, target_hint: str | None = None) -> str:
     try:
         u = normalize_url(url)
+        hint = _check_text(target_hint, "target_hint", 120).strip() if target_hint is not None else None
     except ValueError as e:
         return clip(f"Error: {e}", int(_CONFIG.get("max_chars") or MAX_CHARS))
-    return await run_tool("open_url", lambda b: b.open_url(u))
+    return await run_tool("open_url", lambda b: b.open_url(u, hint))
 
 
 async def tool_click(element_id: Any) -> str:
@@ -1879,13 +1932,15 @@ def build_server():
         return await tool_web_search(query)
 
     @mcp.tool()
-    async def open_url(url: str) -> str:
-        """Open a web page. Returns the page text and a list of clickable elements, each with an [id]."""
-        return await tool_open_url(url)
+    async def open_url(url: str, target_hint: str | None = None) -> str:
+        """Open a page, inspect controls, then act using a fresh [id].
+        If the user gave an exact visible control label, pass it as target_hint; never pass the whole task.
+        Only uniquely matched, on-screen controls get an action hint. This tool does not click or type."""
+        return await tool_open_url(url, target_hint)
 
     @mcp.tool()
     async def click(element_id: int) -> str:
-        """Click the element with this [id] (link, button, checkbox...) from the latest page view."""
+        """Click the requested button/link/toggle using its numeric [id] from the latest page view, not an earlier view."""
         return await tool_click(element_id)
 
     @mcp.tool()

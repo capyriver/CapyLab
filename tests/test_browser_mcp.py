@@ -26,6 +26,11 @@ HAS_BROWSER = bm.find_browser() is not None
 needs_browser = pytest.mark.skipif(not HAS_BROWSER, reason="no Chrome/Edge/Brave/Chromium installed")
 
 PAGES = {
+    "/grounding": """<!doctype html><title>Grounding</title><p id=result>UNCHANGED</p>
+<button onclick="document.getElementById('result').textContent='CLICKED'">Save draft</button>
+<button>Open</button><button>Open</button><button disabled>Disabled</button>
+<button style="display:none">Secret action</button>
+<div style="height:120vh"></div><button>Later</button>""",
     "/form": """<!doctype html><title>Form</title><form action="/echo"><input name="q" placeholder="Query">
 <select name="color" aria-label="Color"><option>red</option><option>blue</option></select>
 <label><input type="checkbox" name="agree"> Agree</label><button>Send</button></form>""",
@@ -187,6 +192,36 @@ def run():
     yield loop.run_until_complete
     loop.run_until_complete(bm.get_browser().close())
     loop.close()
+
+
+@needs_browser
+def test_exact_target_hint_grounds_first_action_without_executing_it(run, base):
+    out = run(bm.tool_open_url(base + "/grounding", "  SAVE   Draft "))
+    assert "use click(element_id=1)" in out and "UNCHANGED" in out and "CLICKED" not in out
+    assert eid(out, '"Save draft"') == 1
+    assert "CLICKED" in run(bm.tool_click(1))
+
+
+@pytest.mark.parametrize(("path", "label", "reason"), [
+    ("/grounding", "Open", "Can't verify a unique target label"),
+    ("/grounding", "Disabled", "Target is disabled"),
+    ("/grounding", "Later", "Target is below the viewport"),
+    ("/grounding", "Secret action", "Target label not found"),
+    ("/overlay", "Covered", "Target is covered"),
+])
+@needs_browser
+def test_target_hint_does_not_recommend_unavailable_controls(run, base, path, label, reason):
+    out = run(bm.tool_open_url(base + path, label))
+    assert reason in out
+    assert "use click(" not in out and "Use type_text(" not in out
+
+
+@needs_browser
+def test_target_hint_handles_dropdowns_using_their_visible_label(run, base):
+    out = run(bm.tool_open_url(base + "/form", "Color"))
+    assert "Use type_text(element_id=1, text=...)" in out
+    assert "pass the option's visible label" in out
+    assert 'selected="blue"' in run(bm.tool_type_text(eid(out, '"Color"'), "blue"))
 
 
 @needs_browser

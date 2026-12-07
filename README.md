@@ -345,7 +345,7 @@ After `uv tool install`, the MCP config can simply be `"command": "capylab"` wit
 | Tool | Arguments | What it does |
 |---|---|---|
 | `web_search` | `query` | Searches the web (DuckDuckGo, Bing as fallback) and returns up to 10 results: `[id]` title, URL, snippet. |
-| `open_url` | `url` | Opens a page and returns its compact view. `example.com` works without `https://`. |
+| `open_url` | `url`, optional `target_hint` | Opens a page. An exact label such as `Save draft` can surface the current element ID and the right tool immediately, without clicking it. |
 | `click` | `element_id` | Clicks the element with that `[id]` (link, button, checkbox, tab, card…). |
 | `type_text` | `element_id`, `text`, `submit=false` | Replaces the text of an input / textarea / editable area. For a `<select>`, picks the option by its text. `submit=true` presses Enter. |
 | `scroll` | `direction` | `down`, `up`, `top` or `bottom`. Scrolls the page or the main scroll container. |
