@@ -6,7 +6,7 @@ on:
       expected_version:
         description: Exact CapyLab version to build and publish
         required: true
-        default: "3.0.0"
+        default: "3.0.0.1"
         type: string
       publish:
         description: Upload the checked artifacts to PyPI
