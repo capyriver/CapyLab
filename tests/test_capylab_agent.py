@@ -83,3 +83,48 @@ def test_unrequested_reopen_is_not_executed_again():
     with pytest.raises(AgentError, match='unavailable'):
         asyncio.run(run_agent('Read code', complete, call))
     assert len(calls) == 1
+
+
+def test_short_command_prompts_for_task(monkeypatch, capsys):
+    import builtins
+    import capylab_agent
+
+    async def connect(args):
+        assert args.task == 'Open https://example.com'
+        assert args.model == 'qwen2.5:0.5b'
+        return 'Done'
+
+    monkeypatch.delenv('CAPYLAB_MODEL', raising=False)
+    monkeypatch.setattr(builtins, 'input', lambda _: '  Open https://example.com  ')
+    monkeypatch.setattr(capylab_agent, 'connect', connect)
+    capylab_agent.main([])
+    assert capsys.readouterr().out == 'Done\n'
+
+
+def test_empty_short_command_does_not_start_browser(monkeypatch):
+    import builtins
+    import capylab_agent
+
+    monkeypatch.setattr(builtins, 'input', lambda _: '   ')
+    with pytest.raises(SystemExit) as exc:
+        capylab_agent.main([])
+    assert exc.value.code == 2
+
+
+def test_task_argument_does_not_prompt(monkeypatch, capsys):
+    import builtins
+    import capylab_agent
+
+    async def connect(args):
+        assert args.task == 'Read a page'
+        assert args.model == 'other-local-model'
+        return 'Done'
+
+    def fail(_):
+        pytest.fail('Task was already provided')
+
+    monkeypatch.setenv('CAPYLAB_MODEL', 'other-local-model')
+    monkeypatch.setattr(builtins, 'input', fail)
+    monkeypatch.setattr(capylab_agent, 'connect', connect)
+    capylab_agent.main(['Read a page'])
+    assert capsys.readouterr().out == 'Done\n'
