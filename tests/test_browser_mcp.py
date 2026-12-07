@@ -588,6 +588,41 @@ def test_oauth_storage_and_callback(tmp_path, monkeypatch):
     assert asyncio.run(cb.wait(5)) == ("<script>x</script>", "s1")
 
 
+def test_stdio_tool_call_does_not_wait_after_transport_exits():
+    async def scenario():
+        started = asyncio.Event()
+        stopped = asyncio.Event()
+        cleaned_up = asyncio.Event()
+
+        class SilentSession:
+            async def call_tool(self, tool, arguments, *, read_timeout_seconds):
+                started.set()
+                try:
+                    await asyncio.Future()
+                finally:
+                    cleaned_up.set()
+
+        connector = bm.Connector("local", {"type": "stdio", "timeout": 120})
+        connector.session = SilentSession()
+        transport = asyncio.create_task(stopped.wait())
+        connector._task = transport
+        request = asyncio.create_task(connector.call("mock_tool", {}))
+        try:
+            await asyncio.wait_for(started.wait(), 2)
+            stopped.set()
+            with pytest.raises(ConnectionError, match="stdio connection closed"):
+                await asyncio.wait_for(request, 2)
+            assert cleaned_up.is_set()
+        finally:
+            stopped.set()
+            await transport
+            if not request.done():
+                request.cancel()
+                await asyncio.gather(request, return_exceptions=True)
+
+    asyncio.run(scenario())
+
+
 @needs_browser
 def test_connectors_end_to_end(base, tmp_path, http_connector):
     cfg = _write_capy(tmp_path, http_connector)
