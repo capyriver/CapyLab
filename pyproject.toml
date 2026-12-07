@@ -41,7 +41,7 @@ Issues = "https://github.com/capyriver/CapyLab/issues"
 Changelog = "https://github.com/capyriver/CapyLab/blob/main/CHANGELOG.md"
 
 [tool.setuptools]
-py-modules = ["capylab_cli", "capylab_agent", "capylab_browser", "capylab_browser_core"]
+py-modules = ["capylab_cli", "capylab_agent", "capylab_browser", "capylab_browser_core", "capylab_models"]
 
 [tool.setuptools.dynamic]
 version = { attr = "capylab_browser_core.__version__" }
