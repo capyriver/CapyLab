@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 import asyncio
 import json
+import os
 import re
 import sys
 from pathlib import Path
@@ -216,7 +217,11 @@ async def connect(args):
                     return (payload["message"] if args.backend == "ollama"
                             else payload["choices"][0]["message"])["content"]
                 except httpx.HTTPStatusError as exc:
+                    if args.backend == "ollama" and exc.response.status_code == 404:
+                        raise AgentError("Ollama did not find the model. Install it with ollama pull MODEL first.") from None
                     raise AgentError(f"Model endpoint returned HTTP {exc.response.status_code}") from None
+                except httpx.ConnectError:
+                    raise AgentError(f"Start your local {args.backend} model server, then try again.") from None
                 except (httpx.RequestError, KeyError, IndexError, TypeError, ValueError):
                     raise AgentError("Could not read the local model response") from None
 
@@ -238,17 +243,28 @@ async def connect(args):
 def main(argv=None):
     p = argparse.ArgumentParser(prog="capylab agent", description="Use a local chat model to drive CapyLab, without native model tools.")
     p.add_argument("--backend", choices=("ollama", "openai"), default="ollama")
-    p.add_argument("--model", default="qwen2.5:0.5b", help="model identifier exposed by the local server")
+    p.add_argument("--model", default=os.environ.get("CAPYLAB_MODEL", "qwen2.5:0.5b"),
+                   help="local model identifier (default: CAPYLAB_MODEL or qwen2.5:0.5b)")
     p.add_argument("--base-url", help="local endpoint base URL")
     p.add_argument("--plain-json", action="store_true", help="for OpenAI-compatible servers without JSON response mode")
     p.add_argument("--browser", help="Chromium-compatible executable path")
     p.add_argument("--config", help="CapyLab YAML config path")
     p.add_argument("--max-steps", type=int, default=12)
     p.add_argument("--trace", action="store_true", help="print executed tool names to stderr")
-    p.add_argument("task")
+    p.add_argument("task", nargs="?", help="what to do; prompted for if omitted")
     args = p.parse_args(argv)
     if not 1 <= args.max_steps <= 32:
         p.error("--max-steps must be between 1 and 32")
+    try:
+        if args.task is None:
+            args.task = input("CapyLab task: " if sys.stdin.isatty() else "")
+        args.task = args.task.strip()
+    except EOFError:
+        p.exit(2, "capylab agent: enter a browser task or pass it as an argument\n")
+    except KeyboardInterrupt:
+        p.exit(130, "\n")
+    if not args.task:
+        p.error("task cannot be empty")
     try:
         result = asyncio.run(connect(args))
     except AgentError as exc:
