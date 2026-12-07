@@ -1,8 +1,11 @@
 # Changelog
 
-## Unreleased
+## 3.0.0 — 2026-12-07
 
-- Rebranded the project, MCP server and local panel as **CapyLab**. New installs use the `capylab` command and the `CAPYLAB_*` environment variables. Existing launcher command, environment settings and OAuth state remain compatible.
+- Start the browser directly with `uvx capylab`. Enter a task at the prompt or pass it as an argument.
+- Connect an existing model through local Ollama or an OpenAI-compatible endpoint. No changes to model weights.
+- The package is browser-only: no MCP server, connectors, or old MCP control panel. For legacy integrations use the separately versioned 2.0.0 release.
+- Added setup instructions for coding assistants and a full browser round-trip smoke test.
 
 ## 2.0.0 — 2026-12-07
 
