@@ -4,12 +4,19 @@
 
 ## Ollama
 
-Start Ollama and install a chat model, then run:
+One-time setup: start Ollama and install the default Qwen model:
 
 ```sh
 ollama pull qwen2.5:0.5b
-capylab agent --model qwen2.5:0.5b 'Open https://example.com and tell me the heading'
 ```
+
+Then start the agent and type your task when prompted:
+
+```sh
+uvx capylab agent
+```
+
+With a local development checkout use `uv run capylab agent`. An explicit task argument still works for scripts. Use `--model` or set `CAPYLAB_MODEL` to choose another installed model.
 
 ## Local OpenAI-compatible server (for example llama.cpp)
 
