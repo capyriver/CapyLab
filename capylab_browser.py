@@ -1,9 +1,18 @@
 """Direct, browser-only action transport for the CapyLab agent."""
 from __future__ import annotations
 
-from urllib.parse import urlsplit
+from urllib.parse import urlencode, urlsplit
 
 from capylab_browser_core import Browser, CDPError, clip, mask_secrets, normalize_url
+
+
+SEARCH_URL = "https://html.duckduckgo.com/html/"
+_SEARCH_STATE = r"""(() => {
+    if (document.querySelector('#challenge-form,#anomaly-modal,.anomaly-modal,[id*="captcha"]')) return 'blocked';
+    if (document.querySelector('a.result__a')) return 'results';
+    if (document.querySelector('.no-results,.result--no-result')) return 'empty';
+    return 'unknown';
+})()"""
 
 
 class BrowserActionError(RuntimeError):
@@ -12,6 +21,7 @@ class BrowserActionError(RuntimeError):
 
 _ACTION_FIELDS = {
     "open_url": {"url", "target_hint"},
+    "web_search": {"query"},
     "click": {"element_id"},
     "type_text": {"element_id", "text", "submit"},
     "scroll": {"direction"},
@@ -24,6 +34,13 @@ def _action_parameters(name: str, arguments: dict) -> tuple:
         raise ValueError("Unsupported browser action")
     if not isinstance(arguments, dict) or arguments.keys() - _ACTION_FIELDS[name]:
         raise ValueError("Unsupported browser action parameters")
+    if name == "web_search":
+        query = arguments.get("query")
+        if not isinstance(query, str) or not query.strip() or len(query) > 400:
+            raise ValueError("Search query must contain 1–400 characters")
+        if any(ord(c) < 32 or ord(c) == 127 for c in query):
+            raise ValueError("Search query contains control characters")
+        return (query.strip(),)
     if name == "open_url":
         raw_url = arguments.get("url")
         if not isinstance(raw_url, str) or any(c in raw_url for c in "\r\n\t\x00"):
@@ -59,14 +76,26 @@ class BrowserSession:
     """One temporary Chromium browser; no connector configuration or server process."""
 
     def __init__(self, path: str | None = None):
-        self._browser = Browser(path=path)
+        self._browser = Browser(headed=False, path=path, profile_dir=None)
         self._actions = {
             "open_url": self._browser.open_url,
+            "web_search": self._search,
             "click": self._browser.click,
             "type_text": self._browser.type_text,
             "scroll": self._browser.scroll,
             "go_back": self._browser.go_back,
         }
+
+    async def _search(self, query: str) -> str:
+        # Use the normal public search page in the same private Chromium session.
+        # No proxy, alternate route, challenge solving or retry.
+        url = SEARCH_URL + "?" + urlencode({"q": query})
+        observation = await self._browser.open_url(url)
+        if observation.startswith(("Error:", "Warning:")):
+            return observation
+        if await self._browser.eval(_SEARCH_STATE) == "blocked":
+            raise BrowserActionError("Search provider blocked this request or requires verification.")
+        return observation
 
     async def close(self) -> None:
         await self._browser.close()
@@ -74,7 +103,7 @@ class BrowserSession:
     async def call(self, name: str, arguments: dict) -> str:
         try:
             values = _action_parameters(name, arguments)
-            if name == "open_url":
+            if name in {"open_url", "web_search"}:
                 await self._browser.ensure()
             elif not self._browser.alive():
                 # Do not replay actions tied to a stale observation after a browser crash.
