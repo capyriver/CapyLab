@@ -78,7 +78,7 @@ From a repository checkout use `uv run capylab`. For ChatGPT or Codex with a ter
 ### FAQ
 
 - **Does CapyLab install my model?** No. It connects to a model you already run locally.
-- **Is MCP required?** No. MCP and its panel were part of the separate [2.0.0 package](https://pypi.org/project/capylab/2.0.0/).
+- **Is MCP required?** No.
 - **Is background browsing anonymous?** No. A separate profile does not hide the browser process or its network traffic.
 - **What if it can't find the browser or model?** See the [setup guide](docs/capylab-setup.md) for executable paths, local endpoints, and JSON mode.
 
@@ -123,7 +123,7 @@ uvx capylab --backend openai --base-url http://127.0.0.1:8080 --model MODEL_ID
 ### 常见问题
 
 - **CapyLab 会安装模型吗？** 不会。它连接到你已经在本机运行的模型。
-- **必须使用 MCP 吗？** 不需要。MCP 及其控制面板属于独立的 [2.0.0 版本](https://pypi.org/project/capylab/2.0.0/)。
+- **必须使用 MCP 吗？** 不需要。
 - **后台浏览是匿名的吗？** 不是。独立配置不会隐藏浏览器进程或网络流量。
 - **找不到浏览器或模型怎么办？** 请查看[设置指南](docs/capylab-setup.md)，了解可执行文件路径、本地服务地址和 JSON 模式。
 
@@ -168,7 +168,7 @@ uvx capylab --backend openai --base-url http://127.0.0.1:8080 --model MODEL_ID
 ### Частые вопросы
 
 - **CapyLab сам установит модель?** Нет. Он подключается к модели, которую ты уже запустил локально.
-- **Нужен ли MCP?** Нет. MCP и панель остались в отдельной версии [2.0.0](https://pypi.org/project/capylab/2.0.0/).
+- **Нужен ли MCP?** Нет.
 - **Фоновый браузер анонимный?** Нет. Отдельный профиль не скрывает процесс браузера или его сетевой трафик.
 - **Что делать, если браузер или модель не найдены?** В [руководстве](docs/capylab-setup.md) есть настройка пути к браузеру, адреса локального сервера и режима JSON.
 
@@ -213,7 +213,7 @@ uvx capylab --backend openai --base-url http://127.0.0.1:8080 --model MODEL_ID
 ### Жиі қойылатын сұрақтар
 
 - **CapyLab модельді өзі орната ма?** Жоқ. Ол компьютеріңізде іске қосылған модельге қосылады.
-- **MCP қажет пе?** Жоқ. MCP мен оның басқару тақтасы бөлек [2.0.0 нұсқасында](https://pypi.org/project/capylab/2.0.0/) қалады.
+- **MCP қажет пе?** Жоқ.
 - **Фондық шолу анонимді ме?** Жоқ. Бөлек профиль браузер процесін де, желілік трафикті де жасырмайды.
 - **Браузер не модель табылмаса не істеу керек?** Браузер файлының жолын, жергілікті сервер мекенжайын және JSON режимін [баптау нұсқаулығынан](docs/capylab-setup.md) қараңыз.
 
