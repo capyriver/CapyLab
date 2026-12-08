@@ -15,7 +15,7 @@
   &nbsp;·&nbsp;
   <a href="#whats-new"><img src="assets/icons/capy-window.svg" width="30" height="30" alt="" /> What's new</a>
   &nbsp;·&nbsp;
-  <a href="docs/browser-only.md"><img src="assets/icons/capy-plug.svg" width="30" height="30" alt="" /> Setup</a>
+  <a href="docs/capylab-setup.md"><img src="assets/icons/capy-plug.svg" width="30" height="30" alt="" /> Setup</a>
   &nbsp;·&nbsp;
   <a href="#faq"><img src="assets/icons/capy-question.svg" width="30" height="30" alt="" /> FAQ</a>
   &nbsp;·&nbsp;
@@ -73,14 +73,14 @@ Open pages, read visible content, click buttons and links, fill fields without s
 uvx capylab --backend openai --base-url http://127.0.0.1:8080 --model MODEL_ID
 ```
 
-From a repository checkout use `uv run capylab`. For ChatGPT or Codex with a terminal on the model's computer, see [AGENTS.md](AGENTS.md). [Full setup guide](docs/browser-only.md).
+From a repository checkout use `uv run capylab`. For ChatGPT or Codex with a terminal on the model's computer, see [AGENTS.md](AGENTS.md). [Full setup guide](docs/capylab-setup.md).
 
 ### FAQ
 
 - **Does CapyLab install my model?** No. It connects to a model you already run locally.
 - **Is MCP required?** No. MCP and its panel were part of the separate [2.0.0 package](https://pypi.org/project/capylab/2.0.0/).
 - **Is background browsing anonymous?** No. A separate profile does not hide the browser process or its network traffic.
-- **What if it can't find the browser or model?** See the [setup guide](docs/browser-only.md) for executable paths, local endpoints, and JSON mode.
+- **What if it can't find the browser or model?** See the [setup guide](docs/capylab-setup.md) for executable paths, local endpoints, and JSON mode.
 
 [Changelog](CHANGELOG.md) · [MIT License](LICENSE)
 
@@ -118,14 +118,14 @@ uvx capylab
 uvx capylab --backend openai --base-url http://127.0.0.1:8080 --model MODEL_ID
 ```
 
-从仓库运行时请使用 `uv run capylab`。如果 ChatGPT 或 Codex 能访问模型所在电脑的终端，请参阅 [AGENTS.md](AGENTS.md)。[完整设置指南](docs/browser-only.md)。
+从仓库运行时请使用 `uv run capylab`。如果 ChatGPT 或 Codex 能访问模型所在电脑的终端，请参阅 [AGENTS.md](AGENTS.md)。[完整设置指南](docs/capylab-setup.md)。
 
 ### 常见问题
 
 - **CapyLab 会安装模型吗？** 不会。它连接到你已经在本机运行的模型。
 - **必须使用 MCP 吗？** 不需要。MCP 及其控制面板属于独立的 [2.0.0 版本](https://pypi.org/project/capylab/2.0.0/)。
 - **后台浏览是匿名的吗？** 不是。独立配置不会隐藏浏览器进程或网络流量。
-- **找不到浏览器或模型怎么办？** 请查看[设置指南](docs/browser-only.md)，了解可执行文件路径、本地服务地址和 JSON 模式。
+- **找不到浏览器或模型怎么办？** 请查看[设置指南](docs/capylab-setup.md)，了解可执行文件路径、本地服务地址和 JSON 模式。
 
 [更新日志](CHANGELOG.md) · [MIT 许可证](LICENSE)
 
@@ -163,14 +163,14 @@ uvx capylab
 uvx capylab --backend openai --base-url http://127.0.0.1:8080 --model MODEL_ID
 ```
 
-Из клона репозитория запускай `uv run capylab`. Для ChatGPT или Codex с терминалом на компьютере модели есть [AGENTS.md](AGENTS.md). [Полная настройка](docs/browser-only.md).
+Из клона репозитория запускай `uv run capylab`. Для ChatGPT или Codex с терминалом на компьютере модели есть [AGENTS.md](AGENTS.md). [Полная настройка](docs/capylab-setup.md).
 
 ### Частые вопросы
 
 - **CapyLab сам установит модель?** Нет. Он подключается к модели, которую ты уже запустил локально.
 - **Нужен ли MCP?** Нет. MCP и панель остались в отдельной версии [2.0.0](https://pypi.org/project/capylab/2.0.0/).
 - **Фоновый браузер анонимный?** Нет. Отдельный профиль не скрывает процесс браузера или его сетевой трафик.
-- **Что делать, если браузер или модель не найдены?** В [руководстве](docs/browser-only.md) есть настройка пути к браузеру, адреса локального сервера и режима JSON.
+- **Что делать, если браузер или модель не найдены?** В [руководстве](docs/capylab-setup.md) есть настройка пути к браузеру, адреса локального сервера и режима JSON.
 
 [История изменений](CHANGELOG.md) · [Лицензия MIT](LICENSE)
 
@@ -208,13 +208,13 @@ uvx capylab
 uvx capylab --backend openai --base-url http://127.0.0.1:8080 --model MODEL_ID
 ```
 
-Репозиторий көшірмесінен `uv run capylab` пәрменін қолданыңыз. ChatGPT немесе Codex моделіңіз тұрған компьютердің терминалына қол жеткізсе, [AGENTS.md](AGENTS.md) нұсқаулығын қараңыз. [Толық баптау нұсқаулығы](docs/browser-only.md).
+Репозиторий көшірмесінен `uv run capylab` пәрменін қолданыңыз. ChatGPT немесе Codex моделіңіз тұрған компьютердің терминалына қол жеткізсе, [AGENTS.md](AGENTS.md) нұсқаулығын қараңыз. [Толық баптау нұсқаулығы](docs/capylab-setup.md).
 
 ### Жиі қойылатын сұрақтар
 
 - **CapyLab модельді өзі орната ма?** Жоқ. Ол компьютеріңізде іске қосылған модельге қосылады.
 - **MCP қажет пе?** Жоқ. MCP мен оның басқару тақтасы бөлек [2.0.0 нұсқасында](https://pypi.org/project/capylab/2.0.0/) қалады.
 - **Фондық шолу анонимді ме?** Жоқ. Бөлек профиль браузер процесін де, желілік трафикті де жасырмайды.
-- **Браузер не модель табылмаса не істеу керек?** Браузер файлының жолын, жергілікті сервер мекенжайын және JSON режимін [баптау нұсқаулығынан](docs/browser-only.md) қараңыз.
+- **Браузер не модель табылмаса не істеу керек?** Браузер файлының жолын, жергілікті сервер мекенжайын және JSON режимін [баптау нұсқаулығынан](docs/capylab-setup.md) қараңыз.
 
 [Өзгерістер тарихы](CHANGELOG.md) · [MIT лицензиясы](LICENSE)
