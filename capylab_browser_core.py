@@ -24,6 +24,8 @@ import urllib.parse
 import urllib.request
 from typing import Any, Callable
 
+from capylab_watch_art import PRISM_ARROW_RGBA
+
 # Keep Unicode output intact in Windows terminals.
 if os.name == "nt":
     for _stream in (sys.stdin, sys.stdout):
@@ -1139,7 +1141,7 @@ def parse_id(element_id: Any) -> int:
 
 # The cursor is a visual annotation, not an input target. A closed shadow tree
 # keeps the labels out of the model's DOM observations and the page's styles.
-_WATCH_DRAW = r"""((action, label, x, y) => {
+_WATCH_DRAW = r"""((action, label, x, y, direction, phase) => {
     const doc = document.documentElement;
     if (!doc) return;
     let host = document.querySelector('[data-capylab-watch]');
@@ -1152,12 +1154,27 @@ _WATCH_DRAW = r"""((action, label, x, y) => {
         parent.appendChild(node);
         return node;
     };
+    const ns = 'http://www.w3.org/2000/svg';
+    const svgNode = (parent, tag, attrs) => {
+        const el = document.createElementNS(ns,tag);
+        for (const [k,v] of Object.entries(attrs)) el.setAttribute(k,v);
+        parent.appendChild(el);
+        return el;
+    };
+    const paths = {
+        hand:'M12 18V7a2.1 2.1 0 0 1 4.2 0v7l1.2-1.6a2 2 0 0 1 3.2 1.1 2 2 0 0 1 3.6 1.3 2 2 0 0 1 3.4 1.4v4.7'
+            + 'c0 4.1-2.7 8-7 8h-3.1a7 7 0 0 1-5.8-3.1l-5.9-7.5a2.2 2.2 0 0 1 3.3-2.8Z',
+        text:'M10 6h12M16 6v20M10 26h12',
+        down:'M9 10l7 7 7-7M9 18l7 7 7-7',
+        up:'M9 14l7-7 7 7M9 22l7-7 7 7',
+    };
     if (!host) {
         host = document.createElement('div');
         host.setAttribute('aria-hidden', 'true');
         host.setAttribute('inert', '');
         host.style.cssText = 'all:initial!important;position:fixed!important;inset:0!important;'
-            + 'z-index:2147483647!important;pointer-events:none!important;display:block!important;';
+            + 'z-index:2147483647!important;pointer-events:none!important;display:block!important;'
+            + 'overflow:clip!important;contain:strict!important;isolation:isolate!important;';
         const shadow = host.attachShadow({mode:'closed'});
         const badge = add(shadow, 'div',
             'position:absolute;left:14px;bottom:14px;display:flex;align-items:center;gap:8px;'
@@ -1166,48 +1183,96 @@ _WATCH_DRAW = r"""((action, label, x, y) => {
         add(badge,'span','width:7px;height:7px;border-radius:50%;background:#dfadfd;');
         add(badge,'span','color:#ebcafd;','CapyLab');
         const status = add(badge,'span','');
-        const cursor = add(shadow,'div','position:absolute;left:0;top:0;will-change:transform;'
-            + 'filter:drop-shadow(0 2px 3px #20112daa);opacity:0;');
-        const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
-        svg.setAttribute('width','27'); svg.setAttribute('height','31');
-        svg.setAttribute('viewBox','0 0 27 31');
-        const shape = document.createElementNS(svg.namespaceURI,'path');
-        shape.setAttribute('d','M2 2 L23 16 L14 18 L18 26 L13 29 L9 20 L2 24 Z');
-        shape.setAttribute('fill','#c68fff'); shape.setAttribute('stroke','#251231');
-        shape.setAttribute('stroke-width','2'); shape.setAttribute('stroke-linejoin','round');
-        svg.appendChild(shape); cursor.appendChild(svg);
-        ui = {status,cursor,shadow};
+        const cursor = add(shadow,'div','position:absolute;left:0;top:0;width:32px;height:32px;'
+            + 'will-change:transform;filter:drop-shadow(0 1px 3px #20112dcc);opacity:0;');
+        const arrow = add(cursor,'canvas','position:absolute;inset:0;width:32px;height:32px;');
+        arrow.width = arrow.height = 32;
+        const pixels = Uint8ClampedArray.from(atob('__PRISM_RGBA__'),c => c.charCodeAt(0));
+        arrow.getContext('2d').putImageData(new ImageData(pixels,32,32),0,0);
+        const svg = svgNode(cursor,'svg',{width:32,height:32,viewBox:'0 0 32 32',style:'position:absolute;inset:0;'});
+        const grad = svgNode(svgNode(svg,'defs',{}),'linearGradient',{id:'prism',x1:'0%',y1:'0%',x2:'85%',y2:'100%'});
+        for (const [offset,color] of [['0%','#ba87ff'],['49%','#ffb8cb'],['100%','#8ce3ff']]) {
+            svgNode(grad,'stop',{offset,'stop-color':color});
+        }
+        const outline = svgNode(svg,'path',{'stroke-linejoin':'round','stroke-linecap':'round'});
+        const glyph = svgNode(svg,'path',{'stroke-linejoin':'round','stroke-linecap':'round'});
+        const spinner = svgNode(svg,'circle',{cx:16,cy:16,r:10,fill:'none',stroke:'#c4a4ff','stroke-width':2.8,'stroke-dasharray':'7 4'});
+        ui = {status,cursor,shadow,arrow,svg,outline,glyph,spinner,x:null,y:null};
         Object.defineProperty(host,'_capylabWatchUI',{value:ui});
         doc.appendChild(host);
     }
     const previous = host.dataset.capylabWatch;
     host.dataset.capylabWatch = action;
     ui.status.textContent = label;
-    if (!Number.isFinite(x) || !Number.isFinite(y) || x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) {
-        if (previous !== action) ui.cursor.style.opacity = '0';
-        return;
-    }
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const nav = action === 'open_url' || action === 'web_search' || action === 'go_back';
+    const valid = (a,b) => Number.isFinite(a) && Number.isFinite(b) && a >= 0 && b >= 0 && a < innerWidth && b < innerHeight;
+    if (!valid(x,y)) {
+        if (nav) {
+            x = Math.max(0,innerWidth-44); y = Math.max(0,Math.min(34,innerHeight-1));
+        } else {
+            if (previous !== action) ui.cursor.style.opacity = '0';
+            return;
+        }
+    }
+    const hovered = document.elementFromPoint(x,y);
+    const kind = action === 'scroll' ? 'scroll' : action === 'type_text' ? 'text'
+        : nav && phase !== 'after' ? 'busy'
+        : action === 'click' && hovered?.closest('a[href],button,label,summary,[role=button],[role=link],input[type=button],input[type=submit]')
+            ? 'hand' : 'arrow';
+    const dir = direction === 'up' || direction === 'top' ? 'up' : 'down';
+    const sameShape = ui.cursor.dataset.shape === kind && (kind !== 'scroll' || ui.cursor.dataset.direction === dir);
+    if (!sameShape) {
+        ui.spin?.cancel();
+        ui.cursor.dataset.shape = kind;
+        ui.cursor.dataset.direction = kind === 'scroll' ? dir : '';
+        ui.arrow.style.visibility = kind === 'arrow' ? 'visible' : 'hidden';
+        ui.svg.style.visibility = kind !== 'arrow' ? 'visible' : 'hidden';
+        ui.spinner.style.display = kind === 'busy' ? '' : 'none';
+        const d = paths[kind === 'scroll' ? dir : kind] || '';
+        ui.outline.setAttribute('d',d); ui.glyph.setAttribute('d',d);
+        ui.outline.setAttribute('fill','none'); ui.outline.setAttribute('stroke','#342051');
+        ui.outline.setAttribute('stroke-width',kind === 'hand' ? '3.2' : '5');
+        ui.glyph.setAttribute('fill',kind === 'hand' ? 'url(#prism)' : 'none');
+        ui.glyph.setAttribute('stroke',kind === 'hand' ? '#fff1fd' : 'url(#prism)');
+        ui.glyph.setAttribute('stroke-width',kind === 'hand' ? '1.2' : '2.7');
+        if (kind === 'busy' && !reduced) {
+            ui.spin = ui.svg.animate([{transform:'rotate(0deg)'},{transform:'rotate(360deg)'}],
+                                     {duration:890,iterations:Infinity});
+        }
+    }
+    const hx = kind === 'arrow' ? 2 : kind === 'hand' ? 14 : 16;
+    const hy = kind === 'arrow' ? 2 : kind === 'hand' ? 5 : 16;
+    ui.x = x; ui.y = y;
+    const transform = 'translate(' + (x-hx) + 'px,' + (y-hy) + 'px)';
     ui.cursor.style.transition = reduced || ui.cursor.style.opacity === '0' ? '' : 'transform 135ms ease-out';
-    ui.cursor.style.transform = 'translate(' + (x-2) + 'px,' + (y-2) + 'px)';
+    ui.cursor.style.transform = transform;
     ui.cursor.style.opacity = '1';
     if (action === 'click') {
         ui.clickAbort?.abort();
         const clickAbort = new AbortController();
         ui.clickAbort = clickAbort;
         const expires = setTimeout(() => clickAbort.abort(), 4000);
+        clickAbort.signal.addEventListener('abort', () => clearTimeout(expires), {once:true});
         addEventListener('pointerdown', event => {
             if (!event.isTrusted || Math.abs(event.clientX-x) > 2 || Math.abs(event.clientY-y) > 2) return;
             clickAbort.abort();
-            clearTimeout(expires);
-            const ring = add(ui.shadow,'div','position:absolute;width:24px;height:24px;box-sizing:border-box;'
-                + 'border:2px solid #e4b7ff;border-radius:50%;left:'+(x-12)+'px;top:'+(y-12)+'px;');
-            if (reduced) setTimeout(() => ring.remove(),160);
-            else ring.animate([{transform:'scale(.55)',opacity:1},{transform:'scale(1.7)',opacity:0}],
-                              {duration:420,easing:'ease-out'}).finished.then(() => ring.remove(), () => ring.remove());
+            // The real pointerdown is authoritative, even under a busy renderer.
+            ui.cursor.style.transition = 'none';
+            ui.cursor.style.transform = transform;
+            const pulse = add(ui.shadow,'div','position:absolute;width:0;height:0;left:'+x+'px;top:'+y+'px;');
+            pulse.dataset.capylabPulse = 'click';
+            for (const [i,color] of ['#eeaeff','#a2e3ff'].entries()) {
+                const ring = add(pulse,'div','position:absolute;width:22px;height:22px;box-sizing:border-box;left:-11px;top:-11px;'
+                    + 'border:2px solid '+color+';border-radius:50%;filter:drop-shadow(0 0 2px #be8dff);');
+                if (reduced) setTimeout(() => ring.remove(),160);
+                else ring.animate([{transform:'scale(.52)',opacity:.95},{transform:'scale(1.75)',opacity:0}],
+                    {duration:430-i*55,delay:i*42,fill:'backwards',easing:'ease-out'}).finished.then(() => ring.remove(), () => ring.remove());
+            }
+            setTimeout(() => pulse.remove(),520);
         }, {capture:true, passive:true, signal:clickAbort.signal});
     }
-})"""
+})""".replace("__PRISM_RGBA__", PRISM_ARROW_RGBA)
 _WATCH_LABELS = {
     "open_url": "Opening page", "web_search": "Searching", "click": "Clicking",
     "type_text": "Typing", "scroll": "Scrolling", "go_back": "Going back",
@@ -1579,10 +1644,11 @@ class Browser:
         return url
 
     # ---------------------------------------------------------------- actions
-    async def show_watch(self, action: str, x: float | None = None, y: float | None = None) -> None:
+    async def show_watch(self, action: str, x: float | None = None, y: float | None = None,
+                         *, direction: str | None = None, phase: str = "before") -> None:
         if not self.watch or action not in _WATCH_LABELS:
             return
-        args = ", ".join(json.dumps(value) for value in (action, _WATCH_LABELS[action], x, y))
+        args = ", ".join(json.dumps(value) for value in (action, _WATCH_LABELS[action], x, y, direction, phase))
         try:
             # Decorations must not change the result of the browser action.
             await asyncio.wait_for(self.eval(f"({_WATCH_DRAW})({args})", timeout=1.0), timeout=0.8)
@@ -1697,6 +1763,12 @@ class Browser:
         return await self.snapshot(note + " Pressed Enter.")
 
     async def scroll(self, direction: str) -> str:
+        if self.watch:
+            with contextlib.suppress(CDPError, TimeoutError, asyncio.TimeoutError, ConnectionError):
+                xy = await asyncio.wait_for(self.eval(
+                    "[Math.max(0,innerWidth-52), Math.max(0,innerHeight/2)]", timeout=1.0), timeout=0.8)
+                if isinstance(xy, list) and len(xy) == 2:
+                    await self.show_watch("scroll", *xy, direction=direction)
         r = await self.eval(f"({SCROLL_JS})({json.dumps(direction)})")
         await self._settle(1.0)
         note = ""
