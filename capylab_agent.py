@@ -231,7 +231,7 @@ async def resolve_model(args, endpoint: str) -> str:
 async def connect(args):
     endpoint = local_endpoint(args.backend, args.base_url)
     model = await resolve_model(args, endpoint)
-    browser = BrowserSession(path=args.browser)
+    browser = BrowserSession(path=args.browser, watch=args.watch)
     try:
         async with httpx.AsyncClient(timeout=180, trust_env=False) as http:
             async def complete(messages, available, observation):
@@ -279,10 +279,13 @@ def main(argv=None):
     p.add_argument("--base-url", help="local endpoint base URL")
     p.add_argument("--plain-json", action="store_true", help="for OpenAI-compatible servers without JSON response mode")
     p.add_argument("--browser", help="Chromium-compatible executable path")
+    p.add_argument("--watch", action="store_true", help="show the browser window and the CapyLab cursor")
     p.add_argument("--max-steps", type=int, default=12)
     p.add_argument("--trace", action="store_true", help="print executed tool names to stderr")
     p.add_argument("task", nargs="?", help="what to do; prompted for if omitted")
     args = p.parse_args(argv)
+    if args.watch and sys.platform.startswith("linux") and not (os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY")):
+        p.error("--watch needs a graphical desktop. Omit --watch to keep browsing in the background.")
     if not 1 <= args.max_steps <= 32:
         p.error("--max-steps must be between 1 and 32")
     try:
