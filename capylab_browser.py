@@ -115,11 +115,12 @@ class BrowserSession:
                 raise ValueError("The browser session stopped; start a new task")
             if self._browser.watch:
                 await self._browser.show_watch(name)
-            observation = await self._actions[name](*values)
-            if self._browser.watch:
-                # A cross-document navigation replaces the old UI. Redraw it
-                # on the document currently controlled by this session.
-                await self._browser.show_watch(name)
+            try:
+                observation = await self._actions[name](*values)
+            finally:
+                if self._browser.watch:
+                    # Navigation replaces the UI; also stop the busy state on errors.
+                    await self._browser.show_watch(name, phase="after")
         except (ValueError, CDPError, ConnectionError, OSError, RuntimeError) as exc:
             detail = mask_secrets(str(exc))
             raise BrowserActionError(clip(detail, 400) or "The browser did not respond") from None

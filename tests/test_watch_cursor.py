@@ -69,12 +69,14 @@ document.addEventListener(n,e=>window.events.push([n,e.target.tagName,e.clientX,
             else:
                 body = """<title>Demo</title><h1>Test page</h1>
 <button onpointerdown="const h=document.querySelector('[data-capylab-watch]'); const ui=h?._capylabWatchUI;
-window.tap=[Boolean(ui?.cursor.style.opacity === '1'),ui?.status.textContent,document.elementFromPoint(event.clientX,event.clientY)===this,ui?.shadow.querySelectorAll('div').length];"
+window.tap=[Boolean(ui?.cursor.style.opacity === '1'),ui?.status.textContent,document.elementFromPoint(event.clientX,event.clientY)===this,ui?.cursor.dataset.shape,ui?.cursor.offsetWidth,
+ui?.shadow.querySelector('[data-capylab-pulse=click]')?.children.length];"
 onclick="this.textContent='Clicked!'">Do it</button>
 <input placeholder="Nickname" aria-label="Nickname">
 <div style="height:3000px"></div><p>Bottom stamp</p>"""
             self.send_response(200)
             self.send_header("Content-Type", "text/html")
+            self.send_header("Content-Security-Policy", "img-src 'none'")
             self.end_headers()
             self.wfile.write(body.encode())
 
@@ -92,6 +94,11 @@ onclick="this.textContent='Clicked!'">Do it</button>
             try:
                 obs = await watcher.call("web_search", {"query": "example fixture"})
                 assert "Demo results" in obs and "CapyLab Watch" not in obs
+                assert await b.eval("""(() => {
+                    const ui=document.querySelector('[data-capylab-watch]')._capylabWatchUI;
+                    return ui.cursor.dataset.shape==='arrow' && ui.x>=0 && ui.y>=0 &&
+                        ui.arrow.getContext('2d').getImageData(0,0,32,32).data.some((v,i)=>i%4===3 && v>150);
+                })()""")
                 key = int(re.search(r'\[(\d+)\] link "Demo results"', obs)[1])
                 obs = await watcher.call("click", {"element_id": key})
                 if "Test page" not in obs:
@@ -110,16 +117,21 @@ onclick="this.textContent='Clicked!'">Do it</button>
                 finally:
                     delay_click = False
                 assert "Clicked!" in obs and "CapyLab Watch" not in obs
-                cursor, label, intended_target, layers = await b.eval("window.tap")
-                assert cursor and label == "Clicking" and intended_target and layers == 3
+                cursor, label, intended_target, kind, size, rings = await b.eval("window.tap")
+                assert cursor and label == "Clicking" and intended_target
+                assert (kind, size, rings) == ("hand", 32, 2)
                 key = int(re.search(r'\[(\d+)\].*Nickname', obs)[1])
                 await watcher.call("type_text", {"element_id": key, "text": "friend"})
                 assert await b.eval("document.querySelector('input').value") == "friend"
                 assert await b.eval("!document.querySelector('[data-capylab-watch]')._capylabWatchUI.status.textContent.includes('friend')")
                 assert await b.eval("document.querySelector('[data-capylab-watch]').dataset.capylabWatch") == "type_text"
+                assert await b.eval("document.querySelector('[data-capylab-watch]')._capylabWatchUI.cursor.dataset.shape") == "text"
                 await watcher.call("scroll", {"direction": "bottom"})
                 assert await b.eval("window.scrollY") > 1000
                 assert await b.eval("document.querySelector('[data-capylab-watch]').dataset.capylabWatch") == "scroll"
+                assert await b.eval("document.querySelector('[data-capylab-watch]')._capylabWatchUI.cursor.dataset.direction") == "down"
+                await watcher.call("scroll", {"direction": "up"})
+                assert await b.eval("document.querySelector('[data-capylab-watch]')._capylabWatchUI.cursor.dataset.direction") == "up"
                 await watcher.call("go_back", {})
                 assert await b.eval("location.pathname") == "/search"
                 assert await b.eval("document.querySelector('[data-capylab-watch]').dataset.capylabWatch") == "go_back"
