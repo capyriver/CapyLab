@@ -59,7 +59,7 @@ Enter a task at the prompt. Try: **Open https://example.com/ and tell me the pag
 
 ### What's new
 
-<img src="assets/icons/capy-window.svg" width="28" height="28" alt="" /> In **3.0.0.1**, CapyLab searches public DuckDuckGo results in a separate headless browser. It opens no tabs in your regular browser and does not use your personal profile or history. DuckDuckGo receives the query; if verification is required, CapyLab stops.
+<img src="assets/icons/capy-window.svg" width="28" height="28" alt="" /> In **3.0.0.2**, the same command opens a separate desktop browser window with a glass cursor, click rings, and scroll cues. It uses no regular tabs, personal profile, or history. On Linux without a graphical desktop it runs in the background. DuckDuckGo receives the query; if verification is required, CapyLab stops.
 
 ### What it can do
 
@@ -73,7 +73,7 @@ Open pages, read visible content, click buttons and links, fill fields without s
 uvx capylab --backend openai --base-url http://127.0.0.1:8080 --model MODEL_ID
 ```
 
-From a repository checkout use `uv run capylab`. For ChatGPT or Codex with a terminal on the model's computer, see [AGENTS.md](AGENTS.md). [Full setup guide](docs/capylab-setup.md).
+For ChatGPT or Codex with a terminal on the model's computer, see [AGENTS.md](AGENTS.md). [Full setup guide](docs/capylab-setup.md).
 
 ### FAQ
 
@@ -104,7 +104,7 @@ uvx capylab
 
 ### 新功能
 
-<img src="assets/icons/capy-window.svg" width="28" height="28" alt="" /> **3.0.0.1** 在独立的无头浏览器中搜索 DuckDuckGo 的公开结果，不会打开日常浏览器的标签页，也不会使用个人配置或浏览历史。DuckDuckGo 会收到查询；如果需要验证，CapyLab 会停止。
+<img src="assets/icons/capy-window.svg" width="28" height="28" alt="" /> **3.0.0.2** 使用同一条命令打开独立浏览器窗口，显示玻璃光标、点击波纹和滚动提示，不使用日常浏览器的标签页、个人配置或历史记录。没有图形桌面的 Linux 自动在后台运行。DuckDuckGo 会收到查询；如果需要验证，CapyLab 会停止。
 
 ### 功能
 
@@ -118,7 +118,7 @@ uvx capylab
 uvx capylab --backend openai --base-url http://127.0.0.1:8080 --model MODEL_ID
 ```
 
-从仓库运行时请使用 `uv run capylab`。如果 ChatGPT 或 Codex 能访问模型所在电脑的终端，请参阅 [AGENTS.md](AGENTS.md)。[完整设置指南](docs/capylab-setup.md)。
+如果 ChatGPT 或 Codex 能访问模型所在电脑的终端，请参阅 [AGENTS.md](AGENTS.md)。[完整设置指南](docs/capylab-setup.md)。
 
 ### 常见问题
 
@@ -149,7 +149,7 @@ uvx capylab
 
 ### Что нового
 
-<img src="assets/icons/capy-window.svg" width="28" height="28" alt="" /> В **3.0.0.1** CapyLab ищет в публичном DuckDuckGo в отдельном браузере без видимых окон. В обычном браузере вкладки не открываются, личный профиль и история не используются. Поисковик получает запрос; если он требует проверку, CapyLab останавливается.
+<img src="assets/icons/capy-window.svg" width="28" height="28" alt="" /> В **3.0.0.2** та же команда открывает отдельное окно браузера со стеклянным курсором, кольцами клика и индикатором прокрутки. Обычные вкладки, личный профиль и история не затрагиваются. На Linux без графического рабочего стола браузер работает в фоне. Поисковик получает запрос; если он требует проверку, CapyLab останавливается.
 
 ### Что умеет
 
@@ -163,7 +163,7 @@ uvx capylab
 uvx capylab --backend openai --base-url http://127.0.0.1:8080 --model MODEL_ID
 ```
 
-Из клона репозитория запускай `uv run capylab`. Для ChatGPT или Codex с терминалом на компьютере модели есть [AGENTS.md](AGENTS.md). [Полная настройка](docs/capylab-setup.md).
+Для ChatGPT или Codex с терминалом на компьютере модели есть [AGENTS.md](AGENTS.md). [Полная настройка](docs/capylab-setup.md).
 
 ### Частые вопросы
 
@@ -194,7 +194,7 @@ uvx capylab
 
 ### Жаңалықтар
 
-<img src="assets/icons/capy-window.svg" width="28" height="28" alt="" /> **3.0.0.1** нұсқасы DuckDuckGo-дың ашық іздеу нәтижелерін терезесіз бөлек браузерде қарайды. Күнделікті браузерде қойынды ашылмайды, жеке профиль мен тарих қолданылмайды. DuckDuckGo сұрауды алады; тексеру қажет болса, CapyLab тоқтайды.
+<img src="assets/icons/capy-window.svg" width="28" height="28" alt="" /> **3.0.0.2** нұсқасында осы пәрмен шыны меңзері, басу толқыны және айналдыру белгісі бар бөлек браузер терезесін ашады. Күнделікті қойындылар, жеке профиль мен тарих қолданылмайды. Графикалық ортасы жоқ Linux жүйесінде браузер фондық режимде жұмыс істейді. DuckDuckGo сұрауды алады; тексеру қажет болса, CapyLab тоқтайды.
 
 ### Мүмкіндіктері
 
@@ -208,7 +208,7 @@ uvx capylab
 uvx capylab --backend openai --base-url http://127.0.0.1:8080 --model MODEL_ID
 ```
 
-Репозиторий көшірмесінен `uv run capylab` пәрменін қолданыңыз. ChatGPT немесе Codex моделіңіз тұрған компьютердің терминалына қол жеткізсе, [AGENTS.md](AGENTS.md) нұсқаулығын қараңыз. [Толық баптау нұсқаулығы](docs/capylab-setup.md).
+ChatGPT немесе Codex моделіңіз тұрған компьютердің терминалына қол жеткізсе, [AGENTS.md](AGENTS.md) нұсқаулығын қараңыз. [Толық баптау нұсқаулығы](docs/capylab-setup.md).
 
 ### Жиі қойылатын сұрақтар
 

@@ -279,13 +279,15 @@ def main(argv=None):
     p.add_argument("--base-url", help="local endpoint base URL")
     p.add_argument("--plain-json", action="store_true", help="for OpenAI-compatible servers without JSON response mode")
     p.add_argument("--browser", help="Chromium-compatible executable path")
-    p.add_argument("--watch", action="store_true", help="show the browser window and the CapyLab cursor")
+    p.add_argument("--watch", action="store_true", help=argparse.SUPPRESS)  # Legacy alias; desktop now shows it by default.
     p.add_argument("--max-steps", type=int, default=12)
     p.add_argument("--trace", action="store_true", help="print executed tool names to stderr")
     p.add_argument("task", nargs="?", help="what to do; prompted for if omitted")
     args = p.parse_args(argv)
-    if args.watch and sys.platform.startswith("linux") and not (os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY")):
+    desktop = not sys.platform.startswith("linux") or bool(os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY"))
+    if args.watch and not desktop:
         p.error("--watch needs a graphical desktop. Omit --watch to keep browsing in the background.")
+    args.watch = desktop and (args.watch or os.environ.get("CAPYLAB_HEADLESS") != "1")
     if not 1 <= args.max_steps <= 32:
         p.error("--max-steps must be between 1 and 32")
     try:

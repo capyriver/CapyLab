@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.0.0.2 — 2026-12-08
+
+- `uvx capylab` now shows browser actions and the 32 px Prism cursor by default on a desktop. It keeps a separate temporary profile and never moves the OS pointer.
+- Linux without a graphical session continues to browse in the background. Scripts can set `CAPYLAB_HEADLESS=1` to opt out of the visible window.
+
 ## 3.0.0.1 — 2026-12-07
 
 - Search the public web with DuckDuckGo from the same headless Chromium session used for browsing.
