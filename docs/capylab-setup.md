@@ -39,7 +39,6 @@ With Ollama running and a model already installed, start CapyLab from PyPI:
 uvx capylab
 ```
 
-If you cloned the repository and want to run that checkout, use `uv run capylab` instead.
 
 If Ollama has one installed model, CapyLab selects it automatically. If there are several, choose one at the prompt. Noninteractive runs with several models need an explicit selection. Use `ollama list` to check exact names, then pass `--model MODEL_NAME` or set the `CAPYLAB_MODEL` environment variable.
 
@@ -83,7 +82,6 @@ CapyLab 连接到已在你电脑上运行的模型，并打开独立的本地 Ch
 uvx capylab
 ```
 
-如果克隆了仓库并想运行该副本，改用 `uv run capylab`。
 
 如果 Ollama 只安装了一个模型，CapyLab 会自动选择。有多个模型时，可以在提示中选择；非交互运行时则需要明确指定。用 `ollama list` 查看准确名称，然后传入 `--model MODEL_NAME` 或设置 `CAPYLAB_MODEL` 环境变量。
 
@@ -127,7 +125,6 @@ CapyLab подключается к модели, уже запущенной н
 uvx capylab
 ```
 
-Если хочешь запустить копию из клона репозитория, используй `uv run capylab`.
 
 Если в Ollama установлена одна модель, CapyLab выберет её автоматически. Если несколько, выбери нужную в меню. Для запуска без меню с несколькими моделями укажи её явно: проверь точное имя через `ollama list`, затем передай `--model MODEL_NAME` или задай переменную `CAPYLAB_MODEL`.
 
@@ -171,7 +168,6 @@ Ollama-ны орнатылған модельмен іске қосып, PyPI а
 uvx capylab
 ```
 
-Репозиторийдің жергілікті көшірмесін іске қосу үшін `uv run capylab` пәрменін пайдаланыңыз.
 
 Ollama-да бір модель болса, CapyLab оны автоматты түрде таңдайды. Бірнеше модель болса, керегін мәзірден таңдаңыз. Мәзірсіз іске қосқанда модельді нақты көрсетіңіз: `ollama list` арқылы атауын тексеріп, `--model MODEL_NAME` параметрін немесе `CAPYLAB_MODEL` орта айнымалысын қолданыңыз.
 
@@ -215,15 +211,9 @@ uvx capylab --backend openai --base-url http://127.0.0.1:8080 --model MODEL_ID
 
 ---
 
-## Watch mode in development
+## Visible cursor · 可见光标 · Видимый курсор · Көрінетін меңзер
 
-In a checkout that includes the watch feature, run:
-
-```sh
-uv run capylab --watch
-```
-
-- **English:** Watch opens a separate Chromium window with a 32 px glass cursor, a hover hand, click ripples, and scroll direction indicators. It needs a graphical desktop. Your normal tabs and profile are not used; the window closes at task completion. Omit `--watch` for the default background mode.
-- **简体中文：** 观察模式在独立的 Chromium 窗口中显示32 像素玻璃光标、链接手形、点击波纹和滚动方向。需要图形桌面，不使用日常浏览器的标签页或个人配置。任务结束即关闭窗口。不加 `--watch` 则使用默认后台模式。
-- **Русский:** Режим наблюдения открывает отдельное окно Chromium с стеклянным курсором 32 px, рукой на ссылках, кольцами при клике и индикатором прокрутки. Нужен графический рабочий стол. Личный профиль не используется, окно закрывается после задачи. Без `--watch` браузер как обычно работает в фоне.
-- **Қазақша:** Бақылау режимі бөлек Chromium терезесінде 32 пиксельді шыны меңзерді, сілтемедегі қол белгісін, басу толқынын және айналдыру бағытын көрсетеді. Графикалық жұмыс үстелі қажет. Жеке профиль қолданылмайды, терезе тапсырма біткенде жабылады. `--watch` болмаса браузер фондық режимде жұмыс істейді.
+- **English:** `uvx capylab` opens a separate browser window for browser actions. The 32 px glass cursor, clicks and scroll cues appear only on the active page. It never moves the system mouse or uses your personal tabs. Linux without a graphical desktop automatically uses background mode.
+- **简体中文：** `uvx capylab` 在浏览操作时打开独立窗口。32 像素玻璃光标、点击波纹和滚动提示仅出现在当前页面，不会移动系统鼠标或使用个人标签页。没有图形桌面的 Linux 自动使用后台模式。
+- **Русский:** `uvx capylab` при первом действии открывает отдельное окно браузера. Стеклянный курсор 32 px, клики и прокрутку видно только на его странице. Системная мышь не двигается, личные вкладки не используются. На Linux без графического рабочего стола браузер автоматически работает в фоне.
+- **Қазақша:** `uvx capylab` браузер әрекеттері үшін бөлек терезе ашады. 32 пиксельді шыны меңзер, басу және айналдыру белгілері тек сол бетте көрінеді. Жүйелік тінтуір қозғалмайды, жеке қойындылар қолданылмайды. Графикалық ортасы жоқ Linux браузерді автоматты түрде фондық режимде іске қосады.
