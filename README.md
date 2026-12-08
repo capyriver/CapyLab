@@ -18,6 +18,10 @@
   <a href="https://github.com/capyriver/CapyLab/blob/main/docs/capylab-setup.md"><img src="assets/icons/capy-plug.svg" width="22" height="22" alt="" /> Setup</a>
   &nbsp;·&nbsp;
   <a href="#faq"><img src="assets/icons/capy-question.svg" width="22" height="22" alt="" /> FAQ</a>
+  &nbsp;·&nbsp;
+  <a href="#browser-demos">Demos</a>
+  &nbsp;·&nbsp;
+  <a href="#extra-commands-and-practice-tasks">Commands</a>
   <br />
   <a href="https://github.com/capyriver/CapyLab/releases">Releases</a>
   &nbsp;·&nbsp;
@@ -52,13 +56,18 @@
   <a href="#қазақша"><b>Қазақша</b></a>
 </p>
 
+<p align="center">
+  <a href="https://github.com/capyriver/CapyLab/blob/main/assets/readme/demos/capylab-browser-demo.mp4"><img src="assets/readme/demos/01-click.gif" width="540" alt="CapyLab in Chromium: the cursor clicks a link and opens the destination" /></a><br />
+  <sub>🎬 <a href="#browser-demos">All demos · 全部演示 · Все демо · Барлық демолар</a> · <a href="https://github.com/capyriver/CapyLab/blob/main/assets/readme/demos/capylab-browser-demo.mp4">Full video · 完整视频 · Полное видео · Толық бейне (15 s)</a></sub>
+</p>
+
 ---
 
 ## English
 
 CapyLab gives a local model a real browser. It works directly with Chrome, Edge, Brave, or Chromium, without MCP or connectors.
 
-[Quick start](#quick-start) · [What's new](#whats-new) · [What it can do](#what-it-can-do) · [Setup and troubleshooting](#setup-and-troubleshooting) · [FAQ](#faq)
+[Quick start](#quick-start) · [What's new](#whats-new) · [What it can do](#what-it-can-do) · [Setup and troubleshooting](#setup-and-troubleshooting) · [FAQ](#faq) · [Commands](#extra-commands-and-practice-tasks)
 
 ### Quick start
 
@@ -88,6 +97,27 @@ uvx capylab --backend openai --base-url http://127.0.0.1:8080 --model MODEL_ID
 
 For ChatGPT or Codex with a terminal on the model's computer, see [AGENTS.md](AGENTS.md). [Full setup guide](docs/capylab-setup.md).
 
+#### Extra commands and practice tasks
+
+Start with `uvx capylab`. Use these options only when you need them:
+
+| Need | Command |
+| --- | --- |
+| Check the version | `uvx capylab --version` |
+| List options | `uvx capylab --help` |
+| Pick an installed model | `uvx capylab --model MODEL_NAME` |
+| See tool names in the terminal | `uvx capylab --trace` |
+| Limit the run to six steps | `uvx capylab --max-steps 6` |
+| Point to an installed browser | `uvx capylab --browser "PATH_TO_BROWSER"` |
+
+For a local OpenAI-compatible server without JSON response mode, add `--plain-json` to the setup command above.
+
+Try at the prompt:
+- Open https://example.com/ and read the main heading.
+- Open https://docs.python.org/3/, scroll to the bottom, and summarize the last visible section.
+- Open https://docs.python.org/3/, follow one link, then go back and tell me the original page title.
+- Search the web for the official Python documentation.
+
 ### FAQ
 
 - **Does CapyLab install my model?** No. It connects to a model you already run locally.
@@ -103,7 +133,7 @@ For ChatGPT or Codex with a terminal on the model's computer, see [AGENTS.md](AG
 
 CapyLab 为本地模型接入真实浏览器，直接操控 Chrome、Edge、Brave 或 Chromium，无需 MCP 或连接器。
 
-[快速开始](#快速开始) · [新功能](#新功能) · [功能](#功能) · [设置与故障排查](#设置与故障排查) · [常见问题](#常见问题)
+[快速开始](#快速开始) · [新功能](#新功能) · [功能](#功能) · [设置与故障排查](#设置与故障排查) · [常见问题](#常见问题) · [命令](#实用选项与练习任务)
 
 ### 快速开始
 
@@ -133,6 +163,27 @@ uvx capylab --backend openai --base-url http://127.0.0.1:8080 --model MODEL_ID
 
 如果 ChatGPT 或 Codex 能访问模型所在电脑的终端，请参阅 [AGENTS.md](AGENTS.md)。[完整设置指南](docs/capylab-setup.md)。
 
+#### 实用选项与练习任务
+
+先运行 `uvx capylab`，按需使用以下选项：
+
+| 用途 | 命令 |
+| --- | --- |
+| 查看版本 | `uvx capylab --version` |
+| 查看可用选项 | `uvx capylab --help` |
+| 指定已安装的模型 | `uvx capylab --model MODEL_NAME` |
+| 在终端显示执行的工具名称 | `uvx capylab --trace` |
+| 最多执行六步 | `uvx capylab --max-steps 6` |
+| 指定已安装浏览器的路径 | `uvx capylab --browser "PATH_TO_BROWSER"` |
+
+若本地 OpenAI 兼容服务不支持 JSON 响应模式，请在上面的设置命令中添加 `--plain-json`。
+
+可以在提示符中试试：
+- 打开 https://example.com/，告诉我页面的主标题。
+- 打开 https://docs.python.org/3/，滚动到底部，总结最后一个可见章节。
+- 打开 https://docs.python.org/3/，点击一条链接，然后返回并告诉我原页面的标题。
+- 若要测试网页搜索，可输入英文：`Search the web for the official Python documentation.`
+
 ### 常见问题
 
 - **CapyLab 会安装模型吗？** 不会。它连接到你已经在本机运行的模型。
@@ -148,7 +199,7 @@ uvx capylab --backend openai --base-url http://127.0.0.1:8080 --model MODEL_ID
 
 CapyLab даёт локальной модели браузер. Работает напрямую с Chrome, Edge, Brave или Chromium, без MCP и коннекторов.
 
-[Быстрый старт](#быстрый-старт) · [Что нового](#что-нового) · [Что умеет](#что-умеет) · [Настройка и ошибки](#настройка-и-ошибки) · [Частые вопросы](#частые-вопросы)
+[Быстрый старт](#быстрый-старт) · [Что нового](#что-нового) · [Что умеет](#что-умеет) · [Настройка и ошибки](#настройка-и-ошибки) · [Частые вопросы](#частые-вопросы) · [Команды](#дополнительные-команды-и-примеры-задач)
 
 ### Быстрый старт
 
@@ -178,6 +229,27 @@ uvx capylab --backend openai --base-url http://127.0.0.1:8080 --model MODEL_ID
 
 Для ChatGPT или Codex с терминалом на компьютере модели есть [AGENTS.md](AGENTS.md). [Полная настройка](docs/capylab-setup.md).
 
+#### Дополнительные команды и примеры задач
+
+Начни с `uvx capylab`. Если нужны настройки, добавь нужный параметр:
+
+| Зачем | Команда |
+| --- | --- |
+| Узнать версию | `uvx capylab --version` |
+| Посмотреть доступные параметры | `uvx capylab --help` |
+| Указать установленную модель | `uvx capylab --model MODEL_NAME` |
+| Видеть названия вызванных инструментов в терминале | `uvx capylab --trace` |
+| Ограничить запуск шестью шагами | `uvx capylab --max-steps 6` |
+| Указать путь к установленному браузеру | `uvx capylab --browser "PATH_TO_BROWSER"` |
+
+Если локальный OpenAI-совместимый сервер не поддерживает режим ответа JSON, добавь `--plain-json` к команде настройки выше.
+
+Попробуй ввести:
+- Открой https://example.com/ и назови главный заголовок.
+- Открой https://docs.python.org/3/, прокрути до конца и кратко перескажи последний видимый раздел.
+- Открой https://docs.python.org/3/, перейди по одной ссылке, затем вернись назад и назови заголовок исходной страницы.
+- Найди в интернете официальную документацию Python.
+
 ### Частые вопросы
 
 - **CapyLab сам установит модель?** Нет. Он подключается к модели, которую ты уже запустил локально.
@@ -193,7 +265,7 @@ uvx capylab --backend openai --base-url http://127.0.0.1:8080 --model MODEL_ID
 
 CapyLab жергілікті модельге нағыз браузер береді. Chrome, Edge, Brave немесе Chromium браузерін MCP не қосқыштарсыз тікелей басқарады.
 
-[Жылдам бастау](#жылдам-бастау) · [Жаңалықтар](#жаңалықтар) · [Мүмкіндіктері](#мүмкіндіктері) · [Баптау және ақауларды түзету](#баптау-және-ақауларды-түзету) · [Жиі қойылатын сұрақтар](#жиі-қойылатын-сұрақтар)
+[Жылдам бастау](#жылдам-бастау) · [Жаңалықтар](#жаңалықтар) · [Мүмкіндіктері](#мүмкіндіктері) · [Баптау және ақауларды түзету](#баптау-және-ақауларды-түзету) · [Жиі қойылатын сұрақтар](#жиі-қойылатын-сұрақтар) · [Пәрмендер](#қосымша-пәрмендер-мен-тапсырма-үлгілері)
 
 ### Жылдам бастау
 
@@ -223,6 +295,27 @@ uvx capylab --backend openai --base-url http://127.0.0.1:8080 --model MODEL_ID
 
 ChatGPT немесе Codex моделіңіз тұрған компьютердің терминалына қол жеткізсе, [AGENTS.md](AGENTS.md) нұсқаулығын қараңыз. [Толық баптау нұсқаулығы](docs/capylab-setup.md).
 
+#### Қосымша пәрмендер мен тапсырма үлгілері
+
+Алдымен `uvx capylab` пәрменін орындаңыз. Төмендегі параметрлерді қажет кезде ғана қосыңыз:
+
+| Мақсат | Пәрмен |
+| --- | --- |
+| Нұсқаны білу | `uvx capylab --version` |
+| Қолжетімді параметрлерді көру | `uvx capylab --help` |
+| Орнатылған модельді таңдау | `uvx capylab --model MODEL_NAME` |
+| Іске қосылған құралдардың аттарын терминалда көру | `uvx capylab --trace` |
+| Қадам санын алтымен шектеу | `uvx capylab --max-steps 6` |
+| Орнатылған браузердің жолын көрсету | `uvx capylab --browser "PATH_TO_BROWSER"` |
+
+OpenAI-мен үйлесімді жергілікті сервер JSON жауап режимін қолдамаса, жоғарыдағы баптау пәрменіне `--plain-json` қосыңыз.
+
+Сұрау жолына мыналарды жазып көріңіз:
+- https://example.com/ бетін ашып, негізгі тақырыбын ата.
+- https://docs.python.org/3/ бетін аш, соңына дейін айналдыр және соңғы көрінетін бөлімді қысқаша түсіндір.
+- https://docs.python.org/3/ бетін аш, бір сілтемеге өт, содан кейін кері қайтып, бастапқы беттің тақырыбын ата.
+- Веб-іздеуді тексеру үшін ағылшынша жазыңыз: `Search the web for the official Python documentation.`
+
 ### Жиі қойылатын сұрақтар
 
 - **CapyLab модельді өзі орната ма?** Жоқ. Ол компьютеріңізде іске қосылған модельге қосылады.
@@ -231,3 +324,26 @@ ChatGPT немесе Codex моделіңіз тұрған компьютерд�
 - **Браузер не модель табылмаса не істеу керек?** Браузер файлының жолын, жергілікті сервер мекенжайын және JSON режимін [баптау нұсқаулығынан](docs/capylab-setup.md) қараңыз.
 
 [Өзгерістер тарихы](CHANGELOG.md) · [MIT лицензиясы](LICENSE)
+
+---
+
+## Browser demos
+
+*CapyLab 3.0.0.2 with real Chromium on a local test page. Scripted actions, not a model benchmark.*  
+*CapyLab 3.0.0.2 在本地测试页上的 Chromium 实录。操作由脚本驱动，不是模型基准测试。*  
+*Запись CapyLab 3.0.0.2 в Chromium на локальной странице. Действия заданы сценарием; это не тест модели.*  
+*CapyLab 3.0.0.2 жергілікті сынақ бетінде Chromium арқылы жазылды. Әрекеттер сценариймен орындалды, бұл модель сынағы емес.*
+
+**[▶ Full video · 完整视频 · Полное видео · Толық бейне (15 s)](https://github.com/capyriver/CapyLab/blob/main/assets/readme/demos/capylab-browser-demo.mp4)**
+
+### 01 · Click a link · 点击链接 · Клик по ссылке · Сілтемені басу
+
+<p align="center"><img src="assets/readme/demos/01-click.gif" width="720" alt="The Prism hand clicks a real link, then Chromium opens the destination in the same tab" /></p>
+
+### 02 · Scroll to the source · 滚动到资料 · Прокрутка до источника · Дереккөзге дейін айналдыру
+
+<p align="center"><img src="assets/readme/demos/02-scroll.gif" width="720" alt="CapyLab shows a down indicator and scrolls the test page to its source note" /></p>
+
+### 03 · Type without submitting · 输入但不提交 · Ввод без отправки · Жібермей енгізу
+
+<p align="center"><img src="assets/readme/demos/03-type.gif" width="720" alt="CapyLab types a demo note in a form and leaves it unsubmitted" /></p>
