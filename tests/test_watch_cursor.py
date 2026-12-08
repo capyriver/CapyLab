@@ -47,9 +47,10 @@ def test_real_chromium_watch_does_not_intercept_actions(monkeypatch):
     import capylab_browser
 
     send = CDP.send
+    delay_click = False
 
     async def slow_pointer_down(self, method, params=None, *args, **kwargs):
-        if method == "Input.dispatchMouseEvent" and (params or {}).get("type") == "mousePressed":
+        if delay_click and method == "Input.dispatchMouseEvent" and (params or {}).get("type") == "mousePressed":
             await asyncio.sleep(0.55)  # Simulate a busy OS/CDP input queue.
         return await send(self, method, params, *args, **kwargs)
 
@@ -61,7 +62,7 @@ def test_real_chromium_watch_does_not_intercept_actions(monkeypatch):
 
         def do_GET(self):
             if self.path.startswith("/search"):
-                body = '<title>Search</title><a class="result__a" href="/page">Demo results</a>'
+                body = '<title>Search</title><main style="padding:48px"><a class="result__a" href="/page">Demo results</a></main>'
             else:
                 body = """<title>Demo</title><h1>Test page</h1>
 <button onpointerdown="const h=document.querySelector('[data-capylab-watch]'); const ui=h?._capylabWatchUI;
@@ -80,6 +81,7 @@ onclick="this.textContent='Clicked!'">Do it</button>
         monkeypatch.setattr(capylab_browser, "SEARCH_URL", base + "/search")
 
         async def exercise():
+            nonlocal delay_click
             watcher = BrowserSession(path=chrome, watch=True)
             plain = BrowserSession(path=chrome)
             b = watcher._browser
@@ -93,7 +95,13 @@ onclick="this.textContent='Clicked!'">Do it</button>
                 assert await b.eval("document.querySelector('[data-capylab-watch]').dataset.capylabWatch") == "click"
                 assert await b.eval("getComputedStyle(document.querySelector('[data-capylab-watch]')).pointerEvents") == "none"
                 key = int(re.search(r'\[(\d+)\] button "Do it"', obs)[1])
-                obs = await watcher.call("click", {"element_id": key})
+                # Exercise a slow click separately from navigation, so the failure
+                # points at the feedback timing, not startup/activation of Chrome.
+                delay_click = True
+                try:
+                    obs = await watcher.call("click", {"element_id": key})
+                finally:
+                    delay_click = False
                 assert "Clicked!" in obs and "CapyLab Watch" not in obs
                 cursor, label, intended_target, layers = await b.eval("window.tap")
                 assert cursor and label == "Clicking" and intended_target and layers == 3
