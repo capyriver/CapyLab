@@ -7,7 +7,7 @@
 
 <p align="center">
   <b>Give your local model a real browser.</b><br />
-  Chrome / Edge / Brave / Chromium. One command. No MCP or connectors.
+  Use any one: Chrome, Edge, Brave, or Chromium. One command. No MCP or connectors.
 </p>
 
 <p align="center">
@@ -49,7 +49,7 @@ CapyLab gives a local model a real browser. It works directly with Chrome, Edge,
 
 ### Quick start
 
-<img src="assets/icons/capy-rocket.svg" width="28" height="28" alt="" /> Install [uv](https://docs.astral.sh/uv/) and Chrome, Edge, Brave or Chromium. Start Ollama on this computer with a model already installed, then run:
+<img src="assets/icons/capy-rocket.svg" width="28" height="28" alt="" /> Install [uv](https://docs.astral.sh/uv/). You only need **one browser**: Chrome or Edge or Brave or Chromium. If you already have one, skip the browser install. Start Ollama on this computer with a model already installed, then run:
 
 ```sh
 uvx capylab
@@ -94,7 +94,7 @@ CapyLab 为本地模型接入真实浏览器，直接操控 Chrome、Edge、Brav
 
 ### 快速开始
 
-<img src="assets/icons/capy-rocket.svg" width="28" height="28" alt="" /> 安装 [uv](https://docs.astral.sh/uv/) 和 Chrome、Edge、Brave 或 Chromium。在这台电脑上启动 Ollama，并准备一个已安装的模型，然后运行：
+<img src="assets/icons/capy-rocket.svg" width="28" height="28" alt="" /> 安装 [uv](https://docs.astral.sh/uv/)。浏览器**只需一个**：Chrome、Edge、Brave 或 Chromium。已有其中一个就不用再安装。在这台电脑上启动 Ollama，并准备一个已安装的模型，然后运行：
 
 ```sh
 uvx capylab
@@ -139,7 +139,7 @@ CapyLab даёт локальной модели браузер. Работае�
 
 ### Быстрый старт
 
-<img src="assets/icons/capy-rocket.svg" width="28" height="28" alt="" /> Установи [uv](https://docs.astral.sh/uv/) и Chrome, Edge, Brave или Chromium. Запусти Ollama с уже установленной моделью на этом же компьютере, затем выполни:
+<img src="assets/icons/capy-rocket.svg" width="28" height="28" alt="" /> Установи [uv](https://docs.astral.sh/uv/). Нужен **только один браузер**: Chrome или Edge или Brave или Chromium. Если один из них уже есть, ничего дополнительно скачивать не нужно. Запусти Ollama с уже установленной моделью на этом же компьютере, затем выполни:
 
 ```sh
 uvx capylab
@@ -184,7 +184,7 @@ CapyLab жергілікті модельге нағыз браузер бере
 
 ### Жылдам бастау
 
-<img src="assets/icons/capy-rocket.svg" width="28" height="28" alt="" /> [uv](https://docs.astral.sh/uv/) және Chrome, Edge, Brave немесе Chromium орнатыңыз. Осы компьютерде алдын ала орнатылған модельмен Ollama іске қосып, мына пәрменді орындаңыз:
+<img src="assets/icons/capy-rocket.svg" width="28" height="28" alt="" /> [uv](https://docs.astral.sh/uv/) орнатыңыз. **Бір браузер жеткілікті**: Chrome, Edge, Brave немесе Chromium. Біреуі орнатылған болса, басқасын жүктеудің қажеті жоқ. Осы компьютерде алдын ала орнатылған модельмен Ollama іске қосып, мына пәрменді орындаңыз:
 
 ```sh
 uvx capylab

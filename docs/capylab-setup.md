@@ -27,7 +27,7 @@ CapyLab connects to a model already running on your computer. It opens a local C
 
 ### Before you start
 
-- Check `uv --version` and make sure Chrome, Chromium, Edge, or Brave is installed.
+- Check `uv --version` and make sure you have **any one** of these browsers: Chrome, Edge, Brave, or Chromium. If one is already installed, you do not need another.
 - Start your model's local runtime. Use an installed model; CapyLab does not pull model weights for you.
 - Run the commands on the same computer as the model server. Supported local addresses use `127.0.0.1`, `localhost`, or `[::1]`.
 
@@ -70,7 +70,7 @@ CapyLab 连接到已在你电脑上运行的模型，并打开独立的本地 Ch
 
 ### 开始之前
 
-- 运行 `uv --version`，并确认已安装 Chrome、Chromium、Edge 或 Brave。
+- 运行 `uv --version`，并确认已安装**任意一个**受支持的浏览器：Chrome、Edge、Brave 或 Chromium。已有其中一个就不用再安装。
 - 启动本地模型服务，使用已安装的模型。CapyLab 不会替你下载模型权重。
 - 在模型服务运行的同一台电脑上执行命令。支持的本地地址包括 `127.0.0.1`、`localhost` 和 `[::1]`。
 
@@ -113,7 +113,7 @@ CapyLab подключается к модели, уже запущенной н
 
 ### Перед запуском
 
-- Выполни `uv --version` и проверь, что установлен Chrome, Chromium, Edge или Brave.
+- Выполни `uv --version` и проверь, что установлен **хотя бы один** браузер: Chrome или Edge или Brave или Chromium. Если один уже есть, второй не нужен.
 - Запусти локальный сервер модели. Используй уже установленную модель: CapyLab сам не скачивает веса.
 - Выполняй команды на том же компьютере, где работает сервер модели. Поддерживаются локальные адреса `127.0.0.1`, `localhost` и `[::1]`.
 
@@ -156,7 +156,7 @@ CapyLab компьютеріңізде іске қосылған модельг�
 
 ### Бастамас бұрын
 
-- `uv --version` пәрменін орындап, Chrome, Chromium, Edge немесе Brave орнатылғанын тексеріңіз.
+- `uv --version` пәрменін орындап, Chrome, Edge, Brave немесе Chromium браузерлерінің **біреуі** орнатылғанын тексеріңіз. Біреуі бар болса, басқасы қажет емес.
 - Модельдің жергілікті серверін іске қосыңыз. Алдын ала орнатылған модельді қолданыңыз: CapyLab оның салмақтарын жүктемейді.
 - Пәрмендерді модель сервері жұмыс істеп тұрған компьютерде орындаңыз. Қолдау көрсетілетін жергілікті мекенжайлар: `127.0.0.1`, `localhost` және `[::1]`.
 
