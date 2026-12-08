@@ -11,32 +11,45 @@
 </p>
 
 <p align="center">
-  <a href="#quick-start"><img src="assets/icons/capy-rocket.svg" width="30" height="30" alt="" /> Quick start</a>
+  <a href="#quick-start"><img src="assets/icons/capy-rocket.svg" width="22" height="22" alt="" /> Quick start</a>
   &nbsp;·&nbsp;
-  <a href="#whats-new"><img src="assets/icons/capy-window.svg" width="30" height="30" alt="" /> What's new</a>
+  <a href="#whats-new"><img src="assets/icons/capy-window.svg" width="22" height="22" alt="" /> What's new</a>
   &nbsp;·&nbsp;
-  <a href="https://github.com/capyriver/CapyLab/blob/main/docs/capylab-setup.md"><img src="assets/icons/capy-plug.svg" width="30" height="30" alt="" /> Setup</a>
+  <a href="https://github.com/capyriver/CapyLab/blob/main/docs/capylab-setup.md"><img src="assets/icons/capy-plug.svg" width="22" height="22" alt="" /> Setup</a>
   &nbsp;·&nbsp;
-  <a href="#faq"><img src="assets/icons/capy-question.svg" width="30" height="30" alt="" /> FAQ</a>
+  <a href="#faq"><img src="assets/icons/capy-question.svg" width="22" height="22" alt="" /> FAQ</a>
+  <br />
+  <a href="https://github.com/capyriver/CapyLab/releases">Releases</a>
   &nbsp;·&nbsp;
-  <a href="https://github.com/capyriver"><img src="assets/icons/capy-heart.svg" width="30" height="30" alt="" /> CapyRiver</a>
+  <a href="https://pypi.org/project/capylab/">PyPI</a>
   &nbsp;·&nbsp;
-  <a href="https://t.me/CapyRiver"><img src="assets/icons/capy-plane.svg" width="30" height="30" alt="" /> Telegram</a>
+  <a href="https://github.com/capyriver">CapyRiver</a>
+  &nbsp;·&nbsp;
+  <a href="https://t.me/CapyRiver">Telegram</a>
 </p>
 
 <p align="center">
-  <img src="assets/icons/capy-globe.svg" width="30" height="30" alt="" /> <a href="#english"><b>English</b></a> &nbsp;·&nbsp;
+  <a href="https://github.com/capyriver/CapyLab/releases/latest"><img src="https://img.shields.io/github/v/release/capyriver/CapyLab?label=release&amp;logo=github&amp;style=flat&amp;color=9b452d" height="22" alt="Latest GitHub release" /></a>
+  <a href="https://pypi.org/project/capylab/"><img src="https://img.shields.io/pypi/v/capylab?label=PyPI&amp;logo=pypi&amp;style=flat&amp;color=9b452d" height="22" alt="Latest PyPI version" /></a>
+  <a href="https://github.com/capyriver/CapyLab/actions/workflows/ci.yml?query=branch%3Amain"><img src="https://img.shields.io/github/actions/workflow/status/capyriver/CapyLab/ci.yml?branch=main&amp;label=CI&amp;logo=githubactions&amp;style=flat" height="22" alt="CI status on main" /></a>
+  <br />
+  <a href="https://github.com/capyriver/CapyLab/blob/main/pyproject.toml"><img src="https://img.shields.io/badge/Python-3.10%2B-5c4689?logo=python&amp;logoColor=white&amp;style=flat" height="22" alt="Python 3.10 or later" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-5c4689?style=flat" height="22" alt="MIT License" /></a>
+  <a href="https://github.com/capyriver/CapyLab/blob/main/docs/capylab-setup.md"><img src="https://img.shields.io/badge/browser%20only-no%20MCP-5c4689?style=flat" height="22" alt="Browser only; no MCP required" /></a>
+</p>
+
+<!-- Project verification cards, not third-party awards. Keep their links pinned to the evidence. -->
+<p align="center">
+  <a href="https://github.com/capyriver/CapyLab/pull/7"><img src="assets/readme/qa-cursor.svg" width="314" alt="Prism cursor: 10,000 Chromium hit-test checks that verify the overlay does not intercept the page" /></a>
+  <br />
+  <a href="https://github.com/capyriver/CapyLab/actions/runs/48017302590"><img src="assets/readme/qa-desktop.svg" width="314" alt="3.0.0.2 release CI: 6 jobs passed across Windows, macOS and Linux" /></a>
+</p>
+
+<p align="center">
+  <img src="assets/icons/capy-globe.svg" width="26" height="26" alt="" /> <a href="#english"><b>English</b></a> &nbsp;·&nbsp;
   <a href="#简体中文"><b>简体中文</b></a> &nbsp;·&nbsp;
   <a href="#русский"><b>Русский</b></a> &nbsp;·&nbsp;
   <a href="#қазақша"><b>Қазақша</b></a>
-</p>
-
-<p align="center">
-  <a href="https://github.com/capyriver/CapyLab/releases/latest"><img src="https://img.shields.io/github/v/release/capyriver/CapyLab?style=flat-square&amp;color=C97752" alt="Latest GitHub release" /></a>
-  <a href="https://pypi.org/project/capylab/"><img src="https://img.shields.io/pypi/v/capylab?style=flat-square&amp;color=C97752" alt="PyPI version" /></a>
-  <img src="https://img.shields.io/badge/CI-Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-C97752?style=flat-square" alt="CI on Windows, macOS and Linux" />
-  <img src="https://img.shields.io/badge/python-3.10%2B-C97752?style=flat-square" alt="Python 3.10+" />
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-C97752?style=flat-square" alt="MIT License" /></a>
 </p>
 
 ---
