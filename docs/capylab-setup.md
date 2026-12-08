@@ -223,7 +223,7 @@ In a checkout that includes the watch feature, run:
 uv run capylab --watch
 ```
 
-- **English:** Watch opens a separate Chromium window with a purple cursor, click feedback, and activity labels. It needs a graphical desktop. Your normal tabs and profile are not used; the window closes at task completion. Omit `--watch` for the default background mode.
-- **简体中文：** 观察模式在独立的 Chromium 窗口中显示紫色光标、点击反馈和操作状态。需要图形桌面，不使用日常浏览器的标签页或个人配置。任务结束即关闭窗口。不加 `--watch` 则使用默认后台模式。
-- **Русский:** Режим наблюдения открывает отдельное окно Chromium с фиолетовым курсором, подсветкой кликов и подписями действий. Нужен графический рабочий стол. Личный профиль не используется, окно закрывается после задачи. Без `--watch` браузер как обычно работает в фоне.
-- **Қазақша:** Бақылау режимі бөлек Chromium терезесінде күлгін меңзерді, басу белгісін және әрекет күйін көрсетеді. Графикалық жұмыс үстелі қажет. Жеке профиль қолданылмайды, терезе тапсырма біткенде жабылады. `--watch` болмаса браузер фондық режимде жұмыс істейді.
+- **English:** Watch opens a separate Chromium window with a 32 px glass cursor, a hover hand, click ripples, and scroll direction indicators. It needs a graphical desktop. Your normal tabs and profile are not used; the window closes at task completion. Omit `--watch` for the default background mode.
+- **简体中文：** 观察模式在独立的 Chromium 窗口中显示32 像素玻璃光标、链接手形、点击波纹和滚动方向。需要图形桌面，不使用日常浏览器的标签页或个人配置。任务结束即关闭窗口。不加 `--watch` 则使用默认后台模式。
+- **Русский:** Режим наблюдения открывает отдельное окно Chromium с стеклянным курсором 32 px, рукой на ссылках, кольцами при клике и индикатором прокрутки. Нужен графический рабочий стол. Личный профиль не используется, окно закрывается после задачи. Без `--watch` браузер как обычно работает в фоне.
+- **Қазақша:** Бақылау режимі бөлек Chromium терезесінде 32 пиксельді шыны меңзерді, сілтемедегі қол белгісін, басу толқынын және айналдыру бағытын көрсетеді. Графикалық жұмыс үстелі қажет. Жеке профиль қолданылмайды, терезе тапсырма біткенде жабылады. `--watch` болмаса браузер фондық режимде жұмыс істейді.
