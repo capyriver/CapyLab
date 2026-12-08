@@ -1137,10 +1137,79 @@ def parse_id(element_id: Any) -> int:
 # --------------------------------------------------------------------------- browser session
 
 
+# The cursor is a visual annotation, not an input target. A closed shadow tree
+# keeps the labels out of the model's DOM observations and the page's styles.
+_WATCH_DRAW = r"""((action, label, x, y) => {
+    const doc = document.documentElement;
+    if (!doc) return;
+    let host = document.querySelector('[data-capylab-watch]');
+    let ui = host?._capylabWatchUI;
+    if (host && !ui) return;
+    const add = (parent, tag, css, words) => {
+        const node = document.createElement(tag);
+        node.style.cssText = css;
+        if (words) node.textContent = words;
+        parent.appendChild(node);
+        return node;
+    };
+    if (!host) {
+        host = document.createElement('div');
+        host.setAttribute('aria-hidden', 'true');
+        host.setAttribute('inert', '');
+        host.style.cssText = 'all:initial!important;position:fixed!important;inset:0!important;'
+            + 'z-index:2147483647!important;pointer-events:none!important;display:block!important;';
+        const shadow = host.attachShadow({mode:'closed'});
+        const badge = add(shadow, 'div',
+            'position:absolute;left:14px;bottom:14px;display:flex;align-items:center;gap:8px;'
+            + 'background:#201729;color:#fff4fb;border:1px solid #ba8df5;border-radius:20px;'
+            + 'font:600 13px system-ui;padding:7px 12px;box-shadow:0 3px 12px #23173780;');
+        add(badge,'span','width:7px;height:7px;border-radius:50%;background:#dfadfd;');
+        add(badge,'span','color:#ebcafd;','CapyLab');
+        const status = add(badge,'span','');
+        const cursor = add(shadow,'div','position:absolute;left:0;top:0;will-change:transform;'
+            + 'filter:drop-shadow(0 2px 3px #20112daa);opacity:0;');
+        const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
+        svg.setAttribute('width','27'); svg.setAttribute('height','31');
+        svg.setAttribute('viewBox','0 0 27 31');
+        const shape = document.createElementNS(svg.namespaceURI,'path');
+        shape.setAttribute('d','M2 2 L23 16 L14 18 L18 26 L13 29 L9 20 L2 24 Z');
+        shape.setAttribute('fill','#c68fff'); shape.setAttribute('stroke','#251231');
+        shape.setAttribute('stroke-width','2'); shape.setAttribute('stroke-linejoin','round');
+        svg.appendChild(shape); cursor.appendChild(svg);
+        ui = {status,cursor,shadow};
+        Object.defineProperty(host,'_capylabWatchUI',{value:ui});
+        doc.appendChild(host);
+    }
+    const previous = host.dataset.capylabWatch;
+    host.dataset.capylabWatch = action;
+    ui.status.textContent = label;
+    if (!Number.isFinite(x) || !Number.isFinite(y) || x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) {
+        if (previous !== action) ui.cursor.style.opacity = '0';
+        return;
+    }
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    ui.cursor.style.transition = reduced || ui.cursor.style.opacity === '0' ? '' : 'transform 135ms ease-out';
+    ui.cursor.style.transform = 'translate(' + (x-2) + 'px,' + (y-2) + 'px)';
+    ui.cursor.style.opacity = '1';
+    if (action === 'click') {
+        const ring = add(ui.shadow,'div','position:absolute;width:24px;height:24px;box-sizing:border-box;'
+            + 'border:2px solid #e4b7ff;border-radius:50%;left:'+(x-12)+'px;top:'+(y-12)+'px;');
+        if (reduced) setTimeout(() => ring.remove(),160);
+        else ring.animate([{transform:'scale(.55)',opacity:1},{transform:'scale(1.7)',opacity:0}],
+                          {duration:420,easing:'ease-out'}).finished.then(() => ring.remove(), () => ring.remove());
+    }
+})"""
+_WATCH_LABELS = {
+    "open_url": "Opening page", "web_search": "Searching", "click": "Clicking",
+    "type_text": "Typing", "scroll": "Scrolling", "go_back": "Going back",
+}
+
+
 class Browser:
     def __init__(self, headed: bool = False, path: str | None = None, max_chars: int = MAX_CHARS,
-                 lang: str | None = None, profile_dir: str | None = None):
+                 lang: str | None = None, profile_dir: str | None = None, *, watch: bool = False):
         self.headed = headed
+        self.watch = watch
         # Persistent profile (kept between runs) or None for a temporary one that is always deleted.
         self.profile_dir = os.path.abspath(os.path.expanduser(profile_dir)) if profile_dir else None
         self.user_data_dir: str | None = None
@@ -1501,6 +1570,16 @@ class Browser:
         return url
 
     # ---------------------------------------------------------------- actions
+    async def show_watch(self, action: str, x: float | None = None, y: float | None = None) -> None:
+        if not self.watch or action not in _WATCH_LABELS:
+            return
+        args = ", ".join(json.dumps(value) for value in (action, _WATCH_LABELS[action], x, y))
+        try:
+            # Decorations must not change the result of the browser action.
+            await asyncio.wait_for(self.eval(f"({_WATCH_DRAW})({args})", timeout=1.0), timeout=0.8)
+        except (CDPError, TimeoutError, asyncio.TimeoutError, ConnectionError):
+            pass
+
     async def open_url(self, url: str, target_hint: str | None = None) -> str:
         err = await self.navigate(url)
         if err:
@@ -1519,6 +1598,8 @@ class Browser:
             if info and info.get("ok") and info.get("mode") == "mouse":
                 x, y = float(info["x"]), float(info["y"])
                 assert self.cdp is not None
+                if self.watch:
+                    await self.show_watch("click", x, y)
                 await self.cdp.send("Input.dispatchMouseEvent", {"type": "mouseMoved", "x": x, "y": y})
                 await self.cdp.send("Input.dispatchMouseEvent", {"type": "mousePressed", "x": x, "y": y,
                                                                  "button": "left", "buttons": 1, "clickCount": 1})
@@ -1549,6 +1630,13 @@ class Browser:
                 return await self.snapshot(f"Error: element [{eid}] ({(info or {}).get('kind', '?')}) is not a text "
                                            "field. Pick an input/textarea id from the list:")
             return await self.snapshot(f"Error: cannot type into [{eid}]: {reason}")
+        if self.watch and info.get("kind") != "select":
+            coords = "(() => {const e=document.activeElement; if(!e || e===document.body) return null;"
+            coords += "const r=e.getBoundingClientRect(); return [r.left+r.width/2,r.top+r.height/2];})()"
+            with contextlib.suppress(CDPError, TimeoutError, asyncio.TimeoutError, ConnectionError):
+                xy = await asyncio.wait_for(self.eval(coords, timeout=1.0), timeout=0.8)
+                if isinstance(xy, list) and len(xy) == 2:
+                    await self.show_watch("type_text", *xy)
         if info.get("kind") == "select":
             r = await self.eval(f"({SELECT_JS})({eid}, {json.dumps(text)})")
             if not r or not r.get("ok"):

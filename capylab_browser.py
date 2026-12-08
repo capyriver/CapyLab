@@ -75,8 +75,8 @@ def _action_parameters(name: str, arguments: dict) -> tuple:
 class BrowserSession:
     """One temporary Chromium browser; no connector configuration or server process."""
 
-    def __init__(self, path: str | None = None):
-        self._browser = Browser(headed=False, path=path, profile_dir=None)
+    def __init__(self, path: str | None = None, *, watch: bool = False):
+        self._browser = Browser(headed=watch, path=path, profile_dir=None, watch=watch)
         self._actions = {
             "open_url": self._browser.open_url,
             "web_search": self._search,
@@ -108,7 +108,13 @@ class BrowserSession:
             elif not self._browser.alive():
                 # Do not replay actions tied to a stale observation after a browser crash.
                 raise ValueError("The browser session stopped; start a new task")
+            if self._browser.watch:
+                await self._browser.show_watch(name)
             observation = await self._actions[name](*values)
+            if self._browser.watch:
+                # A cross-document navigation replaces the old UI. Redraw it
+                # on the document currently controlled by this session.
+                await self._browser.show_watch(name)
         except (ValueError, CDPError, ConnectionError, OSError, RuntimeError) as exc:
             detail = mask_secrets(str(exc))
             raise BrowserActionError(clip(detail, 400) or "The browser did not respond") from None
