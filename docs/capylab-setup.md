@@ -212,3 +212,18 @@ uvx capylab --backend openai --base-url http://127.0.0.1:8080 --model MODEL_ID
 <p align="center"><img src="../assets/setup-motion/verify.gif" width="100%" alt="Verification illustration: open the page, read the heading, confirm Example Domain" /></p>
 
 <p align="center"><a href="#capylab-setup">↑ Back to top · 返回顶部 · Наверх · Жоғарыға</a></p>
+
+---
+
+## Watch mode in development
+
+In a checkout that includes the watch feature, run:
+
+```sh
+uv run capylab --watch
+```
+
+- **English:** Watch opens a separate Chromium window with a purple cursor, click feedback, and activity labels. It needs a graphical desktop. Your normal tabs and profile are not used; the window closes at task completion. Omit `--watch` for the default background mode.
+- **简体中文：** 观察模式在独立的 Chromium 窗口中显示紫色光标、点击反馈和操作状态。需要图形桌面，不使用日常浏览器的标签页或个人配置。任务结束即关闭窗口。不加 `--watch` 则使用默认后台模式。
+- **Русский:** Режим наблюдения открывает отдельное окно Chromium с фиолетовым курсором, подсветкой кликов и подписями действий. Нужен графический рабочий стол. Личный профиль не используется, окно закрывается после задачи. Без `--watch` браузер как обычно работает в фоне.
+- **Қазақша:** Бақылау режимі бөлек Chromium терезесінде күлгін меңзерді, басу белгісін және әрекет күйін көрсетеді. Графикалық жұмыс үстелі қажет. Жеке профиль қолданылмайды, терезе тапсырма біткенде жабылады. `--watch` болмаса браузер фондық режимде жұмыс істейді.
