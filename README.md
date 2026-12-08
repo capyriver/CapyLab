@@ -15,7 +15,7 @@
   &nbsp;·&nbsp;
   <a href="#whats-new"><img src="assets/icons/capy-window.svg" width="30" height="30" alt="" /> What's new</a>
   &nbsp;·&nbsp;
-  <a href="docs/capylab-setup.md"><img src="assets/icons/capy-plug.svg" width="30" height="30" alt="" /> Setup</a>
+  <a href="https://github.com/capyriver/CapyLab/blob/main/docs/capylab-setup.md"><img src="assets/icons/capy-plug.svg" width="30" height="30" alt="" /> Setup</a>
   &nbsp;·&nbsp;
   <a href="#faq"><img src="assets/icons/capy-question.svg" width="30" height="30" alt="" /> FAQ</a>
   &nbsp;·&nbsp;
