@@ -1192,11 +1192,20 @@ _WATCH_DRAW = r"""((action, label, x, y) => {
     ui.cursor.style.transform = 'translate(' + (x-2) + 'px,' + (y-2) + 'px)';
     ui.cursor.style.opacity = '1';
     if (action === 'click') {
-        const ring = add(ui.shadow,'div','position:absolute;width:24px;height:24px;box-sizing:border-box;'
-            + 'border:2px solid #e4b7ff;border-radius:50%;left:'+(x-12)+'px;top:'+(y-12)+'px;');
-        if (reduced) setTimeout(() => ring.remove(),160);
-        else ring.animate([{transform:'scale(.55)',opacity:1},{transform:'scale(1.7)',opacity:0}],
-                          {duration:420,easing:'ease-out'}).finished.then(() => ring.remove(), () => ring.remove());
+        ui.clickAbort?.abort();
+        const clickAbort = new AbortController();
+        ui.clickAbort = clickAbort;
+        const expires = setTimeout(() => clickAbort.abort(), 4000);
+        addEventListener('pointerdown', event => {
+            if (!event.isTrusted || Math.abs(event.clientX-x) > 2 || Math.abs(event.clientY-y) > 2) return;
+            clickAbort.abort();
+            clearTimeout(expires);
+            const ring = add(ui.shadow,'div','position:absolute;width:24px;height:24px;box-sizing:border-box;'
+                + 'border:2px solid #e4b7ff;border-radius:50%;left:'+(x-12)+'px;top:'+(y-12)+'px;');
+            if (reduced) setTimeout(() => ring.remove(),160);
+            else ring.animate([{transform:'scale(.55)',opacity:1},{transform:'scale(1.7)',opacity:0}],
+                              {duration:420,easing:'ease-out'}).finished.then(() => ring.remove(), () => ring.remove());
+        }, {capture:true, passive:true, signal:clickAbort.signal});
     }
 })"""
 _WATCH_LABELS = {

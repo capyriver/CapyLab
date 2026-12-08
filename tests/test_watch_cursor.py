@@ -8,7 +8,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import pytest
 
 from capylab_browser import BrowserSession
-from capylab_browser_core import find_browser
+from capylab_browser_core import CDP, find_browser
 
 
 def test_watch_is_explicit_and_never_uses_personal_profile():
@@ -46,6 +46,15 @@ def test_real_chromium_watch_does_not_intercept_actions(monkeypatch):
         pytest.skip("Requires a real Chromium executable")
     import capylab_browser
 
+    send = CDP.send
+
+    async def slow_pointer_down(self, method, params=None, *args, **kwargs):
+        if method == "Input.dispatchMouseEvent" and (params or {}).get("type") == "mousePressed":
+            await asyncio.sleep(0.55)  # Simulate a busy OS/CDP input queue.
+        return await send(self, method, params, *args, **kwargs)
+
+    monkeypatch.setattr(CDP, "send", slow_pointer_down)
+
     class Fixture(BaseHTTPRequestHandler):
         def log_message(self, *_):
             pass
@@ -55,9 +64,9 @@ def test_real_chromium_watch_does_not_intercept_actions(monkeypatch):
                 body = '<title>Search</title><a class="result__a" href="/page">Demo results</a>'
             else:
                 body = """<title>Demo</title><h1>Test page</h1>
-<button onclick="const h=document.querySelector('[data-capylab-watch]'); const ui=h?._capylabWatchUI;
-window.tap=[Boolean(ui?.cursor.style.opacity === '1'),ui?.status.textContent,document.elementFromPoint(event.clientX,event.clientY)===this,ui?.shadow.querySelectorAll('div').length];
-this.textContent='Clicked!'">Do it</button>
+<button onpointerdown="const h=document.querySelector('[data-capylab-watch]'); const ui=h?._capylabWatchUI;
+window.tap=[Boolean(ui?.cursor.style.opacity === '1'),ui?.status.textContent,document.elementFromPoint(event.clientX,event.clientY)===this,ui?.shadow.querySelectorAll('div').length];"
+onclick="this.textContent='Clicked!'">Do it</button>
 <input placeholder="Nickname" aria-label="Nickname">
 <div style="height:3000px"></div><p>Bottom stamp</p>"""
             self.send_response(200)
