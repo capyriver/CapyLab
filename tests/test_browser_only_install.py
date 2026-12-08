@@ -18,10 +18,24 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def test_short_invocation_prompts_and_uses_local_model(monkeypatch, capsys):
+@pytest.mark.parametrize(("platform", "display", "wayland", "headless", "watch"), [
+    ("win32", None, None, None, True),
+    ("darwin", None, None, None, True),
+    ("linux", ":99", None, None, True),
+    ("linux", None, "wayland-0", None, True),
+    ("linux", None, None, None, False),
+    ("linux", ":99", None, "1", False),
+])
+def test_short_invocation_prompts_and_uses_local_model(monkeypatch, capsys, platform, display, wayland, headless, watch):
     import capylab_agent
     import capylab_cli
 
+    monkeypatch.setattr(capylab_agent.sys, "platform", platform)
+    for name, value in (("DISPLAY", display), ("WAYLAND_DISPLAY", wayland), ("CAPYLAB_HEADLESS", headless)):
+        if value is None:
+            monkeypatch.delenv(name, raising=False)
+        else:
+            monkeypatch.setenv(name, value)
     monkeypatch.setenv("CAPYLAB_MODEL", "my-local-model")
     prompts = []
 
@@ -31,6 +45,7 @@ def test_short_invocation_prompts_and_uses_local_model(monkeypatch, capsys):
 
     async def connect(args):
         assert args.model == "my-local-model"
+        assert args.watch is watch
         assert args.backend == "ollama"
         assert args.task == "Open https://example.com and read the heading."
         return "Example Domain"
@@ -73,6 +88,7 @@ def test_loads_in_process_without_any_mcp_package(arg, expected):
     assert expected in proc.stdout
     if arg == "--help":
         assert "--backend" in proc.stdout
+        assert "--watch" not in proc.stdout
 
 
 def _run_guarded_cli(args, timeout=15, cwd=ROOT, pythonpath=None):
@@ -139,6 +155,7 @@ def test_browser_only_wheel_excludes_mcp_dependencies_and_entrypoint(tmp_path):
     assert not re.search(r"^(?:capybrowser|browser-mcp)\s*=", entries, re.MULTILINE)
     assert "capylab_cli.py" in files
     assert "capylab_browser_core.py" in files
+    assert "capylab_watch_art.py" in files
     assert "browser_mcp.py" not in files
     # Import from the actual wheel outside the checkout; fail if it tries MCP.
     proc = _run_guarded_cli(["--help"], cwd=tmp_path, pythonpath=artifact)
@@ -153,17 +170,22 @@ def test_real_chromium_via_local_model_endpoint_without_mcp():
     if not browser:
         pytest.skip("set CAPYLAB_TEST_BROWSER to the local Chromium executable")
     calls = []
+    watched = os.environ.get("CAPYLAB_HEADLESS") != "1" and (
+        not sys.platform.startswith("linux") or os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY"))
+    receipt = "Receipt X47 with cursor" if watched else "Receipt X47 without cursor"
 
     class Handler(BaseHTTPRequestHandler):
         def do_GET(self):
             if self.path != "/":
                 self.send_error(404)
                 return
-            body = (
-                b'<title>Browser-only fixture</title><button onclick="this.outerHTML='
-                b"'&lt;p&gt;Receipt X47&lt;/p&gt;'"
-                b'">Reveal receipt</button>'
-            )
+            body = b"""<title>Browser-only fixture</title><button onclick="
+                const ui=document.querySelector('[data-capylab-watch]')?._capylabWatchUI;
+                const visible=ui?.cursor.dataset.shape==='hand' && ui.cursor.offsetWidth===32;
+                const result=document.createElement('p');
+                result.textContent='Receipt X47 '+(visible?'with cursor':'without cursor');
+                this.replaceWith(result);
+                ">Reveal receipt</button>"""
             self.send_response(200)
             self.send_header("Content-Type", "text/html")
             self.end_headers()
@@ -179,9 +201,9 @@ def test_real_chromium_via_local_model_endpoint_without_mcp():
             if not observation:
                 calls.append("open")
                 action = {"action": "open_url", "url": f"http://127.0.0.1:{self.server.server_port}/"}
-            elif "Receipt X47" in observation:
+            elif receipt in observation:
                 calls.append("answer")
-                action = {"action": "answer", "text": "Receipt X47"}
+                action = {"action": "answer", "text": receipt}
             elif match := re.search(r'^\[(\d+)\] button "Reveal receipt"', observation, re.MULTILINE):
                 calls.append("click")
                 action = {"action": "click", "element_id": int(match[1])}
@@ -211,5 +233,5 @@ def test_real_chromium_via_local_model_endpoint_without_mcp():
             server.shutdown()
             thread.join()
     assert proc.returncode == 0, proc.stderr
-    assert proc.stdout.strip() == "Receipt X47"
+    assert proc.stdout.strip() == receipt
     assert calls == ["open", "click", "answer"]
