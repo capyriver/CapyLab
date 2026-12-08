@@ -24,6 +24,9 @@ jobs:
         run: uv run --extra dev ruff check .
       - name: Tests (real system Chrome)
         run: uv run --extra dev pytest -q
+      - name: Visible Chromium smoke (Linux)
+        if: runner.os == 'Linux'
+        run: xvfb-run -a env CAPYLAB_TEST_HEADED=1 uv run --extra dev pytest -q tests/test_watch_cursor.py
       - name: CLI smoke
         run: |
           uv run capylab --version
