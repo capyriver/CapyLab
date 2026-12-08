@@ -2,13 +2,13 @@
   <title id="title">6 of 6 jobs passed</title>
   <desc id="desc">Windows · macOS · Linux</desc>
   <defs>
-    <linearGradient id="background" x2="1" y2="1"><stop stop-color="#201a31"/><stop offset="1" stop-color="#342647"/></linearGradient>
+    <linearGradient id="background" x2="1" y2="1"><stop stop-color="#261b13"/><stop offset="1" stop-color="#422716"/></linearGradient>
   </defs>
-  <rect x="1" y="2" width="312" height="64" rx="13" fill="url(#background)" stroke="#ab8ad7" stroke-width="1.25"/>
-  <rect x="13" y="14" width="40" height="40" rx="10" fill="#403352" stroke="#715991"/>
-  <g fill="none" stroke="#e1c4ff" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="23" y="24" width="21" height="14" rx="2"/><path d="M29 43h10m-5-5v5m-4-12 3 3 5-6"/></g>
-  <text x="66" y="25" fill="#e1c4ff" style="font:700 9px system-ui, sans-serif;letter-spacing:1.35px">RELEASE 3.0.0.2 · CI MATRIX</text>
+  <rect x="1" y="2" width="312" height="64" rx="13" fill="url(#background)" stroke="#d29b62" stroke-width="1.25"/>
+  <rect x="13" y="14" width="40" height="40" rx="10" fill="#56381f" stroke="#a27143"/>
+  <g fill="none" stroke="#ffcf8a" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="23" y="24" width="21" height="14" rx="2"/><path d="M29 43h10m-5-5v5m-4-12 3 3 5-6"/></g>
+  <text x="66" y="25" fill="#ffcf8a" style="font:700 9px system-ui, sans-serif;letter-spacing:1.35px">RELEASE 3.0.0.2 · CI MATRIX</text>
   <text x="66" y="43" fill="#FFF6F4" style="font:700 15px system-ui, sans-serif">6 of 6 jobs passed</text>
-  <text x="66" y="55" fill="#ddcfec" style="font:500 9.5px system-ui, sans-serif">Windows · macOS · Linux</text>
-  <path d="M288 30h12m-5-5 5 5-5 5" fill="none" stroke="#e1c4ff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="66" y="55" fill="#efd3b2" style="font:500 9.5px system-ui, sans-serif">Windows · macOS · Linux</text>
+  <path d="M288 30h12m-5-5 5 5-5 5" fill="none" stroke="#ffcf8a" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

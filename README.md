@@ -37,9 +37,9 @@
   <a href="https://pypi.org/project/capylab/"><img src="https://img.shields.io/pypi/v/capylab?label=PyPI&amp;logo=pypi&amp;style=flat&amp;color=9b452d" height="22" alt="Latest PyPI version" /></a>
   <a href="https://github.com/capyriver/CapyLab/actions/workflows/ci.yml?query=branch%3Amain"><img src="https://img.shields.io/github/actions/workflow/status/capyriver/CapyLab/ci.yml?branch=main&amp;label=CI&amp;logo=githubactions&amp;style=flat" height="22" alt="CI status on main" /></a>
   <br />
-  <a href="https://github.com/capyriver/CapyLab/blob/main/pyproject.toml"><img src="https://img.shields.io/badge/Python-3.10%2B-5c4689?logo=python&amp;logoColor=white&amp;style=flat" height="22" alt="Python 3.10 or later" /></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-5c4689?style=flat" height="22" alt="MIT License" /></a>
-  <a href="https://github.com/capyriver/CapyLab/blob/main/docs/capylab-setup.md"><img src="https://img.shields.io/badge/browser%20only-no%20MCP-5c4689?style=flat" height="22" alt="Browser only; no MCP required" /></a>
+  <a href="https://github.com/capyriver/CapyLab/blob/main/pyproject.toml"><img src="https://img.shields.io/badge/Python-3.10%2B-8f4529?logo=python&amp;logoColor=white&amp;style=flat" height="22" alt="Python 3.10 or later" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-8f4529?style=flat" height="22" alt="MIT License" /></a>
+  <a href="https://github.com/capyriver/CapyLab/blob/main/docs/capylab-setup.md"><img src="https://img.shields.io/badge/browser%20only-no%20MCP-8f4529?style=flat" height="22" alt="Browser only; no MCP required" /></a>
 </p>
 
 <!-- Project verification cards, not third-party awards. Keep their links pinned to the evidence. -->
@@ -54,11 +54,6 @@
   <a href="#简体中文"><b>简体中文</b></a> &nbsp;·&nbsp;
   <a href="#русский"><b>Русский</b></a> &nbsp;·&nbsp;
   <a href="#қазақша"><b>Қазақша</b></a>
-</p>
-
-<p align="center">
-  <a href="https://github.com/capyriver/CapyLab/blob/main/assets/readme/demos/capylab-browser-demo.mp4"><img src="assets/readme/demos/01-click.gif" width="540" alt="CapyLab in Chromium: the cursor clicks a link and opens the destination" /></a><br />
-  <sub>🎬 <a href="#browser-demos">All demos · 全部演示 · Все демо · Барлық демолар</a> · <a href="https://github.com/capyriver/CapyLab/blob/main/assets/readme/demos/capylab-browser-demo.mp4">Full video · 完整视频 · Полное видео · Толық бейне (15 s)</a></sub>
 </p>
 
 ---
@@ -329,21 +324,12 @@ OpenAI-мен үйлесімді жергілікті сервер JSON жауа
 
 ## Browser demos
 
-*CapyLab 3.0.0.2 with real Chromium on a local test page. Scripted actions, not a model benchmark.*  
-*CapyLab 3.0.0.2 在本地测试页上的 Chromium 实录。操作由脚本驱动，不是模型基准测试。*  
-*Запись CapyLab 3.0.0.2 в Chromium на локальной странице. Действия заданы сценарием; это не тест модели.*  
-*CapyLab 3.0.0.2 жергілікті сынақ бетінде Chromium арқылы жазылды. Әрекеттер сценариймен орындалды, бұл модель сынағы емес.*
+<p align="center">
+  <a href="https://github.com/capyriver/CapyLab/blob/main/assets/readme/demos/capylab-orange-demo.mp4"><img src="assets/readme/demos/capylab-orange-demo.gif" width="640" alt="CapyLab in Chromium: click a link, scroll to a source, and type without submitting" /></a><br />
+  <sub>🎬 <a href="https://github.com/capyriver/CapyLab/blob/main/assets/readme/demos/capylab-orange-demo.mp4">Full video · 完整视频 · Полное видео · Толық бейне (15 s, MP4)</a></sub>
+</p>
 
-**[▶ Full video · 完整视频 · Полное видео · Толық бейне (15 s)](https://github.com/capyriver/CapyLab/blob/main/assets/readme/demos/capylab-browser-demo.mp4)**
-
-### 01 · Click a link · 点击链接 · Клик по ссылке · Сілтемені басу
-
-<p align="center"><img src="assets/readme/demos/01-click.gif" width="720" alt="The Prism hand clicks a real link, then Chromium opens the destination in the same tab" /></p>
-
-### 02 · Scroll to the source · 滚动到资料 · Прокрутка до источника · Дереккөзге дейін айналдыру
-
-<p align="center"><img src="assets/readme/demos/02-scroll.gif" width="720" alt="CapyLab shows a down indicator and scrolls the test page to its source note" /></p>
-
-### 03 · Type without submitting · 输入但不提交 · Ввод без отправки · Жібермей енгізу
-
-<p align="center"><img src="assets/readme/demos/03-type.gif" width="720" alt="CapyLab types a demo note in a form and leaves it unsubmitted" /></p>
+- **EN:** Click, scroll, and type without submitting. Recorded in Chromium on a local test page with scripted actions.
+- **中文：** 点击、滚动、输入但不提交。在本地测试页上使用 Chromium 实录，操作由脚本驱动。
+- **RU:** Клик, прокрутка и ввод без отправки. Запись из Chromium на локальной странице; действия заданы сценарием.
+- **KZ:** Басу, айналдыру және жібермей енгізу. Chromium арқылы жергілікті бетте сценариймен жазылған.
