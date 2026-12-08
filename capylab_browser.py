@@ -104,7 +104,12 @@ class BrowserSession:
         try:
             values = _action_parameters(name, arguments)
             if name in {"open_url", "web_search"}:
-                await self._browser.ensure()
+                started = await self._browser.ensure()
+                if started and self._browser.headed and self._browser.watch:
+                    # Activate the dedicated tab; a window still in background
+                    # on startup can discard its first native pointer event.
+                    assert self._browser.cdp is not None
+                    await self._browser.cdp.send("Page.bringToFront", timeout=3)
             elif not self._browser.alive():
                 # Do not replay actions tied to a stale observation after a browser crash.
                 raise ValueError("The browser session stopped; start a new task")

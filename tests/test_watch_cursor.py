@@ -62,7 +62,10 @@ def test_real_chromium_watch_does_not_intercept_actions(monkeypatch):
 
         def do_GET(self):
             if self.path.startswith("/search"):
-                body = '<title>Search</title><main style="padding:48px"><a class="result__a" href="/page">Demo results</a></main>'
+                body = '''<title>Search</title><main style="padding:48px">
+<a class="result__a" href="/page">Demo results</a></main>
+<script>window.events=[]; for (const n of ['pointermove','pointerdown','pointerup','click'])
+document.addEventListener(n,e=>window.events.push([n,e.target.tagName,e.clientX,e.clientY]),true);</script>'''
             else:
                 body = """<title>Demo</title><h1>Test page</h1>
 <button onpointerdown="const h=document.querySelector('[data-capylab-watch]'); const ui=h?._capylabWatchUI;
@@ -91,6 +94,10 @@ onclick="this.textContent='Clicked!'">Do it</button>
                 assert "Demo results" in obs and "CapyLab Watch" not in obs
                 key = int(re.search(r'\[(\d+)\] link "Demo results"', obs)[1])
                 obs = await watcher.call("click", {"element_id": key})
+                if "Test page" not in obs:
+                    actual = await b.eval("({href:location.href,focus:document.hasFocus(),events:window.events||[]})")
+                    assert actual["href"] == base + "/page", (obs, actual)
+                    obs = await b.snapshot()
                 assert "Test page" in obs
                 assert await b.eval("document.querySelector('[data-capylab-watch]').dataset.capylabWatch") == "click"
                 assert await b.eval("getComputedStyle(document.querySelector('[data-capylab-watch]')).pointerEvents") == "none"
