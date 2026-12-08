@@ -1,10 +1,27 @@
 # CapyLab Setup
 
+<p align="center"><img src="../assets/setup-motion/cover.gif" width="100%" alt="CapyLab flow: local model, CapyLab, Chromium" /></p>
+
 <p align="center">
   <img src="../assets/icons/capy-globe.svg" width="30" height="30" alt="" /> <a href="#english"><b>English</b></a> &nbsp;·&nbsp; <a href="#简体中文"><b>简体中文</b></a> &nbsp;·&nbsp; <a href="#русский"><b>Русский</b></a> &nbsp;·&nbsp; <a href="#қазақша"><b>Қазақша</b></a>
 </p>
 
+<p align="center">
+  <img src="../assets/icons/capy-rocket.svg" width="26" height="26" alt="" />
+  <a href="#demo">Demos · 动画 · Демо · Көрсетілім</a>
+  &nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="../README.md">CapyLab README</a>
+</p>
+
+```sh
+uvx capylab
+```
+
+---
+
 ## English
+
+**1. Prepare → 2. Connect → 3. Verify** · [🎬 Animated demos](#demo) · [↑ Languages](#capylab-setup)
 
 CapyLab connects to a model already running on your computer. It opens a local Chromium browser and lets the model use it through a browser-only interface. No MCP server, connector setup, or change to model weights is needed.
 
@@ -48,6 +65,8 @@ If the command is missing, install `uv` or reopen the terminal after installatio
 
 ## 简体中文
 
+**1. 准备 → 2. 连接 → 3. 验证** · [🎬 动画演示](#demo) · [↑ 语言](#capylab-setup)
+
 CapyLab 连接到已在你电脑上运行的模型，并打开独立的本地 Chromium 浏览器供模型操作。不需要 MCP 服务器、连接器配置，也不会修改模型权重。
 
 ### 开始之前
@@ -89,6 +108,8 @@ uvx capylab --backend openai --base-url http://127.0.0.1:8080 --model MODEL_ID
 ---
 
 ## Русский
+
+**1. Подготовка → 2. Подключение → 3. Проверка** · [🎬 Демо в GIF](#demo) · [↑ Языки](#capylab-setup)
 
 CapyLab подключается к модели, уже запущенной на твоём компьютере, и открывает для неё отдельный локальный браузер Chromium. MCP-сервер и коннекторы не нужны, веса модели не меняются.
 
@@ -132,6 +153,8 @@ uvx capylab --backend openai --base-url http://127.0.0.1:8080 --model MODEL_ID
 
 ## Қазақша
 
+**1. Дайындау → 2. Қосу → 3. Тексеру** · [🎬 Анимациялық демо](#demo) · [↑ Тілдер](#capylab-setup)
+
 CapyLab компьютеріңізде іске қосылған модельге қосылып, оған бөлек жергілікті Chromium браузерін ашады. MCP сервері де, қосқыштарды баптау да қажет емес. Модельдің салмақтары өзгертілмейді.
 
 ### Бастамас бұрын
@@ -169,3 +192,23 @@ uvx capylab --backend openai --base-url http://127.0.0.1:8080 --model MODEL_ID
 Аргументсіз пәрмен енгізу жолын ашады. «https://example.com/ бетін ашып, тақырыбын ата» деп жазыңыз. Күтілетін тақырып: **Example Domain**. Енгізу жолының ашылуы тек бағдарламаның іске қосылғанын көрсетеді. Дұрыс жауап осы модельдің берілген тапсырманы браузер арқылы орындағанын растайды.
 
 Пәрмен табылмаса, `uv` орнатыңыз немесе орнатқаннан кейін терминалды қайта ашыңыз. Сервер қолжетімсіз болса, оның тиісті портта іске қосылғанын тексеріңіз. Модель табылмаса, алдымен нақты атауын тексеріңіз. CLI орнатылған әрі қолдау көрсетілетін браузерді таппаса, `--browser` арқылы оның орындалатын файлының жолын көрсетіңіз.
+
+---
+
+## Demo
+
+*Illustrations, not live recordings · 动画示意，非实录 · Анимации, не запись реального прогона · Анимациялық үлгі, нақты жазба емес.*
+
+### 01 · Launch · 启动 · Запуск · Іске қосу
+
+<p align="center"><img src="../assets/setup-motion/launch.gif" width="100%" alt="Launch illustration: type uvx capylab and wait for the task prompt" /></p>
+
+### 02 · Browse · 浏览 · Браузер · Браузерде шолу
+
+<p align="center"><img src="../assets/setup-motion/actions.gif" width="100%" alt="Browser illustration: open Example Domain, read and scroll" /></p>
+
+### 03 · Verify · 验证 · Проверка · Тексеру
+
+<p align="center"><img src="../assets/setup-motion/verify.gif" width="100%" alt="Verification illustration: open the page, read the heading, confirm Example Domain" /></p>
+
+<p align="center"><a href="#capylab-setup">↑ Back to top · 返回顶部 · Наверх · Жоғарыға</a></p>
