@@ -43,6 +43,10 @@
 
 ## English
 
+CapyLab gives a local model a real browser. It works directly with Chrome, Edge, Brave, or Chromium, without MCP or connectors.
+
+[Quick start](#quick-start) · [What's new](#whats-new) · [What it can do](#what-it-can-do) · [Setup and troubleshooting](#setup-and-troubleshooting) · [FAQ](#faq)
+
 ### Quick start
 
 <img src="assets/icons/capy-rocket.svg" width="28" height="28" alt="" /> Install [uv](https://docs.astral.sh/uv/) and Chrome, Edge, Brave or Chromium. Start Ollama on this computer with a model already installed, then run:
@@ -71,9 +75,22 @@ uvx capylab --backend openai --base-url http://127.0.0.1:8080 --model MODEL_ID
 
 From a repository checkout use `uv run capylab`. For ChatGPT or Codex with a terminal on the model's computer, see [AGENTS.md](AGENTS.md). [Full setup guide](docs/browser-only.md).
 
+### FAQ
+
+- **Does CapyLab install my model?** No. It connects to a model you already run locally.
+- **Is MCP required?** No. MCP and its panel were part of the separate [2.0.0 package](https://pypi.org/project/capylab/2.0.0/).
+- **Is background browsing anonymous?** No. A separate profile does not hide the browser process or its network traffic.
+- **What if it can't find the browser or model?** See the [setup guide](docs/browser-only.md) for executable paths, local endpoints, and JSON mode.
+
+[Changelog](CHANGELOG.md) · [MIT License](LICENSE)
+
 ---
 
 ## 简体中文
+
+CapyLab 为本地模型接入真实浏览器，直接操控 Chrome、Edge、Brave 或 Chromium，无需 MCP 或连接器。
+
+[快速开始](#快速开始) · [新功能](#新功能) · [功能](#功能) · [设置与故障排查](#设置与故障排查) · [常见问题](#常见问题)
 
 ### 快速开始
 
@@ -103,9 +120,22 @@ uvx capylab --backend openai --base-url http://127.0.0.1:8080 --model MODEL_ID
 
 从仓库运行时请使用 `uv run capylab`。如果 ChatGPT 或 Codex 能访问模型所在电脑的终端，请参阅 [AGENTS.md](AGENTS.md)。[完整设置指南](docs/browser-only.md)。
 
+### 常见问题
+
+- **CapyLab 会安装模型吗？** 不会。它连接到你已经在本机运行的模型。
+- **必须使用 MCP 吗？** 不需要。MCP 及其控制面板属于独立的 [2.0.0 版本](https://pypi.org/project/capylab/2.0.0/)。
+- **后台浏览是匿名的吗？** 不是。独立配置不会隐藏浏览器进程或网络流量。
+- **找不到浏览器或模型怎么办？** 请查看[设置指南](docs/browser-only.md)，了解可执行文件路径、本地服务地址和 JSON 模式。
+
+[更新日志](CHANGELOG.md) · [MIT 许可证](LICENSE)
+
 ---
 
 ## Русский
+
+CapyLab даёт локальной модели браузер. Работает напрямую с Chrome, Edge, Brave или Chromium, без MCP и коннекторов.
+
+[Быстрый старт](#быстрый-старт) · [Что нового](#что-нового) · [Что умеет](#что-умеет) · [Настройка и ошибки](#настройка-и-ошибки) · [Частые вопросы](#частые-вопросы)
 
 ### Быстрый старт
 
@@ -135,9 +165,22 @@ uvx capylab --backend openai --base-url http://127.0.0.1:8080 --model MODEL_ID
 
 Из клона репозитория запускай `uv run capylab`. Для ChatGPT или Codex с терминалом на компьютере модели есть [AGENTS.md](AGENTS.md). [Полная настройка](docs/browser-only.md).
 
+### Частые вопросы
+
+- **CapyLab сам установит модель?** Нет. Он подключается к модели, которую ты уже запустил локально.
+- **Нужен ли MCP?** Нет. MCP и панель остались в отдельной версии [2.0.0](https://pypi.org/project/capylab/2.0.0/).
+- **Фоновый браузер анонимный?** Нет. Отдельный профиль не скрывает процесс браузера или его сетевой трафик.
+- **Что делать, если браузер или модель не найдены?** В [руководстве](docs/browser-only.md) есть настройка пути к браузеру, адреса локального сервера и режима JSON.
+
+[История изменений](CHANGELOG.md) · [Лицензия MIT](LICENSE)
+
 ---
 
 ## Қазақша
+
+CapyLab жергілікті модельге нағыз браузер береді. Chrome, Edge, Brave немесе Chromium браузерін MCP не қосқыштарсыз тікелей басқарады.
+
+[Жылдам бастау](#жылдам-бастау) · [Жаңалықтар](#жаңалықтар) · [Мүмкіндіктері](#мүмкіндіктері) · [Баптау және ақауларды түзету](#баптау-және-ақауларды-түзету) · [Жиі қойылатын сұрақтар](#жиі-қойылатын-сұрақтар)
 
 ### Жылдам бастау
 
@@ -167,13 +210,11 @@ uvx capylab --backend openai --base-url http://127.0.0.1:8080 --model MODEL_ID
 
 Репозиторий көшірмесінен `uv run capylab` пәрменін қолданыңыз. ChatGPT немесе Codex моделіңіз тұрған компьютердің терминалына қол жеткізсе, [AGENTS.md](AGENTS.md) нұсқаулығын қараңыз. [Толық баптау нұсқаулығы](docs/browser-only.md).
 
----
+### Жиі қойылатын сұрақтар
 
-## FAQ
+- **CapyLab модельді өзі орната ма?** Жоқ. Ол компьютеріңізде іске қосылған модельге қосылады.
+- **MCP қажет пе?** Жоқ. MCP мен оның басқару тақтасы бөлек [2.0.0 нұсқасында](https://pypi.org/project/capylab/2.0.0/) қалады.
+- **Фондық шолу анонимді ме?** Жоқ. Бөлек профиль браузер процесін де, желілік трафикті де жасырмайды.
+- **Браузер не модель табылмаса не істеу керек?** Браузер файлының жолын, жергілікті сервер мекенжайын және JSON режимін [баптау нұсқаулығынан](docs/browser-only.md) қараңыз.
 
-- **Does it install my model?** No. It connects to a model you already run locally.
-- **Is MCP required?** No. The [legacy 2.0.0 package](https://pypi.org/project/capylab/2.0.0/) is separate and is the version that shipped MCP and its panel.
-- **Is background browsing anonymous?** No. The separate browser profile does not hide the process or its network traffic.
-- **CLI can't find the browser or model?** See the [setup guide](docs/browser-only.md) for executable paths, local endpoints, and JSON mode.
-
-[Changelog](CHANGELOG.md) · [MIT License](LICENSE)
+[Өзгерістер тарихы](CHANGELOG.md) · [MIT лицензиясы](LICENSE)
