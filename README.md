@@ -62,6 +62,8 @@
 
 ---
 
+[CapyLab for Codex & Claude Code](docs/agent-skill.md)
+
 ## English
 
 CapyLab gives a local model a real browser. It works directly with Chrome, Edge, Brave, or Chromium, without MCP or connectors.
