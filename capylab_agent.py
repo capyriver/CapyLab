@@ -272,7 +272,8 @@ async def connect(args):
 
 
 def main(argv=None):
-    p = argparse.ArgumentParser(prog="capylab", description="Connect a local chat model to a Chromium browser. No MCP or connectors.")
+    p = argparse.ArgumentParser(prog="capylab", description="Connect a local chat model to a Chromium browser. No MCP or connectors.",
+        epilog="External agents: capylab --install-skill, capylab --read-url URL, or capylab --search-web QUERY.")
     p.add_argument("--backend", choices=("ollama", "openai"), default="ollama")
     p.add_argument("--model", default=os.environ.get("CAPYLAB_MODEL"),
                    help="local model ID (default: CAPYLAB_MODEL or local model discovery)")
