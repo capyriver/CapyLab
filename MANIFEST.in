@@ -2,3 +2,5 @@ include AGENTS.md
 include docs/browser-only.md
 exclude browser_mcp.py
 exclude uv.lock
+
+include docs/agent-skill.md

@@ -9,6 +9,7 @@ import os
 from pathlib import Path
 import re
 import sys
+from tempfile import NamedTemporaryFile
 import unicodedata
 
 from capylab_browser import BrowserActionError, BrowserSession, _action_parameters
@@ -17,6 +18,8 @@ FLAGS = frozenset({"--install-skill", "--read-url", "--search-web"})
 
 
 OFFICIAL_REPO = "https://github.com/capyriver/CapyLab"
+PREVIEW_COMMIT = "c2c6fa7478d76454045fdb8fd7a3671782aa9d39"
+PYPI_COMMAND = ["uvx", "capylab"]
 
 
 def skill_command(source: Path, install_metadata: str | None) -> list[str]:
@@ -32,12 +35,16 @@ def skill_command(source: Path, install_metadata: str | None) -> list[str]:
                 return ["uvx", "--from", f"git+{OFFICIAL_REPO}@{commit}", "capylab"]
     except (AttributeError, TypeError, ValueError):
         pass
-    return ["uvx", "capylab"]
+    return PYPI_COMMAND.copy()
 
 
 def install_skill(home: Path, command: list[str], codex_home: Path | None = None) -> dict[str, str]:
     template = Path(__file__).with_name("SKILL.md").read_text(encoding="utf-8")
-    contents = template.replace("{{COMMAND}}", json.dumps(command)).encode("utf-8")
+    def render(argv: list[str]) -> bytes:
+        return template.replace("{{COMMAND}}", json.dumps(argv)).encode("utf-8")
+
+    contents = render(command)
+    preview = render(["uvx", "--from", f"git+{OFFICIAL_REPO}@{PREVIEW_COMMIT}", "capylab"])
     result = {}
     locations = {
         "codex": (codex_home or home / ".codex") / "skills",
@@ -54,8 +61,24 @@ def install_skill(home: Path, command: list[str], codex_home: Path | None = None
             with dest.open("xb") as file:
                 file.write(contents)
         except FileExistsError:
-            if not dest.is_symlink() and dest.is_file() and dest.read_bytes() == contents:
+            existing = dest.read_bytes() if not dest.is_symlink() and dest.is_file() else None
+            if existing == contents:
                 result[host] = "already installed"
+            elif existing == preview and command == PYPI_COMMAND:
+                # Replace only the exact, unchanged preview and only on a stable install.
+                with NamedTemporaryFile(dir=folder, delete=False) as temp:
+                    tmp_path = Path(temp.name)
+                    try:
+                        temp.write(contents)
+                        temp.close()
+                        if not dest.is_symlink() and dest.is_file() and dest.read_bytes() == preview:
+                            tmp_path.replace(dest)
+                            result[host] = "updated preview"
+                        else:
+                            result[host] = "conflict: existing skill not overwritten"
+                    finally:
+                        temp.close()
+                        tmp_path.unlink(missing_ok=True)
             else:
                 result[host] = "conflict: existing skill not overwritten"
         else:

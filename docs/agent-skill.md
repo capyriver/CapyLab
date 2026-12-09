@@ -4,17 +4,27 @@ This skill connects the agent to a separate Chromium browser on the machine
 where its terminal runs. The host model interprets observations; CapyLab does
 not train it, install a local model, connect to MCP, or reuse your browser profile.
 
-From this CapyLab checkout, install the same skill for both hosts with one command:
+## Install both skills with one command
+
+Run on the computer where you use Codex or Claude Code. The installer command
+requires [uv](https://docs.astral.sh/uv/) and CapyLab 3.0.0.3 or later on PyPI:
 
 ```sh
-uv run capylab --install-skill
+uvx capylab --install-skill
 ```
 
-Requires [uv](https://docs.astral.sh/uv/) and any one of Chrome, Edge, Brave, or
-Chromium. Keep the checkout in place; the installed skill points to it. The
-installer never replaces an existing skill. Start a new local session if a
-running agent does not discover it. Try: **Use CapyLab to open https://example.com/
-and tell me its heading.** Expect “Example Domain.”
+If uv is still using an older release, use `uvx capylab@3.0.0.3 --install-skill`.
+To test an unpublished local checkout, use `uv run capylab --install-skill`
+and keep the checkout in place.
+
+CapyLab installs into the user's Codex and Claude Code skills directories and
+does not overwrite customized skills. The unchanged GitHub preview skill is
+updated in place by the PyPI installer. Start a new local agent session if the
+skill does not appear immediately.
+
+To browse, install any one of Chrome, Edge, Brave, or Chromium if you do not
+already have one. Try: **Use CapyLab to open https://example.com/ and tell me
+its heading.** Expect “Example Domain.”
 
 Codex can explicitly select `$capylab`; Claude Code can use `/capylab`. The
 browser opens locally if the agent's terminal is local and can start Chromium.
