@@ -1,5 +1,9 @@
 <!-- Keep the classic banner, capybara navigation, and all four languages. For each release, update only what changed and remove features no longer shipped. -->
 <p align="center">
+  <img src="assets/capylab-logo.jpg" width="200" alt="CapyLab logo" />
+</p>
+
+<p align="center">
   <img src="assets/banner-classic-browser.svg" width="100%" alt="CapyLab: Give your local model a real browser" />
 </p>
 
