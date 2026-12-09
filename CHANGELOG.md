@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.0.0.3 — 2026-12-09
+
+- Install the CapyLab skill for both Codex and Claude Code with `uvx capylab --install-skill`.
+- Coding assistants can read or search public pages in a separate local Chromium browser without a local model or MCP server. The regular `uvx capylab` workflow is unchanged.
+- The installer updates the unchanged GitHub preview skill in place and preserves customized skills.
+
 ## 3.0.0.2 — 2026-12-08
 
 - `uvx capylab` now shows browser actions and the 32 px Prism cursor by default on a desktop. It keeps a separate temporary profile and never moves the OS pointer.
