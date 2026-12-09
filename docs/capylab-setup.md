@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="../assets/capylab-logo.jpg" width="200" alt="CapyLab logo" />
+</p>
+
 # CapyLab Setup
 
 <p align="center"><img src="../assets/setup-motion/cover.gif" width="100%" alt="CapyLab flow: local model, CapyLab, Chromium" /></p>
