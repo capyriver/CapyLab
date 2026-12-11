@@ -235,3 +235,49 @@ def test_real_chromium_via_local_model_endpoint_without_mcp():
     assert proc.returncode == 0, proc.stderr
     assert proc.stdout.strip() == receipt
     assert calls == ["open", "click", "answer"]
+
+
+def test_real_chromium_reads_the_requested_title_once():
+    from capylab_browser_core import find_browser
+
+    browser = os.environ.get("CAPYLAB_TEST_BROWSER") or (find_browser() if os.environ.get("CI") else None)
+    if not browser:
+        pytest.skip("set CAPYLAB_TEST_BROWSER to the local Chromium executable")
+    visits = []
+
+    class Handler(BaseHTTPRequestHandler):
+        def do_GET(self):
+            if self.path != "/":
+                self.send_error(404)
+                return
+            visits.append("page")
+            body = b"<title>Verified page title</title><h1>Different visible heading</h1><a href='/wrong'>Don't follow</a>"
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html")
+            self.end_headers()
+            self.wfile.write(body)
+
+        def do_POST(self):
+            visits.append("model")
+            self.send_error(500, "A direct page title should not require model output")
+
+        def log_message(self, *_):
+            pass
+
+    with ThreadingHTTPServer(("127.0.0.1", 0), Handler) as server:
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        origin = f"http://127.0.0.1:{server.server_port}"
+        try:
+            proc = _run_guarded_cli(
+                ["--browser", browser, "--backend", "openai", "--base-url", origin,
+                 "--model", "fixture-model", "--trace", f"Открой {origin}/ и скажи заголовок страницы"],
+                timeout=60,
+            )
+        finally:
+            server.shutdown()
+            thread.join()
+    assert proc.returncode == 0, proc.stderr
+    assert proc.stdout.strip() == "Verified page title"
+    assert proc.stderr.strip() == "-> open_url"
+    assert visits == ["page"]

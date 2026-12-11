@@ -85,6 +85,79 @@ def test_unrequested_reopen_is_not_executed_again():
     assert len(calls) == 1
 
 
+@pytest.mark.parametrize("task", [
+    "Открой https://example.com и скажи заголовок страницы",
+    "Open https://example.com and tell me the page title.",
+])
+def test_direct_page_title_reads_once_without_model_or_other_browser_actions(task):
+    calls = []
+    trace = []
+
+    async def complete(*_args):
+        pytest.fail("The requested title already comes from the browser")
+
+    async def call(name, kwargs):
+        calls.append((name, kwargs))
+        return "URL: https://example.com/\nTitle: Example Domain\n--- TEXT ---\nTitle: do not use this one"
+
+    assert asyncio.run(run_agent(task, complete, call, max_steps=1, trace=trace.append)) == "Example Domain"
+    assert calls == [("open_url", {"url": "https://example.com"})]
+    assert trace == ["open_url"]
+
+
+@pytest.mark.parametrize("observation", [
+    "URL: https://example.com/\n--- TEXT ---\nTitle: unrelated body text",
+    "URL: https://example.com/\nTitle: Not found\nHTTP status: 404 (error page)\n--- TEXT ---\nNot found",
+    "Error: could not load https://example.com: timeout",
+])
+def test_direct_title_does_not_invent_an_answer(observation):
+    async def complete(*_args):
+        pytest.fail("The planner must not guess a title")
+
+    async def call(*_args):
+        return observation
+
+    with pytest.raises(AgentError, match="readable page title"):
+        asyncio.run(run_agent("Открой https://example.com и скажи заголовок страницы", complete, call))
+
+
+def test_direct_title_keeps_normal_navigation_validation():
+    async def unexpected(*_args):
+        pytest.fail("A credential-bearing URL must not reach a tool or the model")
+
+    with pytest.raises(AgentError, match="embedded credentials"):
+        asyncio.run(run_agent("Open https://user:pass@example.com and tell me the page title", unexpected, unexpected))
+
+
+def test_title_with_an_extra_request_still_uses_normal_planner():
+    async def complete(*_args):
+        return '{"action":"answer","text":"Needs a plan"}'
+
+    async def call(*_args):
+        pytest.fail("Do not treat a compound request as a direct title read")
+
+    result = asyncio.run(run_agent("Open https://example.com and read the page title, then open about", complete, call))
+    assert result == "Needs a plan"
+
+
+def test_repeated_actions_still_stop_before_another_tool_call():
+    calls = []
+    view = f"URL: https://example.com/\nScroll progress: 50%{ELEMENTS}[3] button \"Details\""
+    plans = iter(['{"action":"open_url","url":"https://example.com"}',
+                  '{"action":"scroll","direction":"down"}', '{"action":"scroll","direction":"down"}'])
+
+    async def complete(*_args):
+        return next(plans)
+
+    async def call(name, _kwargs):
+        calls.append(name)
+        return view
+
+    with pytest.raises(AgentError, match="Model repeated an action"):
+        asyncio.run(run_agent("Open https://example.com and find a link in the footer", complete, call))
+    assert calls == ["open_url", "scroll"]
+
+
 def test_short_command_prompts_for_task(monkeypatch, capsys):
     import builtins
     import capylab_agent
