@@ -24,6 +24,9 @@ jobs:
         run: uv run --extra dev ruff check .
       - name: Tests (real system Chrome)
         run: uv run --extra dev pytest -q
+      - name: Deterministic contract matrix (10,000 cases)
+        if: runner.os == 'Linux' && matrix.python == '3.13'
+        run: uv run python scripts/qa_matrix.py
       - name: Visible Chromium smoke (Linux)
         if: runner.os == 'Linux'
         run: xvfb-run -a env CAPYLAB_TEST_HEADED=1 uv run --extra dev pytest -q tests/test_browser_visibility.py
