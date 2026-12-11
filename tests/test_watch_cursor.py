@@ -69,7 +69,7 @@ document.addEventListener(n,e=>window.events.push([n,e.target.tagName,e.clientX,
             else:
                 body = """<title>Demo</title><h1>Test page</h1>
 <button onpointerdown="const h=document.querySelector('[data-capylab-watch]'); const ui=h?._capylabWatchUI;
-window.tap=[Boolean(ui?.cursor.style.opacity === '1'),ui?.status.textContent,document.elementFromPoint(event.clientX,event.clientY)===this,ui?.cursor.dataset.shape,ui?.cursor.offsetWidth,
+window.tap=[Boolean(ui?.cursor.style.opacity === '1'),ui?.shadow.textContent,document.elementFromPoint(event.clientX,event.clientY)===this,ui?.cursor.dataset.shape,ui?.cursor.offsetWidth,
 ui?.shadow.querySelector('[data-capylab-pulse=click]')?.children.length];"
 onclick="this.textContent='Clicked!'">Do it</button>
 <input placeholder="Nickname" aria-label="Nickname">
@@ -106,7 +106,13 @@ onclick="this.textContent='Clicked!'">Do it</button>
                     assert actual["href"] == base + "/page", (obs, actual)
                     obs = await b.snapshot()
                 assert "Test page" in obs
-                assert await b.eval("document.querySelector('[data-capylab-watch]').dataset.capylabWatch") == "click"
+                assert await b.eval("""(() => {
+                    const host=document.querySelector('[data-capylab-watch]');
+                    const ui=host._capylabWatchUI;
+                    return host.dataset.capylabWatch==='click' && ui.cursor.dataset.shape==='arrow'
+                        && ui.cursor.style.opacity==='1' && ui.shadow.childElementCount===1
+                        && !ui.shadow.textContent.trim();
+                })()""")
                 assert await b.eval("getComputedStyle(document.querySelector('[data-capylab-watch]')).pointerEvents") == "none"
                 key = int(re.search(r'\[(\d+)\] button "Do it"', obs)[1])
                 # Exercise a slow click separately from navigation, so the failure
@@ -118,12 +124,12 @@ onclick="this.textContent='Clicked!'">Do it</button>
                     delay_click = False
                 assert "Clicked!" in obs and "CapyLab Watch" not in obs
                 cursor, label, intended_target, kind, size, rings = await b.eval("window.tap")
-                assert cursor and label == "Clicking" and intended_target
+                assert cursor and label == "" and intended_target
                 assert (kind, size, rings) == ("hand", 32, 2)
                 key = int(re.search(r'\[(\d+)\].*Nickname', obs)[1])
                 await watcher.call("type_text", {"element_id": key, "text": "friend"})
                 assert await b.eval("document.querySelector('input').value") == "friend"
-                assert await b.eval("!document.querySelector('[data-capylab-watch]')._capylabWatchUI.status.textContent.includes('friend')")
+                assert await b.eval("!document.querySelector('[data-capylab-watch]')._capylabWatchUI.shadow.textContent.trim()")
                 assert await b.eval("document.querySelector('[data-capylab-watch]').dataset.capylabWatch") == "type_text"
                 assert await b.eval("document.querySelector('[data-capylab-watch]')._capylabWatchUI.cursor.dataset.shape") == "text"
                 await watcher.call("scroll", {"direction": "bottom"})
