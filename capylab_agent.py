@@ -292,7 +292,15 @@ async def connect(args):
                     raise AgentError(f"Browser did not complete {name}: {exc}") from None
 
             trace = (lambda name: print(f"-> {name}", file=sys.stderr)) if args.trace else None
-            return await run_agent(args.task, complete, call, args.max_steps, trace)
+            result = await run_agent(args.task, complete, call, args.max_steps, trace)
+            if getattr(args, "keep_open", False):
+                print(result, flush=True)
+                try:
+                    await asyncio.to_thread(input, "Press Enter to close the CapyLab browser...")
+                except EOFError:
+                    pass
+                return None
+            return result
     finally:
         await browser.close()
 
@@ -307,6 +315,7 @@ def main(argv=None):
     p.add_argument("--plain-json", action="store_true", help="for OpenAI-compatible servers without JSON response mode")
     p.add_argument("--browser", help="Chromium-compatible executable path")
     p.add_argument("--watch", action="store_true", help=argparse.SUPPRESS)  # Legacy alias; desktop now shows it by default.
+    p.add_argument("--keep-open", action="store_true", help="wait for Enter before closing the visible browser")
     p.add_argument("--max-steps", type=int, default=12)
     p.add_argument("--trace", action="store_true", help="print executed tool names to stderr")
     p.add_argument("task", nargs="?", help="what to do; prompted for if omitted")
@@ -315,6 +324,7 @@ def main(argv=None):
     if args.watch and not desktop:
         p.error("--watch needs a graphical desktop. Omit --watch to keep browsing in the background.")
     args.watch = desktop and (args.watch or os.environ.get("CAPYLAB_HEADLESS") != "1")
+    args.keep_open = args.watch and sys.stdin.isatty() and (args.keep_open or args.task is None)
     if not 1 <= args.max_steps <= 32:
         p.error("--max-steps must be between 1 and 32")
     try:
@@ -333,4 +343,5 @@ def main(argv=None):
         result = exc
     if isinstance(result, AgentError):
         p.exit(1, f"capylab: {result}\n")
-    print(result)
+    if result is not None:
+        print(result)
