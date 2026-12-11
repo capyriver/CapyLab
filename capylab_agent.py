@@ -257,7 +257,7 @@ async def resolve_model(args, endpoint: str) -> str:
 async def connect(args):
     endpoint = local_endpoint(args.backend, args.base_url)
     model = await resolve_model(args, endpoint)
-    browser = BrowserSession(path=args.browser, watch=args.watch)
+    browser = BrowserSession(path=args.browser, show_browser=args.show_browser)
     try:
         async with httpx.AsyncClient(timeout=180, trust_env=False) as http:
             async def complete(messages, available, observation):
@@ -307,24 +307,24 @@ async def connect(args):
 
 def main(argv=None):
     p = argparse.ArgumentParser(prog="capylab", description="Connect a local chat model to a Chromium browser. No MCP or connectors.",
-        epilog="External agents: capylab --install-skill, capylab --read-url URL, or capylab --search-web QUERY.")
+        epilog="Custom local chats can connect over standard streams: capylab --stdio --help.")
     p.add_argument("--backend", choices=("ollama", "openai"), default="ollama")
     p.add_argument("--model", default=os.environ.get("CAPYLAB_MODEL"),
                    help="local model ID (default: CAPYLAB_MODEL or local model discovery)")
     p.add_argument("--base-url", help="local endpoint base URL")
     p.add_argument("--plain-json", action="store_true", help="for OpenAI-compatible servers without JSON response mode")
     p.add_argument("--browser", help="Chromium-compatible executable path")
-    p.add_argument("--watch", action="store_true", help=argparse.SUPPRESS)  # Legacy alias; desktop now shows it by default.
-    p.add_argument("--keep-open", action="store_true", help="wait for Enter before closing the visible browser")
+    p.add_argument("--show-browser", action="store_true", help="open a visible browser for debugging (default: background)")
+    p.add_argument("--watch", dest="show_browser", action="store_true", help=argparse.SUPPRESS)
+    p.add_argument("--keep-open", action="store_true", help="with --show-browser, wait for Enter before closing the browser")
     p.add_argument("--max-steps", type=int, default=12)
     p.add_argument("--trace", action="store_true", help="print executed tool names to stderr")
     p.add_argument("task", nargs="?", help="what to do; prompted for if omitted")
     args = p.parse_args(argv)
     desktop = not sys.platform.startswith("linux") or bool(os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY"))
-    if args.watch and not desktop:
-        p.error("--watch needs a graphical desktop. Omit --watch to keep browsing in the background.")
-    args.watch = desktop and (args.watch or os.environ.get("CAPYLAB_HEADLESS") != "1")
-    args.keep_open = args.watch and sys.stdin.isatty() and (args.keep_open or args.task is None)
+    if args.show_browser and not desktop:
+        p.error("--show-browser needs a graphical desktop. Omit it to browse in the background.")
+    args.keep_open = args.show_browser and sys.stdin.isatty() and (args.keep_open or args.task is None)
     if not 1 <= args.max_steps <= 32:
         p.error("--max-steps must be between 1 and 32")
     try:
