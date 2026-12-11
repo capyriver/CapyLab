@@ -27,6 +27,7 @@ METHODS = ACTIONS | {"capabilities", "reset"}
 NO_ARGUMENTS = frozenset({"capabilities", "reset"})
 ID = re.compile(r"[ -~]{1,64}\Z")
 LABEL = re.compile(r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\Z")
+PROXY_FAKE_POOL = ipaddress.ip_network("198.18.0.0/15")
 PRIVATE_SUFFIXES = (".local", ".localhost", ".internal", ".test", ".invalid", ".home.arpa", ".onion")
 
 
@@ -69,7 +70,27 @@ def _public_address(address: ipaddress.IPv4Address | ipaddress.IPv6Address) -> b
     return address.is_global and not (address.is_multicast or address.is_reserved)
 
 
-async def _check_address(url: str, allow_loopback: bool) -> None:
+def _proxy_origin(value: str) -> tuple[str, str, int]:
+    """Parse an explicit launch-time HTTPS origin; never accept IP literals or a wildcard."""
+    try:
+        parts = urlsplit(value)
+        host = (parts.hostname or "").rstrip(".").encode("idna").decode("ascii").lower()
+        labels = host.split(".")
+        if (parts.scheme != "https" or parts.username is not None or parts.password is not None
+                or parts.path not in {"", "/"} or parts.query or parts.fragment
+                or not all(LABEL.fullmatch(label) for label in labels) or len(labels) < 2
+                or _as_address(host) is not None or host.endswith(PRIVATE_SUFFIXES)
+                or re.fullmatch(r"(?:[0-9]+|0x[0-9a-f]+)", labels[-1])
+                or any(ord(char) <= 32 or ord(char) == 127 for char in value) or "\\" in value):
+            raise ValueError
+        return parts.scheme, host, parts.port or 443
+    except (ValueError, UnicodeError):
+        raise argparse.ArgumentTypeError("expected an exact public HTTPS origin, with no path or credentials") from None
+
+
+async def _check_address(
+    url: str, allow_loopback: bool, proxy_origins: frozenset[tuple[str, str, int]] = frozenset(),
+) -> None:
     """Check explicit targets; this isn't a browser-level egress or redirects policy."""
     if len(url) > 2048 or any(ord(char) <= 32 or ord(char) == 127 for char in url) or "\\" in url:
         raise ValueError("Expected an HTTP(S) URL of at most 2048 characters without whitespace or backslashes")
@@ -97,14 +118,20 @@ async def _check_address(url: str, allow_loopback: bool) -> None:
     except (socket.gaierror, TimeoutError, asyncio.TimeoutError):
         raise ValueError("Could not resolve the public hostname") from None
     addresses = [_as_address(record[4][0]) for record in records]
+    if (parts.scheme, host, port) in proxy_origins and addresses and all(
+        isinstance(address, ipaddress.IPv4Address) and address in PROXY_FAKE_POOL for address in addresses
+    ):
+        return
     if not addresses or any(address is None or not _public_address(address) for address in addresses):
         raise ValueError("The hostname resolves to a private or special-use address")
 
 
 class _Bridge:
-    def __init__(self, factory: Callable[[], BrowserSession], allow_loopback: bool):
+    def __init__(self, factory: Callable[[], BrowserSession], allow_loopback: bool,
+                 proxy_origins: frozenset[tuple[str, str, int]]):
         self.factory = factory
         self.allow_loopback = allow_loopback
+        self.proxy_origins = proxy_origins
         self.session: BrowserSession | None = None
 
     async def close(self) -> None:
@@ -138,7 +165,7 @@ class _Bridge:
         try:
             _action_parameters(method, params)
             if method == "open_url":
-                await _check_address(params["url"], self.allow_loopback)
+                await _check_address(params["url"], self.allow_loopback, self.proxy_origins)
         except (ValueError, UnicodeError) as exc:
             return _error(request_id, "invalid_params", _safe_text(str(exc), 300))
         if self.session is None:
@@ -157,9 +184,10 @@ class _Bridge:
 
 def serve(
     source: BinaryIO, sink: BinaryIO, factory: Callable[[], BrowserSession], *, allow_loopback: bool = False,
+    proxy_origins: frozenset[tuple[str, str, int]] = frozenset(),
 ) -> None:
     """Handle sequential requests; EOF or an oversized frame closes the browser."""
-    bridge = _Bridge(factory, allow_loopback)
+    bridge = _Bridge(factory, allow_loopback, proxy_origins)
     loop = asyncio.new_event_loop()
     try:
         while frame := source.readline(MAX_INPUT + 1):
@@ -182,7 +210,9 @@ def main(argv: list[str]) -> None:
     parser = argparse.ArgumentParser(prog="capylab --stdio", description="Read browser evidence via JSON lines on stdin/stdout.")
     parser.add_argument("--browser", metavar="PATH", help="Chromium-compatible executable path")
     parser.add_argument("--allow-loopback", action="store_true", help="allow explicit loopback development URLs")
+    parser.add_argument("--proxy-origin", action="append", type=_proxy_origin, default=[], metavar="HTTPS_ORIGIN",
+                        help="allow this exact origin when a trusted local proxy returns fake-IP DNS")
     args = parser.parse_args(argv)
     with contextlib.suppress(BrokenPipeError):
         serve(sys.stdin.buffer, sys.stdout.buffer, lambda: BrowserSession(args.browser, show_browser=False),
-              allow_loopback=args.allow_loopback)
+              allow_loopback=args.allow_loopback, proxy_origins=frozenset(args.proxy_origin))
