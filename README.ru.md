@@ -4,11 +4,6 @@
   <img src="assets/capylab-logo.jpg" width="200" alt="CapyLab logo" />
 </p>
 
-<p align="center">
-  <a href="assets/readme/demos/capylab-live-iana.mp4"><img src="assets/readme/demos/capylab-live-iana.gif" width="100%" alt="Живой прогон CapyLab на сайте IANA с локальной моделью Qwen3 4B" /></a><br />
-  <sub><a href="assets/readme/demos/capylab-live-iana.mp4">Смотреть живое демо (12 с, MP4)</a><br />Локальный Qwen3 4B через llama.cpp на сайте IANA. Прогон: 34,9 с; паузы сокращены.</sub>
-</p>
-
 <h1 align="center">CapyLab</h1>
 
 <p align="center">
@@ -46,16 +41,7 @@
   <a href="https://github.com/capyriver/CapyLab/blob/main/docs/capylab-setup.md"><img src="https://img.shields.io/badge/browser%20only-no%20MCP-8f4529?style=flat" height="22" alt="Browser only; no MCP required" /></a>
 </p>
 
-<!-- Project verification cards, not third-party awards. Keep their links pinned to the evidence. -->
-<p align="center">
-  <a href="https://github.com/capyriver/CapyLab/pull/7"><img src="assets/readme/qa-cursor.svg" width="314" alt="Prism cursor: 10,000 Chromium hit-test checks that verify the overlay does not intercept the page" /></a>
-  <br />
-  <a href="https://github.com/capyriver/CapyLab/actions/runs/48017302590"><img src="assets/readme/qa-desktop.svg" width="314" alt="3.0.0.2 release CI: 6 jobs passed across Windows, macOS and Linux" /></a>
-</p>
-
 ---
-
-[CapyLab для Codex и Claude Code](docs/agent-skill.md)
 
 CapyLab даёт локальной модели браузер. Работает напрямую с Chrome, Edge, Brave или Chromium, без MCP и коннекторов.
 
@@ -73,9 +59,7 @@ uvx capylab
 
 ## Что нового
 
-В **3.0.0.3** добавлен локальный установщик навыка для Codex и Claude Code (`uvx capylab --install-skill`). Возможности навыка уже, чем у CLI: см. [руководство](docs/agent-skill.md).
-
-<img src="assets/icons/capy-window.svg" width="28" height="28" alt="" /> В **3.0.0.2** та же команда открывает отдельное окно браузера со стеклянным курсором, кольцами клика и индикатором прокрутки. Обычные вкладки, личный профиль и история не затрагиваются. На Linux без графического рабочего стола браузер работает в фоне. Поисковик получает запрос; если он требует проверку, CapyLab останавливается.
+**3.1.0** работает в фоне по умолчанию. Для отладки можно открыть обычное окно командой с `--show-browser`. [Свой локальный чат](docs/custom-local-chats.md) можно подключить через stdin/stdout без сервера модели.
 
 ## Что умеет
 
@@ -95,7 +79,7 @@ uvx capylab
 uvx capylab --backend openai --base-url http://127.0.0.1:8080 --model MODEL_ID
 ```
 
-Для ChatGPT или Codex с терминалом на компьютере модели есть [AGENTS.md](AGENTS.md). [Полная настройка](docs/capylab-setup.md).
+[Полная настройка](docs/capylab-setup.md) · [Подключить свой локальный чат](docs/custom-local-chats.md).
 
 ### Дополнительные команды и примеры задач
 

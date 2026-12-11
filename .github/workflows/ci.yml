@@ -26,7 +26,7 @@ jobs:
         run: uv run --extra dev pytest -q
       - name: Visible Chromium smoke (Linux)
         if: runner.os == 'Linux'
-        run: xvfb-run -a env CAPYLAB_TEST_HEADED=1 uv run --extra dev pytest -q tests/test_watch_cursor.py
+        run: xvfb-run -a env CAPYLAB_TEST_HEADED=1 uv run --extra dev pytest -q tests/test_browser_visibility.py
       - name: CLI smoke
         run: |
           uv run capylab --version

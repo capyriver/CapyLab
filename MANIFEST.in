@@ -1,6 +1,6 @@
 include AGENTS.md
-include docs/browser-only.md
-exclude browser_mcp.py
+include docs/capylab-setup.md
+include docs/custom-local-chats.md
 exclude uv.lock
 
-include docs/agent-skill.md
+include examples/terminal_chat_bridge.py

@@ -1,15 +1,10 @@
 # Changelog
 
-## 3.0.0.3 — 2026-12-09
+## 3.1.0
 
-- Install the CapyLab skill for both Codex and Claude Code with `uvx capylab --install-skill`.
-- Coding assistants can read or search public pages in a separate local Chromium browser without a local model or MCP server. The regular `uvx capylab` workflow is unchanged.
-- The installer updates the unchanged GitHub preview skill in place and preserves customized skills.
-
-## 3.0.0.2 — 2026-12-08
-
-- `uvx capylab` now shows browser actions and the 32 px Prism cursor by default on a desktop. It keeps a separate temporary profile and never moves the OS pointer.
-- Linux without a graphical session continues to browse in the background. Scripts can set `CAPYLAB_HEADLESS=1` to opt out of the visible window.
+- CapyLab runs with local models and custom local chats.
+- The browser runs in the background by default. Use `--show-browser` for debugging without any visual overlays.
+- Custom chat applications can start a browser subprocess and exchange newline-delimited JSON over its standard streams without a model server.
 
 ## 3.0.0.1 — 2026-12-07
 
@@ -22,7 +17,7 @@
 - Start the browser directly with `uvx capylab`. Enter a task at the prompt or pass it as an argument.
 - Connect an existing model through local Ollama or an OpenAI-compatible endpoint. No changes to model weights.
 - The package is browser-only: no MCP server, connectors, or old MCP control panel.
-- Added setup instructions for coding assistants and a full browser round-trip smoke test.
+- Added a full browser round-trip smoke test.
 
 ## 2.0.0 — 2026-12-07
 
@@ -35,7 +30,6 @@
   - **Connectors Hub:** live status (`ready`, `connected`, `needs auth`, `missing env`, `disabled`, `error`), on/off switch, Test & tools (list every tool with its arguments and run it with JSON), OAuth sign-in, edit and delete; a catalog of templates (remote MCP with URL + OAuth/Bearer, GitHub, Notion, Filesystem, PostgreSQL, SQLite, custom stdio, custom http/sse).
   - **Browser & LLM preview:** all browser options with 4B/8B/32B presets, detected browser, and a sandbox that shows exactly the page view the model receives (characters and estimated tokens), with click / type / scroll / back.
   - **Config & secrets:** status of every `${VAR}`; values go to `.env` (mode 600, added to `.gitignore`) and are never returned by the API; a `capy.yaml` editor with validation that refuses broken files.
-  - **Connect to chat:** copy-ready configs with absolute paths for LM Studio, Claude Desktop, Codex CLI, Cursor, Open WebUI (mcpo) and the Ollama agent.
   - RU / EN interface, responsive layout, toasts.
 - **Security:** binds to `127.0.0.1`; a one-time session key in the printed link is required for the page and for every API call (`X-Capy-Token`); foreign `Origin`/`Host` are rejected (CSRF / DNS rebinding); strict Content-Security-Policy with a script nonce; all data rendered with `textContent`.
 - `capy.yaml` edits from the panel keep comments and formatting and are validated with the server's rules before they are written; the running MCP server picks them up via hot reload.

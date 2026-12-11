@@ -7,7 +7,6 @@ import sys
 
 from capylab_agent import main as agent_main
 from capylab_browser_core import __version__, cleanup_all, cleanup_stale_dirs
-from capylab_skill import FLAGS as SKILL_FLAGS, main as skill_main
 
 
 def _shutdown(signum, _frame):
@@ -30,7 +29,9 @@ def main(argv: list[str] | None = None) -> None:
         for sig in (signal.SIGTERM, getattr(signal, "SIGHUP", None)):
             if sig is not None:
                 signal.signal(sig, _shutdown)
-    if args and args[0].split("=", 1)[0] in SKILL_FLAGS:
-        skill_main(args)
-    else:
-        agent_main(args)
+    if args and args[0] == "--stdio":
+        from capylab_stdio import main as stdio_main
+
+        stdio_main(args[1:])
+        return
+    agent_main(args)
