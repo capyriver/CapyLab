@@ -273,8 +273,11 @@ def local_endpoint(backend: str, base: str | None) -> str:
                      "openai": "http://127.0.0.1:8080"}[backend]).rstrip("/")
     try:
         url = urlsplit(base)
+        port = url.port
         valid = (url.scheme in {"http", "https"} and url.hostname in {"localhost", "127.0.0.1", "::1"}
-                 and not (url.username or url.password or url.query or url.fragment)
+                 and (port is None or 1 <= port <= 65535) and not url.netloc.endswith(":")
+                 and url.username is None and url.password is None and not (url.query or url.fragment)
+                 and not any(ch.isspace() or ord(ch) < 32 or ord(ch) == 127 for ch in base)
                  and url.path in ({"", "/v1"} if backend == "openai" else {""}))
     except ValueError:
         valid = False

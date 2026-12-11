@@ -39,6 +39,8 @@ def test_type_never_submits_and_old_id_fails():
 @pytest.mark.parametrize('bad', [
     'https://example.com', 'http://localhost.example.com', 'http://localhost@evil.example',
     'http://localhost/path', 'http://localhost?q=1', 'file://localhost',
+    'http://localhost:99999', 'http://localhost:abc', 'http://localhost:0',
+    'http://localhost:', 'http://@localhost', 'http://localhost\t:8080',
 ])
 def test_only_local_model_endpoints(bad):
     with pytest.raises(AgentError):
