@@ -468,16 +468,21 @@ class CDP:
         mid = self._id
         fut = asyncio.get_running_loop().create_future()
         self._pending[mid] = fut
+        async def send_and_receive() -> dict:
+            try:
+                await self.ws.send(json.dumps({"id": mid, "method": method, "params": params or {}}))
+            except Exception as exc:
+                raise ConnectionError(f"CDP send failed: {exc}") from exc
+            return await fut
+
         try:
-            await self.ws.send(json.dumps({"id": mid, "method": method, "params": params or {}}))
-        except Exception as e:
-            self._pending.pop(mid, None)
-            raise ConnectionError(f"CDP send failed: {e}") from e
-        try:
-            return await asyncio.wait_for(fut, timeout)
+            return await asyncio.wait_for(send_and_receive(), timeout)
         except asyncio.TimeoutError:
+            raise CDPTimeout(f"CDP {method} timed out after {timeout:g}s") from None
+        finally:
             self._pending.pop(mid, None)
-            raise CDPTimeout(f"CDP {method} timed out after {timeout:.0f}s") from None
+            if not fut.done():
+                fut.cancel()
 
     async def close(self) -> None:
         self.closed = True
@@ -1345,14 +1350,14 @@ class Browser:
                 await asyncio.to_thread(proc.wait, 10)
         await asyncio.to_thread(self.kill_sync)
 
-    async def ensure(self) -> bool:
+    async def ensure(self, *, restore_last_page: bool = True) -> bool:
         """Make sure a healthy browser is running. Returns True if it was (re)started."""
         if self.alive():
             return False
         had = self.launches > 0
         await self.close()
         await self.launch()
-        if had and self.last_url:
+        if restore_last_page and had and self.last_url:
             with contextlib.suppress(Exception):
                 await self.navigate(self.last_url)
         return True
@@ -1448,12 +1453,12 @@ class Browser:
             try:
                 res = await cdp.send("Page.navigate", {"url": url, "transitionType": "typed"}, timeout=NAV_TIMEOUT)
             except CDPTimeout:
-                res = {"errorText": None, "loaderId": "timeout"}
+                res = {"errorText": "navigation timed out before confirmation"}
                 with contextlib.suppress(Exception):
                     await cdp.send("Page.stopLoading", timeout=5)
             err = res.get("errorText")
             self.failed_url = url if err else None
-            if res.get("loaderId") and res.get("loaderId") != "timeout":
+            if res.get("loaderId") and not err:
                 fut = [asyncio.ensure_future(stopped.wait(NAV_TIMEOUT)), asyncio.ensure_future(loaded.wait(NAV_TIMEOUT))]
                 _, pending = await asyncio.wait(fut, return_when=asyncio.FIRST_COMPLETED)
                 for f in pending:
