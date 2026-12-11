@@ -4,11 +4,6 @@
   <img src="assets/capylab-logo.jpg" width="200" alt="CapyLab logo" />
 </p>
 
-<p align="center">
-  <a href="assets/readme/demos/capylab-live-iana.mp4"><img src="assets/readme/demos/capylab-live-iana.gif" width="100%" alt="Live CapyLab run on IANA with a local Qwen3 4B model" /></a><br />
-  <sub><a href="assets/readme/demos/capylab-live-iana.mp4">Watch the live demo (12 s, MP4)</a><br />Local Qwen3 4B via llama.cpp on IANA. Actual run: 34.9 s; pauses shortened.</sub>
-</p>
-
 <h1 align="center">CapyLab</h1>
 
 <p align="center">
@@ -46,16 +41,7 @@
   <a href="https://github.com/capyriver/CapyLab/blob/main/docs/capylab-setup.md"><img src="https://img.shields.io/badge/browser%20only-no%20MCP-8f4529?style=flat" height="22" alt="Browser only; no MCP required" /></a>
 </p>
 
-<!-- Project verification cards, not third-party awards. Keep their links pinned to the evidence. -->
-<p align="center">
-  <a href="https://github.com/capyriver/CapyLab/pull/7"><img src="assets/readme/qa-cursor.svg" width="314" alt="Prism cursor: 10,000 Chromium hit-test checks that verify the overlay does not intercept the page" /></a>
-  <br />
-  <a href="https://github.com/capyriver/CapyLab/actions/runs/48017302590"><img src="assets/readme/qa-desktop.svg" width="314" alt="3.0.0.2 release CI: 6 jobs passed across Windows, macOS and Linux" /></a>
-</p>
-
 ---
-
-[CapyLab for Codex & Claude Code](docs/agent-skill.md)
 
 CapyLab gives a local model a real browser. It works directly with Chrome, Edge, Brave, or Chromium, without MCP or connectors.
 
@@ -73,9 +59,7 @@ Enter a task at the prompt. Try: **Open https://example.com/ and tell me the pag
 
 ## What's new
 
-**3.0.0.3** adds a local Codex and Claude Code skill installer (`uvx capylab --install-skill`); see the [skill guide](docs/agent-skill.md) for its narrower browser capabilities.
-
-<img src="assets/icons/capy-window.svg" width="28" height="28" alt="" /> In **3.0.0.2**, the same command opens a separate desktop browser window with a glass cursor, click rings, and scroll cues. It uses no regular tabs, personal profile, or history. On Linux without a graphical desktop it runs in the background. DuckDuckGo receives the query; if verification is required, CapyLab stops.
+**3.1.0** runs in the background by default. To see the browser for debugging, add `--show-browser`. [Custom local chats](docs/custom-local-chats.md) can connect over standard input/output without a model server.
 
 ## What it can do
 
@@ -95,7 +79,7 @@ Open pages, read visible content, click buttons and links, fill fields without s
 uvx capylab --backend openai --base-url http://127.0.0.1:8080 --model MODEL_ID
 ```
 
-For ChatGPT or Codex with a terminal on the model's computer, see [AGENTS.md](AGENTS.md). [Full setup guide](docs/capylab-setup.md).
+[Full setup guide](docs/capylab-setup.md) · [Connect a custom local chat](docs/custom-local-chats.md).
 
 ### Extra commands and practice tasks
 

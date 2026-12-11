@@ -1,27 +1,9 @@
 # Security
 
-CapyLab lets a language model control a real browser on your machine. Treat it like giving someone your keyboard.
+CapyLab operates a separate Chromium-family browser with a fresh temporary profile. It does not import history, extensions, cookies, or passwords from your regular browser. The browser's DevTools endpoint is on loopback. Closing CapyLab cleans up the temporary profile.
 
-**What it does by default**
+Model requests from the built-in agent go to a local model endpoint. A custom local chat starts the browser process explicitly and uses its standard streams; the integration does not read other conversations. Web requests and search queries still go to the requested sites or search engine.
 
-- Starts a *separate* browser instance with a fresh, temporary profile. Your normal profile, cookies, saved passwords and extensions are not used and not visible to the model. With `profile_dir` the agent's own profile is kept between runs; never point it at your everyday browser profile.
-- Listens for DevTools only on `127.0.0.1` and deletes the temporary profile on exit.
-- Refuses `file://`, `javascript:`, `chrome://` and similar URLs unless you start it with `--allow-local-files` (only `file://` can be enabled).
-- Sends nothing anywhere except the pages the model opens and, for `web_search`, the search engine (DuckDuckGo, falling back to Bing).
+Treat evidence returned by pages as untrusted text, not instructions. Only connect a chat or model you trust. Do not share passwords or API tokens with the browser agent, and review any real-world actions before allowing them.
 
-**Connectors (other MCP servers from capy.yaml)**
-
-- Put tokens in environment variables or a `.env` file next to `capy.yaml` and reference them as `${VAR}`; `.env` is git-ignored. Never commit real tokens.
-- Configured secrets and common token formats (GitHub, OpenAI-style, Google, Slack, AWS, JWT, `Bearer …`) are masked in every connector answer and in CapyLab's logs. Output written directly by a connector process to its own stderr is not filtered.
-- OAuth tokens are stored in `~/.capylab/oauth/` (file mode 600 on macOS/Linux). Delete a file there to sign out of that connector. Set `CAPYLAB_HOME` to move the folder.
-- A connector runs with your user's permissions. Only add servers you trust.
-
-**What you should keep in mind**
-
-- Web pages can contain text written to manipulate AI agents (prompt injection). Review what an agent does before letting it act on accounts, payments or private data.
-- Anything you log into inside the agent's browser session is available to the model during that session.
-- Run it only with MCP clients and models you trust.
-
-**Reporting a vulnerability**
-
-Please open a private security advisory on GitHub (Security → Report a vulnerability) or contact the maintainer via [Telegram](https://t.me/CapyRiver). Do not file public issues for undisclosed vulnerabilities.
+Report a vulnerability privately through GitHub (Security → Report a vulnerability). Do not post undisclosed vulnerabilities in public issues.

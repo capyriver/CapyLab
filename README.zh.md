@@ -4,11 +4,6 @@
   <img src="assets/capylab-logo.jpg" width="200" alt="CapyLab logo" />
 </p>
 
-<p align="center">
-  <a href="assets/readme/demos/capylab-live-iana.mp4"><img src="assets/readme/demos/capylab-live-iana.gif" width="100%" alt="CapyLab 和本地 Qwen3 4B 在 IANA 网站上的实测" /></a><br />
-  <sub><a href="assets/readme/demos/capylab-live-iana.mp4">观看实测视频（12 秒，MP4）</a><br />本地 Qwen3 4B 通过 llama.cpp 访问 IANA。实际用时 34.9 秒；等待片段已缩短。</sub>
-</p>
-
 <h1 align="center">CapyLab</h1>
 
 <p align="center">
@@ -46,16 +41,7 @@
   <a href="https://github.com/capyriver/CapyLab/blob/main/docs/capylab-setup.md"><img src="https://img.shields.io/badge/browser%20only-no%20MCP-8f4529?style=flat" height="22" alt="Browser only; no MCP required" /></a>
 </p>
 
-<!-- Project verification cards, not third-party awards. Keep their links pinned to the evidence. -->
-<p align="center">
-  <a href="https://github.com/capyriver/CapyLab/pull/7"><img src="assets/readme/qa-cursor.svg" width="314" alt="Prism cursor: 10,000 Chromium hit-test checks that verify the overlay does not intercept the page" /></a>
-  <br />
-  <a href="https://github.com/capyriver/CapyLab/actions/runs/48017302590"><img src="assets/readme/qa-desktop.svg" width="314" alt="3.0.0.2 release CI: 6 jobs passed across Windows, macOS and Linux" /></a>
-</p>
-
 ---
-
-[将 CapyLab 用于 Codex 和 Claude Code](docs/agent-skill.md)
 
 CapyLab 为本地模型接入真实浏览器，直接操控 Chrome、Edge、Brave 或 Chromium，无需 MCP 或连接器。
 
@@ -73,9 +59,7 @@ uvx capylab
 
 ## 新功能
 
-**3.0.0.3** 新增 Codex 和 Claude Code 的本地技能安装命令（`uvx capylab --install-skill`）。技能支持的浏览器功能范围较小，详见[技能指南](docs/agent-skill.md)。
-
-<img src="assets/icons/capy-window.svg" width="28" height="28" alt="" /> **3.0.0.2** 使用同一条命令打开独立浏览器窗口，显示玻璃光标、点击波纹和滚动提示，不使用日常浏览器的标签页、个人配置或历史记录。没有图形桌面的 Linux 自动在后台运行。DuckDuckGo 会收到查询；如果需要验证，CapyLab 会停止。
+**3.1.0** 默认在后台运行。调试时可用 `--show-browser` 显示浏览器。[自定义本地聊天应用](docs/custom-local-chats.md) 可通过标准输入输出连接，无需模型服务器。
 
 ## 功能
 
@@ -95,7 +79,7 @@ uvx capylab
 uvx capylab --backend openai --base-url http://127.0.0.1:8080 --model MODEL_ID
 ```
 
-如果 ChatGPT 或 Codex 能访问模型所在电脑的终端，请参阅 [AGENTS.md](AGENTS.md)。[完整设置指南](docs/capylab-setup.md)。
+[完整设置指南](docs/capylab-setup.md) · [连接自定义本地聊天应用](docs/custom-local-chats.md)。
 
 ### 实用选项与练习任务
 

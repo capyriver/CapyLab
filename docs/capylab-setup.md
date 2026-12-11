@@ -12,7 +12,6 @@
 
 <p align="center">
   <img src="../assets/icons/capy-rocket.svg" width="26" height="26" alt="" />
-  <a href="#demo">Demos · 动画 · Демо · Көрсетілім</a>
   &nbsp;&nbsp;·&nbsp;&nbsp;
   <a href="../README.md">CapyLab README</a>
 </p>
@@ -25,7 +24,7 @@ uvx capylab
 
 ## English
 
-**1. Prepare → 2. Connect → 3. Verify** · [🎬 Animated demos](#demo) · [↑ Languages](#capylab-setup)
+**1. Prepare → 2. Connect → 3. Verify** · [↑ Languages](#capylab-setup)
 
 CapyLab connects to a model already running on your computer. It opens a local Chromium browser and lets the model use it through a browser-only interface. No MCP server, connector setup, or change to model weights is needed.
 
@@ -68,7 +67,7 @@ If the command is missing, install `uv` or reopen the terminal after installatio
 
 ## 简体中文
 
-**1. 准备 → 2. 连接 → 3. 验证** · [🎬 动画演示](#demo) · [↑ 语言](#capylab-setup)
+**1. 准备 → 2. 连接 → 3. 验证** · [↑ 语言](#capylab-setup)
 
 CapyLab 连接到已在你电脑上运行的模型，并打开独立的本地 Chromium 浏览器供模型操作。不需要 MCP 服务器、连接器配置，也不会修改模型权重。
 
@@ -111,7 +110,7 @@ uvx capylab --backend openai --base-url http://127.0.0.1:8080 --model MODEL_ID
 
 ## Русский
 
-**1. Подготовка → 2. Подключение → 3. Проверка** · [🎬 Демо в GIF](#demo) · [↑ Языки](#capylab-setup)
+**1. Подготовка → 2. Подключение → 3. Проверка** · [↑ Языки](#capylab-setup)
 
 CapyLab подключается к модели, уже запущенной на твоём компьютере, и открывает для неё отдельный локальный браузер Chromium. MCP-сервер и коннекторы не нужны, веса модели не меняются.
 
@@ -154,7 +153,7 @@ uvx capylab --backend openai --base-url http://127.0.0.1:8080 --model MODEL_ID
 
 ## Қазақша
 
-**1. Дайындау → 2. Қосу → 3. Тексеру** · [🎬 Анимациялық демо](#demo) · [↑ Тілдер](#capylab-setup)
+**1. Дайындау → 2. Қосу → 3. Тексеру** · [↑ Тілдер](#capylab-setup)
 
 CapyLab компьютеріңізде іске қосылған модельге қосылып, оған бөлек жергілікті Chromium браузерін ашады. MCP сервері де, қосқыштарды баптау да қажет емес. Модельдің салмақтары өзгертілмейді.
 
@@ -195,29 +194,8 @@ uvx capylab --backend openai --base-url http://127.0.0.1:8080 --model MODEL_ID
 
 ---
 
-## Demo
+## Custom chats · 自定义聊天 · Свои чаты · Жеке чаттар
 
-*Illustrations, not live recordings · 动画示意，非实录 · Анимации, не запись реального прогона · Анимациялық үлгі, нақты жазба емес.*
+[Subprocess protocol and runnable examples](custom-local-chats.md).
 
-### 01 · Launch · 启动 · Запуск · Іске қосу
-
-<p align="center"><img src="../assets/setup-motion/launch.gif" width="100%" alt="Launch illustration: type uvx capylab and wait for the task prompt" /></p>
-
-### 02 · Browse · 浏览 · Браузер · Браузерде шолу
-
-<p align="center"><img src="../assets/setup-motion/actions.gif" width="100%" alt="Browser illustration: open Example Domain, read and scroll" /></p>
-
-### 03 · Verify · 验证 · Проверка · Тексеру
-
-<p align="center"><img src="../assets/setup-motion/verify.gif" width="100%" alt="Verification illustration: open the page, read the heading, confirm Example Domain" /></p>
-
-<p align="center"><a href="#capylab-setup">↑ Back to top · 返回顶部 · Наверх · Жоғарыға</a></p>
-
----
-
-## Visible cursor · 可见光标 · Видимый курсор · Көрінетін меңзер
-
-- **English:** `uvx capylab` opens a separate browser window for browser actions. The 32 px glass cursor, clicks and scroll cues appear only on the active page. It never moves the system mouse or uses your personal tabs. Linux without a graphical desktop automatically uses background mode.
-- **简体中文：** `uvx capylab` 在浏览操作时打开独立窗口。32 像素玻璃光标、点击波纹和滚动提示仅出现在当前页面，不会移动系统鼠标或使用个人标签页。没有图形桌面的 Linux 自动使用后台模式。
-- **Русский:** `uvx capylab` при первом действии открывает отдельное окно браузера. Стеклянный курсор 32 px, клики и прокрутку видно только на его странице. Системная мышь не двигается, личные вкладки не используются. На Linux без графического рабочего стола браузер автоматически работает в фоне.
-- **Қазақша:** `uvx capylab` браузер әрекеттері үшін бөлек терезе ашады. 32 пиксельді шыны меңзер, басу және айналдыру белгілері тек сол бетте көрінеді. Жүйелік тінтуір қозғалмайды, жеке қойындылар қолданылмайды. Графикалық ортасы жоқ Linux браузерді автоматты түрде фондық режимде іске қосады.
+`uvx capylab` uses a background browser unless you pass `--show-browser`. For a custom local chat, start `capylab --stdio` as a child process on the same computer. No server or model format is required.
