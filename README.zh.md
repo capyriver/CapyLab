@@ -5,7 +5,8 @@
 </p>
 
 <p align="center">
-  <img src="assets/banner-classic-browser.svg" width="100%" alt="CapyLab: Give your local model a real browser" />
+  <a href="assets/readme/demos/capylab-live-iana.mp4"><img src="assets/readme/demos/capylab-live-iana.gif" width="100%" alt="CapyLab 和本地 Qwen3 4B 在 IANA 网站上的实测" /></a><br />
+  <sub><a href="assets/readme/demos/capylab-live-iana.mp4">观看实测视频（12 秒，MP4）</a><br />本地 Qwen3 4B 通过 llama.cpp 访问 IANA。实际用时 34.9 秒；等待片段已缩短。</sub>
 </p>
 
 <h1 align="center">CapyLab</h1>
@@ -23,8 +24,6 @@
   <a href="https://github.com/capyriver/CapyLab/blob/main/docs/capylab-setup.md"><img src="assets/icons/capy-plug.svg" width="22" height="22" alt="" /> 设置</a>
   &nbsp;·&nbsp;
   <a href="#常见问题"><img src="assets/icons/capy-question.svg" width="22" height="22" alt="" /> 常见问题</a>
-  &nbsp;·&nbsp;
-  <a href="#浏览器演示">浏览器演示</a>
   &nbsp;·&nbsp;
   <a href="#实用选项与练习任务">命令</a>
   <br />
@@ -127,26 +126,3 @@ uvx capylab --backend openai --base-url http://127.0.0.1:8080 --model MODEL_ID
 - **找不到浏览器或模型怎么办？** 请查看[设置指南](docs/capylab-setup.md)，了解可执行文件路径、本地服务地址和 JSON 模式。
 
 [更新日志](CHANGELOG.md) · [MIT 许可证](LICENSE)
-
----
-
-## 浏览器演示
-
-**真实网站 · 通过 llama.cpp 运行 Qwen3 4B。** CapyLab 打开 [IANA 的 Example Domains 页面](https://www.iana.org/help/example-domains)，本地模型在终端输出标题和两个域名。实际运行用时 34.9 秒，12 秒的短片缩短了等待时间。
-
-<p align="center">
-  <a href="assets/readme/demos/capylab-live-iana.mp4"><img src="assets/readme/demos/capylab-live-iana.gif" width="640" alt="CapyLab 和本地 Qwen3 4B 在 IANA 网站上的实测" /></a><br />
-  <sub><a href="assets/readme/demos/capylab-live-iana.mp4">观看实测视频（12 秒，MP4）</a></sub>
-</p>
-
-<details>
-<summary>本地脚本演示</summary>
-
-<p align="center">
-  <a href="https://github.com/capyriver/CapyLab/blob/main/assets/readme/demos/capylab-orange-demo.mp4"><img src="assets/readme/demos/capylab-orange-demo.gif" width="640" alt="在 Chromium 中点击链接、滚动页面并输入文字（不提交）" /></a><br />
-  <sub><a href="https://github.com/capyriver/CapyLab/blob/main/assets/readme/demos/capylab-orange-demo.mp4">完整视频（15 秒，MP4）</a></sub>
-</p>
-
-点击、滚动、输入但不提交。在本地测试页上使用 Chromium 实录，操作由脚本驱动。
-
-</details>
