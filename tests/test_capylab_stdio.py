@@ -208,3 +208,25 @@ def test_custom_terminal_client_uses_the_real_browser_in_multiple_turns(tmp_path
         server.shutdown()
         server.server_close()
         thread.join(timeout=3)
+
+
+def test_fake_ip_requires_explicit_origin_and_other_internal_dns_stays_blocked(monkeypatch):
+    from capylab_stdio import _check_address, _proxy_origin
+
+    async def dns(loop, host, port, **kwargs):
+        address = "192.168.1.1" if host == "private.example.net" else "198.18.0.10"
+        return [(socket.AF_INET, socket.SOCK_STREAM, 0, "", (address, port))]
+
+    monkeypatch.setattr(asyncio.BaseEventLoop, "getaddrinfo", dns)
+    configured = frozenset({_proxy_origin("https://example.com"), _proxy_origin("https://private.example.net")})
+    asyncio.run(_check_address("https://example.com/read", False, configured))
+    for url, origins in (
+        ("https://example.com/read", frozenset()),
+        ("http://example.com/read", configured),
+        ("https://example.com:8443/read", configured),
+        ("https://other.example.net/read", configured),
+        ("https://private.example.net/read", configured),
+        ("https://198.18.0.10/read", configured),
+    ):
+        with pytest.raises(ValueError):
+            asyncio.run(_check_address(url, False, origins))
