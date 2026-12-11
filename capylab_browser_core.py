@@ -30,7 +30,7 @@ if os.name == "nt":
         with contextlib.suppress(Exception):
             _stream.reconfigure(encoding="utf-8", errors="replace")
 
-__version__ = "3.1.0"
+__version__ = "3.1.0.0"
 
 log = logging.getLogger("capylab.browser")
 
