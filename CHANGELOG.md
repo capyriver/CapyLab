@@ -1,6 +1,6 @@
 # Changelog
 
-## 3.1.0
+## 3.1.0.0
 
 - CapyLab runs with local models and custom local chats.
 - The browser runs in the background by default. Use `--show-browser` for debugging without any visual overlays.

@@ -59,7 +59,7 @@ uvx capylab
 
 ## 新功能
 
-**3.1.0** 默认在后台运行。调试时可用 `--show-browser` 显示浏览器。[自定义本地聊天应用](docs/custom-local-chats.md) 可通过标准输入输出连接，无需模型服务器。
+**3.1.0.0** 默认在后台运行。调试时可用 `--show-browser` 显示浏览器。[自定义本地聊天应用](docs/custom-local-chats.md) 可通过标准输入输出连接，无需模型服务器。
 
 ## 功能
 

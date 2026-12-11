@@ -59,7 +59,7 @@ Enter a task at the prompt. Try: **Open https://example.com/ and tell me the pag
 
 ## What's new
 
-**3.1.0** runs in the background by default. To see the browser for debugging, add `--show-browser`. [Custom local chats](docs/custom-local-chats.md) can connect over standard input/output without a model server.
+**3.1.0.0** runs in the background by default. To see the browser for debugging, add `--show-browser`. [Custom local chats](docs/custom-local-chats.md) can connect over standard input/output without a model server.
 
 ## What it can do
 
