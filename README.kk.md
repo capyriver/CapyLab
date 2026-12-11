@@ -132,9 +132,21 @@ OpenAI-мен үйлесімді жергілікті сервер JSON жауа
 
 ## Браузердің көрсетілімі
 
+**Нақты сайт · llama.cpp арқылы іске қосылған Qwen3 4B.** CapyLab [IANA-ның Example Domains бетін](https://www.iana.org/help/example-domains) ашады. Жергілікті модель терминалда бет тақырыбын және екі домен атауын көрсетеді. Орындау 34,9 секундқа созылды; 12 секундтық бейнеде күту уақыты қысқартылған.
+
+<p align="center">
+  <a href="assets/readme/demos/capylab-live-iana.mp4"><img src="assets/readme/demos/capylab-live-iana.gif" width="640" alt="IANA сайтындағы CapyLab және жергілікті Qwen3 4B көрсетілімі" /></a><br />
+  <sub><a href="assets/readme/demos/capylab-live-iana.mp4">Көрсетілімді көру (12 с, MP4)</a></sub>
+</p>
+
+<details>
+<summary>Жергілікті беттегі сценарийлік көрсетілім</summary>
+
 <p align="center">
   <a href="https://github.com/capyriver/CapyLab/blob/main/assets/readme/demos/capylab-orange-demo.mp4"><img src="assets/readme/demos/capylab-orange-demo.gif" width="640" alt="CapyLab Chromium жүйесінде: сілтемені басу, бетті айналдыру және жібермей мәтін енгізу" /></a><br />
   <sub><a href="https://github.com/capyriver/CapyLab/blob/main/assets/readme/demos/capylab-orange-demo.mp4">Толық бейне (15 с, MP4)</a></sub>
 </p>
 
 Басу, айналдыру және жібермей енгізу. Chromium арқылы жергілікті бетте сценариймен жазылған.
+
+</details>

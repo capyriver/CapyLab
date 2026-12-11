@@ -132,9 +132,21 @@ Try at the prompt:
 
 ## Browser demos
 
+**Live website · Qwen3 4B via llama.cpp.** CapyLab opens [IANA’s Example Domains page](https://www.iana.org/help/example-domains) and the local model returns its heading and two domain names in the terminal. The run took 34.9 s; idle pauses are shortened in the 12 s clip.
+
+<p align="center">
+  <a href="assets/readme/demos/capylab-live-iana.mp4"><img src="assets/readme/demos/capylab-live-iana.gif" width="640" alt="Live CapyLab run on IANA with a local Qwen3 4B model" /></a><br />
+  <sub><a href="assets/readme/demos/capylab-live-iana.mp4">Watch the live demo (12 s, MP4)</a></sub>
+</p>
+
+<details>
+<summary>Scripted local clip</summary>
+
 <p align="center">
   <a href="https://github.com/capyriver/CapyLab/blob/main/assets/readme/demos/capylab-orange-demo.mp4"><img src="assets/readme/demos/capylab-orange-demo.gif" width="640" alt="CapyLab in Chromium: click a link, scroll to a source, and type without submitting" /></a><br />
   <sub><a href="https://github.com/capyriver/CapyLab/blob/main/assets/readme/demos/capylab-orange-demo.mp4">Full video (15 s, MP4)</a></sub>
 </p>
 
 Click, scroll, and type without submitting. Recorded in Chromium on a local test page with scripted actions.
+
+</details>
