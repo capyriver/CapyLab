@@ -17,7 +17,7 @@ from typing import BinaryIO
 import unicodedata
 from urllib.parse import urlsplit
 
-from capylab_browser import BrowserActionError, BrowserSession, _action_parameters
+from capylab_browser import BrowserActionError, BrowserSession, _action_parameters, read_only_observation
 
 VERSION = 1
 MAX_INPUT = 8192
@@ -33,6 +33,7 @@ PRIVATE_SUFFIXES = (".local", ".localhost", ".internal", ".test", ".invalid", ".
 
 def _safe_text(value: str, limit: int) -> str:
     return "".join(ch for ch in value[:limit] if ch in "\n\t" or unicodedata.category(ch) not in {"Cc", "Cf", "Cs"})
+
 
 
 def _unique_pairs(pairs: list[tuple]) -> dict:
@@ -179,7 +180,7 @@ class _Bridge:
             return _error(request_id, "timeout", "The browser timed out; its session was reset")
         except BrowserActionError as exc:
             return _error(request_id, "browser_error", _safe_text(str(exc), 400))
-        return _success(request_id, {"observation": _safe_text(observation, MAX_OBSERVATION)})
+        return _success(request_id, {"observation": _safe_text(read_only_observation(observation), MAX_OBSERVATION)})
 
 
 def serve(

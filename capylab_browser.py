@@ -72,6 +72,19 @@ def _action_parameters(name: str, arguments: dict) -> tuple:
     return ()
 
 
+def read_only_observation(observation: str) -> str:
+    """Remove tool directions from snapshot metadata, not visible page text."""
+    header, separator, body = observation.partition("\n--- TEXT ---\n")
+    if not separator:
+        return observation
+    metadata_lines = ("Actions: click buttons/links;", "Exact target [1] is on screen.")
+    header = "\n".join(line for line in header.splitlines() if not line.startswith(metadata_lines))
+    text, marker, elements = body.rpartition("\n--- ELEMENTS (use the [id] with click/type_text) ---\n")
+    if marker:
+        body = text + "\n--- PAGE CONTROLS (read-only) ---\n" + elements
+    return header + separator + body
+
+
 class BrowserSession:
     """One temporary Chromium browser; no connector configuration or server process."""
 
@@ -104,7 +117,7 @@ class BrowserSession:
         try:
             values = _action_parameters(name, arguments)
             if name in {"open_url", "web_search"}:
-                started = await self._browser.ensure()
+                started = await self._browser.ensure(restore_last_page=False)
                 if started and self._browser.headed:
                     # Activate the dedicated tab; a window still in background
                     # on startup can discard its first native pointer event.
@@ -117,7 +130,7 @@ class BrowserSession:
         except (ValueError, CDPError, ConnectionError, OSError, RuntimeError) as exc:
             detail = mask_secrets(str(exc))
             raise BrowserActionError(clip(detail, 400) or "The browser did not respond") from None
-        if not observation:
+        if not observation or not observation.strip():
             raise BrowserActionError("The browser returned no observation")
         observation = clip(mask_secrets(observation), self._browser.max_chars)
         if observation.startswith(("Error:", "Warning:")):

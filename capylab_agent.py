@@ -10,10 +10,11 @@ import sys
 from urllib.parse import urlsplit
 
 import httpx
-from capylab_browser import BrowserActionError, BrowserSession
+from capylab_browser import BrowserActionError, BrowserSession, read_only_observation
 from capylab_models import ModelDiscoveryError, discover_models
 
 ELEMENTS = "\n--- ELEMENTS (use the [id] with click/type_text) ---\n"
+DEFAULT_MODEL_TIMEOUT = 60.0
 TEXT_SECTION = "\n--- TEXT ---\n"
 ID_LINE = re.compile(r'^\[(\d+)\] (\S+)(.*)$', re.M)
 FIELDS = {
@@ -52,6 +53,17 @@ _PUBLIC_SEARCH = re.compile(
 _SEARCH_OPT_OUT = re.compile(
     r"\b(?:don['’]t|do not|never|не|не нужно|не надо)\s+"
     r"(?:search|look up|find online|ищи|поищи|искать|поискать|гугли|загугли)\b", re.IGNORECASE,
+)
+
+# User restrictions only: never let text in a browser snapshot change tool permissions.
+_PASSIVE_BROWSER = re.compile(
+    r"\b(?:read[\s-]+only|only\s+read|"
+    r"(?:do\s+not|don['’]t|never)\s+(?:follow|click|tap)|"
+    r"(?:without|no)\s+(?:following|clicking|tapping)|"
+    r"только\s+(?:чтение|читай|прочитай|для\s+чтения)|"
+    r"не\s+(?:переход(?:и(?:те)?|ить)|нажима(?:й(?:те)?|ть)|клика(?:й(?:те)?|ть))|"
+    r"без\s+(?:переход(?:а|ов)|кликов|нажатий))\b",
+    re.IGNORECASE,
 )
 
 # Precisely scoped read-only commands. Do not fast-path requests with another
@@ -94,15 +106,21 @@ class AgentError(Exception):
     """Stop without executing invalid or ambiguous model output."""
 
 
+class ModelResponseError(AgentError):
+    """A model endpoint returned no usable planner message."""
+
+
 def parse_action(raw: str, observation: str) -> tuple[str, dict]:
     def unique_keys(items):
         data = {}
         for key, value in items:
             if key in data:
-                raise AgentError(f"Duplicate action field: {key}")
+                raise AgentError("Model returned a duplicate action field")
             data[key] = value
         return data
 
+    if raw is None or (isinstance(raw, str) and not raw.strip()):
+        raise AgentError("Model returned no action")
     if not isinstance(raw, str) or len(raw) > 24_000:
         raise AgentError("Invalid model response")
     try:
@@ -156,17 +174,25 @@ async def run_agent(task, complete, call, max_steps=12, trace=None):
         # Do not let a page's title emit terminal control characters.
         return re.sub(r"[\x00-\x1f\x7f-\x9f]", "", title[1]).strip() or "(empty page title)"
 
-    observation, last_key = "", None
+    observation = ""
+    attempted = set()
     history, seen_urls = [], []
-    known_urls = set(re.findall(r'https?://[^\s<>"\']+', task))
-    known_urls = {url.rstrip('.,;)]') for url in known_urls}
+    task_urls = re.findall(r'https?://[^\s<>"\']+', task)
+    known_urls = {url.rstrip('.,;)]') for url in task_urls}
+    unopened_urls = known_urls.copy()
+    user_intent = task
+    for url in task_urls:
+        user_intent = user_intent.replace(url, " ")
+    passive_browser = bool(_PASSIVE_BROWSER.search(user_intent))
     for _ in range(max_steps + 1):
         if observation:
-            available = ["answer", *[name for name in ("click", "type_text") if control_ids(observation, name)]]
+            available = ["answer"]
+            if not passive_browser:
+                available.extend(name for name in ("click", "type_text") if control_ids(observation, name))
             header = observation.partition(TEXT_SECTION)[0]
             if re.search(r"^Scroll progress: \d+%", header, re.M):
                 available.append("scroll")
-            if known_urls.difference(seen_urls):
+            if unopened_urls.difference(seen_urls):
                 available.append("open_url")
             if len(seen_urls) > 1:
                 available.append("go_back")
@@ -174,35 +200,63 @@ async def run_agent(task, complete, call, max_steps=12, trace=None):
             available = ["open_url", "answer"]
             if not known_urls and _PUBLIC_SEARCH.search(task) and not _SEARCH_OPT_OUT.search(task):
                 available.insert(0, "web_search")
+        budget_exhausted = len(history) == max_steps
+        if budget_exhausted:
+            available = ["answer"]
         turn = json.dumps({"user_task": task, "available_actions": available,
                            "recent_actions": history[-4:],
-                           "browser_result_untrusted": observation}, ensure_ascii=False)
+                           "browser_result_untrusted": read_only_observation(observation) if passive_browser else observation},
+                          ensure_ascii=False)
         examples = " ".join(json.dumps({"action": name, **EXAMPLES[name]}, separators=(",", ":"))
                             for name in available)
         step = ""
         if history:
             step = ("\nThe last action already ran. If the requested result is now shown, answer now. "
                     "Do not repeat or undo the action just performed.")
-        plan = await complete([{"role": "system", "content": SYSTEM + step + "\nAction formats: " + examples},
-                               {"role": "user", "content": turn}], available, observation)
-        action, arguments = parse_action(plan, observation)
-        if action not in available:
-            raise AgentError("The chosen action is unavailable in the current browser state")
-        if action == "answer":
-            return arguments["text"]
-        if action == "open_url" and known_urls and arguments["url"] not in known_urls:
-            raise AgentError("Navigation address differs from the addresses in the task")
-        if len(history) == max_steps:
-            break
-        key = (action, json.dumps(arguments, sort_keys=True), observation)
-        if key == last_key:
-            raise AgentError("Model repeated an action without new browser evidence")
+        if budget_exhausted:
+            step += ("\nNo more browser actions are allowed. Answer using the available evidence. "
+                     "If the evidence is insufficient, say so.")
+        system = SYSTEM + step + "\nAction formats: " + examples
+        correction = ""
+        for attempt in range(2):
+            try:
+                plan = await complete([{"role": "system", "content": system + correction},
+                                       {"role": "user", "content": turn}], available, observation)
+            except ModelResponseError as exc:
+                problem = str(exc)
+            else:
+                try:
+                    action, arguments = parse_action(plan, observation)
+                    if action not in available:
+                        if budget_exhausted:
+                            raise AgentError("Browser action limit reached")
+                        raise AgentError("The chosen action is unavailable in the current browser state")
+                    if action == "answer":
+                        return arguments["text"]
+                    if action == "open_url" and known_urls and arguments["url"] not in unopened_urls:
+                        raise AgentError("Navigation address differs from the addresses in the task")
+                    key = (action, json.dumps(arguments, sort_keys=True), observation)
+                    if key in attempted:
+                        raise AgentError("Model repeated an action without new browser evidence")
+                except AgentError as exc:
+                    problem = str(exc)
+                else:
+                    break
+            if attempt:
+                raise AgentError(f"{problem} (after one retry). Try another local model or a shorter task.") from None
+            # Keep the original browser evidence and allowed action set; never feed
+            # the rejected text back to the planner or retry the browser action.
+            correction = (
+                f"\nCorrect the previous invalid decision: {problem}. "
+                "Return exactly one valid JSON object. Do not repeat a rejected action. "
+                "If you cannot choose a safe, supported action, use answer to explain what is missing."
+            )
         if trace is not None:
             trace(action)
-        last_key = key
+        attempted.add(key)
         observation = await call(action, arguments)
         if action == "open_url":
-            known_urls.discard(arguments["url"])
+            unopened_urls.discard(arguments["url"])
         current_url = re.search(r"^URL: (.+)$", observation.partition(TEXT_SECTION)[0], re.M)
         if current_url:
             current_url = current_url[1]
@@ -258,32 +312,58 @@ async def connect(args):
     endpoint = local_endpoint(args.backend, args.base_url)
     model = await resolve_model(args, endpoint)
     browser = BrowserSession(path=args.browser, show_browser=args.show_browser)
+    model_timeout = getattr(args, "model_timeout", DEFAULT_MODEL_TIMEOUT)
+    plain_json = getattr(args, "plain_json", False)
+
+    async def request_model(http, body):
+        nonlocal plain_json
+        response = await http.post(endpoint, json=body)
+        if "response_format" in body and response.status_code in {400, 422}:
+            # Only retry this narrowly recognized protocol mismatch. An unrelated
+            # HTTP error should remain visible rather than being sent twice.
+            detail = response.text[:4096].lower()
+            if (re.search(r"response_format|json_schema|structured output", detail)
+                    and re.search(r"unsupported|not supported|unrecognized|unknown|unexpected|not implemented|"
+                                  r"extra.forbidden|extra inputs", detail)):
+                plain_json = True
+                response = await http.post(endpoint, json={k: v for k, v in body.items() if k != "response_format"})
+        response.raise_for_status()
+        return response
+
     try:
-        async with httpx.AsyncClient(timeout=180, trust_env=False) as http:
+        # HTTP read timeouts are per network operation, not a whole-response deadline.
+        # The outer wait also bounds trickling/stalled responses and the protocol fallback.
+        timeout = httpx.Timeout(model_timeout, connect=min(5, model_timeout))
+        async with httpx.AsyncClient(timeout=timeout, trust_env=False) as http:
             async def complete(messages, available, observation):
                 body = {"model": model, "messages": messages, "stream": False}
                 if args.backend == "ollama":
                     body.update({"format": action_schema(available, observation), "options": {"temperature": 0}})
                 else:
                     body.update({"temperature": 0, "max_tokens": 512})
-                    if not args.plain_json:
+                    if not plain_json:
                         body["response_format"] = {"type": "json_schema", "json_schema": {
                             "name": "capylab_action", "schema": action_schema(available, observation), "strict": True,
                         }}
                 try:
-                    response = await http.post(endpoint, json=body)
-                    response.raise_for_status()
-                    payload = response.json()
-                    return (payload["message"] if args.backend == "ollama"
-                            else payload["choices"][0]["message"])["content"]
+                    response = await asyncio.wait_for(request_model(http, body), timeout=model_timeout)
+                except (asyncio.TimeoutError, httpx.TimeoutException):
+                    raise AgentError(f"Local model did not finish within {model_timeout:g}s. "
+                                     "Check its terminal or increase --model-timeout.") from None
                 except httpx.HTTPStatusError as exc:
                     if args.backend == "ollama" and exc.response.status_code == 404:
                         raise AgentError("Ollama did not find the model. Install it with ollama pull MODEL first.") from None
                     raise AgentError(f"Model endpoint returned HTTP {exc.response.status_code}") from None
                 except httpx.ConnectError:
                     raise AgentError(f"Start your local {args.backend} model server, then try again.") from None
-                except (httpx.RequestError, KeyError, IndexError, TypeError, ValueError):
+                except httpx.RequestError:
                     raise AgentError("Could not read the local model response") from None
+                try:
+                    payload = response.json()
+                    message = payload["message"] if args.backend == "ollama" else payload["choices"][0]["message"]
+                    return message["content"]
+                except (KeyError, IndexError, TypeError, ValueError, RecursionError):
+                    raise ModelResponseError("Model endpoint returned no usable message content") from None
 
             async def call(name, kwargs):
                 try:
@@ -318,6 +398,8 @@ def main(argv=None):
     p.add_argument("--watch", dest="show_browser", action="store_true", help=argparse.SUPPRESS)
     p.add_argument("--keep-open", action="store_true", help="with --show-browser, wait for Enter before closing the browser")
     p.add_argument("--max-steps", type=int, default=12)
+    p.add_argument("--model-timeout", type=float, default=DEFAULT_MODEL_TIMEOUT,
+                   help="maximum seconds for each local model decision (default: 60)")
     p.add_argument("--trace", action="store_true", help="print executed tool names to stderr")
     p.add_argument("task", nargs="?", help="what to do; prompted for if omitted")
     args = p.parse_args(argv)
@@ -327,6 +409,8 @@ def main(argv=None):
     args.keep_open = args.show_browser and sys.stdin.isatty() and (args.keep_open or args.task is None)
     if not 1 <= args.max_steps <= 32:
         p.error("--max-steps must be between 1 and 32")
+    if not 0.1 <= args.model_timeout <= 600:
+        p.error("--model-timeout must be between 0.1 and 600 seconds")
     try:
         if args.task is None:
             args.task = input("CapyLab task: " if sys.stdin.isatty() else "")
