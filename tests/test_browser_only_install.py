@@ -18,20 +18,19 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 
 
-@pytest.mark.parametrize(("platform", "display", "wayland", "headless", "watch"), [
-    ("win32", None, None, None, True),
-    ("darwin", None, None, None, True),
-    ("linux", ":99", None, None, True),
-    ("linux", None, "wayland-0", None, True),
-    ("linux", None, None, None, False),
-    ("linux", ":99", None, "1", False),
+@pytest.mark.parametrize(("platform", "display", "wayland"), [
+    ("win32", None, None),
+    ("darwin", None, None),
+    ("linux", ":99", None),
+    ("linux", None, "wayland-0"),
+    ("linux", None, None),
 ])
-def test_short_invocation_prompts_and_uses_local_model(monkeypatch, capsys, platform, display, wayland, headless, watch):
+def test_short_invocation_prompts_and_uses_local_model(monkeypatch, capsys, platform, display, wayland):
     import capylab_agent
     import capylab_cli
 
     monkeypatch.setattr(capylab_agent.sys, "platform", platform)
-    for name, value in (("DISPLAY", display), ("WAYLAND_DISPLAY", wayland), ("CAPYLAB_HEADLESS", headless)):
+    for name, value in (("DISPLAY", display), ("WAYLAND_DISPLAY", wayland)):
         if value is None:
             monkeypatch.delenv(name, raising=False)
         else:
@@ -45,7 +44,7 @@ def test_short_invocation_prompts_and_uses_local_model(monkeypatch, capsys, plat
 
     async def connect(args):
         assert args.model == "my-local-model"
-        assert args.watch is watch
+        assert not args.show_browser
         assert args.backend == "ollama"
         assert args.task == "Open https://example.com and read the heading."
         return "Example Domain"
@@ -89,6 +88,7 @@ def test_loads_in_process_without_any_mcp_package(arg, expected):
     if arg == "--help":
         assert "--backend" in proc.stdout
         assert "--watch" not in proc.stdout
+        assert "--show-browser" in proc.stdout
 
 
 def _run_guarded_cli(args, timeout=15, cwd=ROOT, pythonpath=None):
@@ -155,7 +155,7 @@ def test_browser_only_wheel_excludes_mcp_dependencies_and_entrypoint(tmp_path):
     assert not re.search(r"^(?:capybrowser|browser-mcp)\s*=", entries, re.MULTILINE)
     assert "capylab_cli.py" in files
     assert "capylab_browser_core.py" in files
-    assert "capylab_watch_art.py" in files
+    assert "capylab_watch_art.py" not in files
     assert "browser_mcp.py" not in files
     # Import from the actual wheel outside the checkout; fail if it tries MCP.
     proc = _run_guarded_cli(["--help"], cwd=tmp_path, pythonpath=artifact)
@@ -170,9 +170,7 @@ def test_real_chromium_via_local_model_endpoint_without_mcp():
     if not browser:
         pytest.skip("set CAPYLAB_TEST_BROWSER to the local Chromium executable")
     calls = []
-    watched = os.environ.get("CAPYLAB_HEADLESS") != "1" and (
-        not sys.platform.startswith("linux") or os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY"))
-    receipt = "Receipt X47 with cursor" if watched else "Receipt X47 without cursor"
+    receipt = "Receipt X47 without overlay"
 
     class Handler(BaseHTTPRequestHandler):
         def do_GET(self):
@@ -180,10 +178,9 @@ def test_real_chromium_via_local_model_endpoint_without_mcp():
                 self.send_error(404)
                 return
             body = b"""<title>Browser-only fixture</title><button onclick="
-                const ui=document.querySelector('[data-capylab-watch]')?._capylabWatchUI;
-                const visible=ui?.cursor.dataset.shape==='hand' && ui.cursor.offsetWidth===32;
+                const overlay=document.querySelector('[data-capylab-watch]');
                 const result=document.createElement('p');
-                result.textContent='Receipt X47 '+(visible?'with cursor':'without cursor');
+                result.textContent='Receipt X47 '+(overlay?'with overlay':'without overlay');
                 this.replaceWith(result);
                 ">Reveal receipt</button>"""
             self.send_response(200)

@@ -13,7 +13,7 @@ body:
     id: calls
     attributes:
       label: Tool calls and output
-      description: The tool calls (e.g. open_url, click) and the page view CapyLab returned. Logs from `--log-level INFO` help a lot.
+      description: The tool calls (e.g. open_url, click) and the page view CapyLab returned. Logs from `--trace` help a lot.
       render: text
   - type: input
     id: url
@@ -23,7 +23,7 @@ body:
     id: env
     attributes:
       label: Environment
-      description: OS, browser and version, MCP client (Claude Desktop, Cursor, Ollama agent...), model
-      placeholder: Windows 11, Chrome 131, Claude Desktop
+      description: OS, browser and version, local runtime or custom chat adapter, model
+      placeholder: Windows 11, Chrome, Ollama
     validations:
       required: true

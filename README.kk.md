@@ -4,11 +4,6 @@
   <img src="assets/capylab-logo.jpg" width="200" alt="CapyLab logo" />
 </p>
 
-<p align="center">
-  <a href="assets/readme/demos/capylab-live-iana.mp4"><img src="assets/readme/demos/capylab-live-iana.gif" width="100%" alt="IANA сайтындағы CapyLab және жергілікті Qwen3 4B көрсетілімі" /></a><br />
-  <sub><a href="assets/readme/demos/capylab-live-iana.mp4">Көрсетілімді көру (12 с, MP4)</a><br />Жергілікті Qwen3 4B IANA сайтын llama.cpp арқылы ашты. 34,9 секундтық көрсетілімде күту уақыты қысқартылған.</sub>
-</p>
-
 <h1 align="center">CapyLab</h1>
 
 <p align="center">
@@ -46,16 +41,7 @@
   <a href="https://github.com/capyriver/CapyLab/blob/main/docs/capylab-setup.md"><img src="https://img.shields.io/badge/browser%20only-no%20MCP-8f4529?style=flat" height="22" alt="Browser only; no MCP required" /></a>
 </p>
 
-<!-- Project verification cards, not third-party awards. Keep their links pinned to the evidence. -->
-<p align="center">
-  <a href="https://github.com/capyriver/CapyLab/pull/7"><img src="assets/readme/qa-cursor.svg" width="314" alt="Prism cursor: 10,000 Chromium hit-test checks that verify the overlay does not intercept the page" /></a>
-  <br />
-  <a href="https://github.com/capyriver/CapyLab/actions/runs/48017302590"><img src="assets/readme/qa-desktop.svg" width="314" alt="3.0.0.2 release CI: 6 jobs passed across Windows, macOS and Linux" /></a>
-</p>
-
 ---
-
-[Codex және Claude Code үшін CapyLab](docs/agent-skill.md)
 
 CapyLab жергілікті модельге нағыз браузер береді. Chrome, Edge, Brave немесе Chromium браузерін MCP не қосқыштарсыз тікелей басқарады.
 
@@ -73,9 +59,7 @@ uvx capylab
 
 ## Жаңалықтар
 
-**3.0.0.3** нұсқасында Codex пен Claude Code дағдысын жергілікті орнату пәрмені (`uvx capylab --install-skill`) қосылды. Дағдының браузер мүмкіндіктері шектеулі, толығырақ [нұсқаулықта](docs/agent-skill.md).
-
-<img src="assets/icons/capy-window.svg" width="28" height="28" alt="" /> **3.0.0.2** нұсқасында осы пәрмен шыны меңзері, басу толқыны және айналдыру белгісі бар бөлек браузер терезесін ашады. Күнделікті қойындылар, жеке профиль мен тарих қолданылмайды. Графикалық ортасы жоқ Linux жүйесінде браузер фондық режимде жұмыс істейді. DuckDuckGo сұрауды алады; тексеру қажет болса, CapyLab тоқтайды.
+**3.1.0** әдепкіде фондық режимде жұмыс істейді. Браузер терезесін көру үшін `--show-browser` қолданыңыз. [Жеке жергілікті чат](docs/custom-local-chats.md) модель серверінсіз stdin/stdout арқылы қосылады.
 
 ## Мүмкіндіктері
 
@@ -95,7 +79,7 @@ uvx capylab
 uvx capylab --backend openai --base-url http://127.0.0.1:8080 --model MODEL_ID
 ```
 
-ChatGPT немесе Codex моделіңіз тұрған компьютердің терминалына қол жеткізсе, [AGENTS.md](AGENTS.md) нұсқаулығын қараңыз. [Толық баптау нұсқаулығы](docs/capylab-setup.md).
+[Толық баптау нұсқаулығы](docs/capylab-setup.md) · [Жеке жергілікті чатты қосу](docs/custom-local-chats.md).
 
 ### Қосымша пәрмендер мен тапсырма үлгілері
 

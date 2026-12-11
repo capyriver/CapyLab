@@ -75,8 +75,8 @@ def _action_parameters(name: str, arguments: dict) -> tuple:
 class BrowserSession:
     """One temporary Chromium browser; no connector configuration or server process."""
 
-    def __init__(self, path: str | None = None, *, watch: bool = False):
-        self._browser = Browser(headed=watch, path=path, profile_dir=None, watch=watch)
+    def __init__(self, path: str | None = None, *, show_browser: bool = False):
+        self._browser = Browser(headed=show_browser, path=path, profile_dir=None)
         self._actions = {
             "open_url": self._browser.open_url,
             "web_search": self._search,
@@ -105,7 +105,7 @@ class BrowserSession:
             values = _action_parameters(name, arguments)
             if name in {"open_url", "web_search"}:
                 started = await self._browser.ensure()
-                if started and self._browser.headed and self._browser.watch:
+                if started and self._browser.headed:
                     # Activate the dedicated tab; a window still in background
                     # on startup can discard its first native pointer event.
                     assert self._browser.cdp is not None
@@ -113,14 +113,7 @@ class BrowserSession:
             elif not self._browser.alive():
                 # Do not replay actions tied to a stale observation after a browser crash.
                 raise ValueError("The browser session stopped; start a new task")
-            if self._browser.watch:
-                await self._browser.show_watch(name)
-            try:
-                observation = await self._actions[name](*values)
-            finally:
-                if self._browser.watch:
-                    # Navigation replaces the UI; also stop the busy state on errors.
-                    await self._browser.show_watch(name, phase="after")
+            observation = await self._actions[name](*values)
         except (ValueError, CDPError, ConnectionError, OSError, RuntimeError) as exc:
             detail = mask_secrets(str(exc))
             raise BrowserActionError(clip(detail, 400) or "The browser did not respond") from None

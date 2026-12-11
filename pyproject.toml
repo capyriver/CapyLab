@@ -10,7 +10,7 @@ readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
 authors = [{ name = "CapyRiver" }]
-keywords = ["model-context-protocol", "browser", "chrome", "cdp", "llm", "ollama", "agent", "claude"]
+keywords = ["local-llm", "browse", "chrome", "cdp", "ollama", "stdio", "browser-automation"]
 classifiers = [
     "Development Status :: 5 - Production/Stable",
     "Environment :: Console",
@@ -41,11 +41,7 @@ Issues = "https://github.com/capyriver/CapyLab/issues"
 Changelog = "https://github.com/capyriver/CapyLab/blob/main/CHANGELOG.md"
 
 [tool.setuptools]
-packages = ["capylab_skill"]
-py-modules = ["capylab_cli", "capylab_agent", "capylab_browser", "capylab_browser_core", "capylab_models", "capylab_watch_art"]
-
-[tool.setuptools.package-data]
-capylab_skill = ["SKILL.md"]
+py-modules = ["capylab_cli", "capylab_agent", "capylab_browser", "capylab_browser_core", "capylab_models", "capylab_stdio"]
 
 [tool.setuptools.dynamic]
 version = { attr = "capylab_browser_core.__version__" }
