@@ -5,7 +5,8 @@
 </p>
 
 <p align="center">
-  <img src="assets/banner-classic-browser.svg" width="100%" alt="CapyLab: Give your local model a real browser" />
+  <a href="assets/readme/demos/capylab-live-iana.mp4"><img src="assets/readme/demos/capylab-live-iana.gif" width="100%" alt="IANA сайтындағы CapyLab және жергілікті Qwen3 4B көрсетілімі" /></a><br />
+  <sub><a href="assets/readme/demos/capylab-live-iana.mp4">Көрсетілімді көру (12 с, MP4)</a><br />Жергілікті Qwen3 4B IANA сайтын llama.cpp арқылы ашты. 34,9 секундтық көрсетілімде күту уақыты қысқартылған.</sub>
 </p>
 
 <h1 align="center">CapyLab</h1>
@@ -23,8 +24,6 @@
   <a href="https://github.com/capyriver/CapyLab/blob/main/docs/capylab-setup.md"><img src="assets/icons/capy-plug.svg" width="22" height="22" alt="" /> Баптау</a>
   &nbsp;·&nbsp;
   <a href="#жиі-қойылатын-сұрақтар"><img src="assets/icons/capy-question.svg" width="22" height="22" alt="" /> Жиі қойылатын сұрақтар</a>
-  &nbsp;·&nbsp;
-  <a href="#браузердің-көрсетілімі">Браузердің көрсетілімі</a>
   &nbsp;·&nbsp;
   <a href="#қосымша-пәрмендер-мен-тапсырма-үлгілері">Пәрмендер</a>
   <br />
@@ -127,26 +126,3 @@ OpenAI-мен үйлесімді жергілікті сервер JSON жауа
 - **Браузер не модель табылмаса не істеу керек?** Браузер файлының жолын, жергілікті сервер мекенжайын және JSON режимін [баптау нұсқаулығынан](docs/capylab-setup.md) қараңыз.
 
 [Өзгерістер тарихы](CHANGELOG.md) · [MIT лицензиясы](LICENSE)
-
----
-
-## Браузердің көрсетілімі
-
-**Нақты сайт · llama.cpp арқылы іске қосылған Qwen3 4B.** CapyLab [IANA-ның Example Domains бетін](https://www.iana.org/help/example-domains) ашады. Жергілікті модель терминалда бет тақырыбын және екі домен атауын көрсетеді. Орындау 34,9 секундқа созылды; 12 секундтық бейнеде күту уақыты қысқартылған.
-
-<p align="center">
-  <a href="assets/readme/demos/capylab-live-iana.mp4"><img src="assets/readme/demos/capylab-live-iana.gif" width="640" alt="IANA сайтындағы CapyLab және жергілікті Qwen3 4B көрсетілімі" /></a><br />
-  <sub><a href="assets/readme/demos/capylab-live-iana.mp4">Көрсетілімді көру (12 с, MP4)</a></sub>
-</p>
-
-<details>
-<summary>Жергілікті беттегі сценарийлік көрсетілім</summary>
-
-<p align="center">
-  <a href="https://github.com/capyriver/CapyLab/blob/main/assets/readme/demos/capylab-orange-demo.mp4"><img src="assets/readme/demos/capylab-orange-demo.gif" width="640" alt="CapyLab Chromium жүйесінде: сілтемені басу, бетті айналдыру және жібермей мәтін енгізу" /></a><br />
-  <sub><a href="https://github.com/capyriver/CapyLab/blob/main/assets/readme/demos/capylab-orange-demo.mp4">Толық бейне (15 с, MP4)</a></sub>
-</p>
-
-Басу, айналдыру және жібермей енгізу. Chromium арқылы жергілікті бетте сценариймен жазылған.
-
-</details>

@@ -5,7 +5,8 @@
 </p>
 
 <p align="center">
-  <img src="assets/banner-classic-browser.svg" width="100%" alt="CapyLab: Give your local model a real browser" />
+  <a href="assets/readme/demos/capylab-live-iana.mp4"><img src="assets/readme/demos/capylab-live-iana.gif" width="100%" alt="Живой прогон CapyLab на сайте IANA с локальной моделью Qwen3 4B" /></a><br />
+  <sub><a href="assets/readme/demos/capylab-live-iana.mp4">Смотреть живое демо (12 с, MP4)</a><br />Локальный Qwen3 4B через llama.cpp на сайте IANA. Прогон: 34,9 с; паузы сокращены.</sub>
 </p>
 
 <h1 align="center">CapyLab</h1>
@@ -23,8 +24,6 @@
   <a href="https://github.com/capyriver/CapyLab/blob/main/docs/capylab-setup.md"><img src="assets/icons/capy-plug.svg" width="22" height="22" alt="" /> Настройка</a>
   &nbsp;·&nbsp;
   <a href="#частые-вопросы"><img src="assets/icons/capy-question.svg" width="22" height="22" alt="" /> Частые вопросы</a>
-  &nbsp;·&nbsp;
-  <a href="#демонстрации-браузера">Демонстрации браузера</a>
   &nbsp;·&nbsp;
   <a href="#дополнительные-команды-и-примеры-задач">Команды</a>
   <br />
@@ -127,26 +126,3 @@ uvx capylab --backend openai --base-url http://127.0.0.1:8080 --model MODEL_ID
 - **Что делать, если браузер или модель не найдены?** В [руководстве](docs/capylab-setup.md) есть настройка пути к браузеру, адреса локального сервера и режима JSON.
 
 [История изменений](CHANGELOG.md) · [Лицензия MIT](LICENSE)
-
----
-
-## Демонстрации браузера
-
-**Живой сайт · Qwen3 4B через llama.cpp.** CapyLab открывает [страницу IANA Example Domains](https://www.iana.org/help/example-domains), а локальная модель выводит в терминал заголовок и два домена. Прогон занял 34,9 с; в 12-секундном ролике паузы сокращены.
-
-<p align="center">
-  <a href="assets/readme/demos/capylab-live-iana.mp4"><img src="assets/readme/demos/capylab-live-iana.gif" width="640" alt="Живой прогон CapyLab на сайте IANA с локальной моделью Qwen3 4B" /></a><br />
-  <sub><a href="assets/readme/demos/capylab-live-iana.mp4">Смотреть живое демо (12 с, MP4)</a></sub>
-</p>
-
-<details>
-<summary>Сценарное демо на локальной странице</summary>
-
-<p align="center">
-  <a href="https://github.com/capyriver/CapyLab/blob/main/assets/readme/demos/capylab-orange-demo.mp4"><img src="assets/readme/demos/capylab-orange-demo.gif" width="640" alt="CapyLab в Chromium: клик по ссылке, прокрутка до источника и ввод без отправки" /></a><br />
-  <sub><a href="https://github.com/capyriver/CapyLab/blob/main/assets/readme/demos/capylab-orange-demo.mp4">Полное видео (15 с, MP4)</a></sub>
-</p>
-
-Клик, прокрутка и ввод без отправки. Запись из Chromium на локальной странице; действия заданы сценарием.
-
-</details>
