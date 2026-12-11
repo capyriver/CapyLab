@@ -5,7 +5,8 @@
 </p>
 
 <p align="center">
-  <img src="assets/banner-classic-browser.svg" width="100%" alt="CapyLab: Give your local model a real browser" />
+  <a href="assets/readme/demos/capylab-live-iana.mp4"><img src="assets/readme/demos/capylab-live-iana.gif" width="100%" alt="Live CapyLab run on IANA with a local Qwen3 4B model" /></a><br />
+  <sub><a href="assets/readme/demos/capylab-live-iana.mp4">Watch the live demo (12 s, MP4)</a><br />Local Qwen3 4B via llama.cpp on IANA. Actual run: 34.9 s; pauses shortened.</sub>
 </p>
 
 <h1 align="center">CapyLab</h1>
@@ -23,8 +24,6 @@
   <a href="https://github.com/capyriver/CapyLab/blob/main/docs/capylab-setup.md"><img src="assets/icons/capy-plug.svg" width="22" height="22" alt="" /> Setup</a>
   &nbsp;·&nbsp;
   <a href="#faq"><img src="assets/icons/capy-question.svg" width="22" height="22" alt="" /> FAQ</a>
-  &nbsp;·&nbsp;
-  <a href="#browser-demos">Browser demos</a>
   &nbsp;·&nbsp;
   <a href="#extra-commands-and-practice-tasks">Commands</a>
   <br />
@@ -127,26 +126,3 @@ Try at the prompt:
 - **What if it can't find the browser or model?** See the [setup guide](docs/capylab-setup.md) for executable paths, local endpoints, and JSON mode.
 
 [Changelog](CHANGELOG.md) · [MIT License](LICENSE)
-
----
-
-## Browser demos
-
-**Live website · Qwen3 4B via llama.cpp.** CapyLab opens [IANA’s Example Domains page](https://www.iana.org/help/example-domains) and the local model returns its heading and two domain names in the terminal. The run took 34.9 s; idle pauses are shortened in the 12 s clip.
-
-<p align="center">
-  <a href="assets/readme/demos/capylab-live-iana.mp4"><img src="assets/readme/demos/capylab-live-iana.gif" width="640" alt="Live CapyLab run on IANA with a local Qwen3 4B model" /></a><br />
-  <sub><a href="assets/readme/demos/capylab-live-iana.mp4">Watch the live demo (12 s, MP4)</a></sub>
-</p>
-
-<details>
-<summary>Scripted local clip</summary>
-
-<p align="center">
-  <a href="https://github.com/capyriver/CapyLab/blob/main/assets/readme/demos/capylab-orange-demo.mp4"><img src="assets/readme/demos/capylab-orange-demo.gif" width="640" alt="CapyLab in Chromium: click a link, scroll to a source, and type without submitting" /></a><br />
-  <sub><a href="https://github.com/capyriver/CapyLab/blob/main/assets/readme/demos/capylab-orange-demo.mp4">Full video (15 s, MP4)</a></sub>
-</p>
-
-Click, scroll, and type without submitting. Recorded in Chromium on a local test page with scripted actions.
-
-</details>
