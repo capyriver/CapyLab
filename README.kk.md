@@ -1,7 +1,7 @@
 <p align="center"><a href="README.md">English</a> &nbsp;·&nbsp; <a href="README.zh.md">简体中文</a> &nbsp;·&nbsp; <a href="README.ru.md">Русский</a> &nbsp;·&nbsp; <b>Қазақша</b></p>
 
 <p align="center">
-  <img src="assets/capylab-logo.jpg" width="200" alt="CapyLab logo" />
+  <img src="https://raw.githubusercontent.com/capyriver/Capy/main/assets/capy.gif" width="100%" alt="Capy — animated capybara at sunset" />
 </p>
 
 <h1 align="center">CapyLab</h1>
