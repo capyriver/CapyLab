@@ -1,9 +1,9 @@
 # CapyLab: управление Windows (предпросмотр)
 
-Это исходники тестовой сборки, не релиз PyPI. Обычная команда `uvx capylab` из PyPI пока устанавливает старый пакет. Распакуйте этот архив и из его корня запустите в интерактивном PowerShell **обычного пользователя**:
+Запустите в интерактивном PowerShell **обычного пользователя**:
 
 ```powershell
-uvx --from . capylab
+uvx capylab
 ```
 
 Выберите English, Русский, 中文 или Қазақша. Затем режим:
@@ -17,9 +17,9 @@ uvx --from . capylab
 **Первый тест без выключения**
 
 ```powershell
-uvx --from . capylab --desktop --language ru --permission-mode 3 "Открой Блокнот и напечатай CapyLab"
-uvx --from . capylab --desktop --language ru --permission-mode 3 "Открой https://example.com в браузере"
-uvx --from . capylab --desktop --language ru --permission-mode 3 --preview-shutdown "выключи компьютер"
+uvx capylab --desktop --language ru --permission-mode 3 "Открой Блокнот и напечатай CapyLab"
+uvx capylab --desktop --language ru --permission-mode 3 "Открой https://example.com в браузере"
+uvx capylab --desktop --language ru --permission-mode 3 --preview-shutdown "выключи компьютер"
 ```
 
 Для первых двух команд нужна запущенная локальная модель. Для выключения модель не нужна. Не убирайте `--preview-shutdown`, пока не готовы выключить ноутбук. Прямая команда «выключи компьютер» в режиме 3 вызывает обычное локальное завершение работы, без принудительного закрытия приложений. Действию из вывода модели, заголовка окна или страницы выключение недоступно.
