@@ -29,6 +29,27 @@ def main(argv: list[str] | None = None) -> None:
         for sig in (signal.SIGTERM, getattr(signal, "SIGHUP", None)):
             if sig is not None:
                 signal.signal(sig, _shutdown)
+    if not args and sys.stdin.isatty() and sys.stdout.isatty():
+        import os
+        from capylab_setup import choose
+
+        try:
+            language, permission, task = choose()
+        except (KeyboardInterrupt, EOFError):
+            return
+        flags = ["--language", language, "--permission-mode", str(permission)]
+        if os.name == "nt" and not task.lower().startswith("web:"):
+            from capylab_desktop import main as desktop_main
+
+            desktop_main([*flags, "--", task])
+        else:
+            agent_main([*flags, "--", task[4:].strip() if task.lower().startswith("web:") else task])
+        return
+    if args and args[0] == "--desktop":
+        from capylab_desktop import main as desktop_main
+
+        desktop_main(args[1:])
+        return
     if args and args[0] == "--stdio":
         from capylab_stdio import main as stdio_main
 
