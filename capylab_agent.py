@@ -317,6 +317,7 @@ async def connect(args):
     browser = BrowserSession(path=args.browser, show_browser=args.show_browser)
     model_timeout = getattr(args, "model_timeout", DEFAULT_MODEL_TIMEOUT)
     plain_json = getattr(args, "plain_json", False)
+    from capylab_setup import browser_permission
 
     async def request_model(http, body):
         nonlocal plain_json
@@ -339,6 +340,10 @@ async def connect(args):
         timeout = httpx.Timeout(model_timeout, connect=min(5, model_timeout))
         async with httpx.AsyncClient(timeout=timeout, trust_env=False) as http:
             async def complete(messages, available, observation):
+                lang = getattr(args, "language", "en")
+                if lang != "en":
+                    messages = [dict(m) for m in messages]
+                    messages[0]["content"] += f" Give the final user-facing answer in language {lang}."
                 body = {"model": model, "messages": messages, "stream": False}
                 if args.backend == "ollama":
                     body.update({"format": action_schema(available, observation), "options": {"temperature": 0}})
@@ -369,6 +374,7 @@ async def connect(args):
                     raise ModelResponseError("Model endpoint returned no usable message content") from None
 
             async def call(name, kwargs):
+                browser_permission(getattr(args, "permission_mode", None), getattr(args, "language", "en"), name, kwargs)
                 try:
                     return await browser.call(name, kwargs)
                 except BrowserActionError as exc:
@@ -390,7 +396,9 @@ async def connect(args):
 
 def main(argv=None):
     p = argparse.ArgumentParser(prog="capylab", description="Connect a local chat model to a Chromium browser. No MCP or connectors.",
-        epilog="Custom local chats can connect over standard streams: capylab --stdio --help.")
+        epilog="Windows desktop preview: capylab --desktop --help. Custom chats: capylab --stdio --help.")
+    p.add_argument("--permission-mode", type=int, choices=(1, 2, 3), help=argparse.SUPPRESS)
+    p.add_argument("--language", choices=("en","ru","zh","kk"), default="en", help=argparse.SUPPRESS)
     p.add_argument("--backend", choices=("ollama", "openai"), default="ollama")
     p.add_argument("--model", default=os.environ.get("CAPYLAB_MODEL"),
                    help="local model ID (default: CAPYLAB_MODEL or local model discovery)")
