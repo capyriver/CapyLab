@@ -4,6 +4,7 @@ from __future__ import annotations
 import base64
 import ctypes as C
 from ctypes import wintypes as W
+from contextlib import contextmanager
 from dataclasses import dataclass
 import io
 import json
@@ -12,7 +13,8 @@ import os
 import subprocess
 import time
 
-from capylab_desktop import APPS, TAB_KEYS, DesktopError
+from capylab_desktop import APPS, TAB_KEYS, DesktopError, DesktopStopped
+from capylab_activity import CONFIRM_TITLE, DesktopActivity
 
 
 @dataclass(frozen=True)
@@ -51,6 +53,8 @@ class WindowsDesktop:
         self.ids = {}
         self.snapshot = None
         self.next_image = None
+        self._activity = None
+        self.activity_stopped = False
         self.user = C.WinDLL("user32", use_last_error=True)
         self.kernel = C.WinDLL("kernel32", use_last_error=True)
         self.enum_cb = C.WINFUNCTYPE(W.BOOL, W.HWND, W.LPARAM)
@@ -86,6 +90,7 @@ class WindowsDesktop:
         bind(u, "ShowWindowAsync", W.BOOL, W.HWND, C.c_int)
         bind(u, "SetForegroundWindow", W.BOOL, W.HWND)
         bind(u, "MessageBoxW", C.c_int, W.HWND, W.LPCWSTR, W.LPCWSTR, W.UINT)
+        bind(u, "GetAsyncKeyState", C.c_short, C.c_int)
         bind(u, "GetCursorPos", W.BOOL, C.POINTER(W.POINT))
         bind(u, "SetCursorPos", W.BOOL, C.c_int, C.c_int)
         bind(u, "WindowFromPoint", W.HWND, W.POINT)
@@ -98,7 +103,26 @@ class WindowsDesktop:
         bind(k, "GetSystemDirectoryW", W.UINT, W.LPWSTR, W.UINT)
         bind(k, "GetWindowsDirectoryW", W.UINT, W.LPWSTR, W.UINT)
 
+    @contextmanager
+    def activity(self, on_cancel):
+        tracker = DesktopActivity(self, on_cancel)
+        self._activity = tracker
+        self.activity_stopped = False
+        try:
+            with tracker:
+                yield
+        finally:
+            self.activity_stopped = tracker.stopped.is_set()
+            self._activity = None
+            self.snapshot = self.next_image = None
+
+    def check_running(self):
+        tracker = self._activity
+        if tracker is not None and (tracker.stopped.is_set() or self.user.GetAsyncKeyState(0x1B) & 0x8000):
+            raise DesktopStopped()
+
     def require_desktop(self):
+        self.check_running()
         desk = self.user.OpenInputDesktop(0, False, 1)
         if not desk:
             raise DesktopError("Unlock the interactive Windows desktop first.")
@@ -171,8 +195,11 @@ class WindowsDesktop:
                 message += f"\nApp: {target.app}\nWindow title (untrusted): {target.title}"
             if action == "observe":
                 message += "\nThe visible window area will be shown to your local model."
-        # Yes/No, default No, foreground, topmost. This call blocks further model actions.
-        return self.user.MessageBoxW(None, message, "CapyLab: confirm local action", 4 | 0x100 | 0x10000 | 0x40000) == 6
+        # OK/Cancel (default Cancel) accepts WM_CLOSE during the global Esc cancellation.
+        self.check_running()
+        response = self.user.MessageBoxW(None, message, CONFIRM_TITLE, 1 | 0x100 | 0x10000 | 0x40000)
+        self.check_running()
+        return response == 1
 
     def shutdown(self):
         self.require_desktop()
@@ -180,6 +207,7 @@ class WindowsDesktop:
             return
         if not self.allow_shutdown:
             raise DesktopError("Shutdown is disabled.")
+        self.check_running()
         result = subprocess.run([os.path.join(self.system, "shutdown.exe"), "/s", "/t", "0"],
                                 shell=False, timeout=10, capture_output=True)
         if result.returncode:
@@ -190,9 +218,12 @@ class WindowsDesktop:
         if self.identify(target.hwnd) != target:
             raise DesktopError("The approved window changed.")
         if self.user.IsIconic(target.hwnd):
+            self.check_running()
             self.user.ShowWindowAsync(target.hwnd, 9)
+        self.check_running()
         self.user.SetForegroundWindow(target.hwnd)
         for _ in range(10):
+            self.check_running()
             if self.user.GetForegroundWindow() == target.hwnd:
                 return
             time.sleep(.025)
@@ -220,6 +251,7 @@ class WindowsDesktop:
 
     def send(self, events):
         arr = (INPUT * len(events))(*events)
+        self.check_running()
         if self.user.SendInput(len(arr), arr, C.sizeof(INPUT)) != len(arr):
             raise DesktopError("Windows blocked or interrupted the input.")
 
@@ -236,9 +268,11 @@ class WindowsDesktop:
                 if not 0 < self.kernel.GetWindowsDirectoryW(root, len(root)) < len(root):
                     raise DesktopError("Could not locate Explorer.")
                 path = root.value
+            self.check_running()
             subprocess.Popen([os.path.join(path, APPS[data["app"]])], shell=False)
             return "Asked Windows to open " + data["app"]
         if action == "open_tab":
+            self.check_running()
             os.startfile(data["url"])
             return "Sent URL to the default browser; check the resulting window."
         self.stop_corner()
@@ -268,6 +302,7 @@ class WindowsDesktop:
             under = self.user.WindowFromPoint(point)
             if not under or self.user.GetAncestor(under, 2) != target.hwnd:
                 raise DesktopError("Another window covers the approved click point.")
+            self.check_running()
             if not self.user.SetCursorPos(point.x, point.y):
                 raise DesktopError("Could not position the pointer.")
             if self.user.GetForegroundWindow() != target.hwnd:
