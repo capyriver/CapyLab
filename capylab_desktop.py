@@ -17,6 +17,10 @@ SAFE_INPUT = BROWSERS | {"notepad.exe","calculatorapp.exe","windowscalculator.ex
 class DesktopError(Exception):
     pass
 
+class DesktopStopped(DesktopError):
+    """The owner stopped the in-progress desktop task."""
+
+
 def plain(value, limit):
     if (type(value) is not str or not value.strip() or len(value) > limit
             or any(not c.isprintable() for c in value)):
@@ -176,17 +180,38 @@ async def model_loop(task, steps, complete, desktop, trace=None, language="en"):
 
 async def run_local(args, desktop):
     import asyncio
-    import httpx
 
-    from capylab_agent import AgentError, local_endpoint, resolve_model
+    from capylab_agent import local_endpoint, resolve_model
     if args.base_url:
         u = urlsplit(args.base_url)
         if u.hostname not in {"127.0.0.1", "::1"}:
             raise DesktopError("Desktop mode needs a literal loopback model address (127.0.0.1 or ::1).")
     endpoint = local_endpoint(args.backend, args.base_url)
+    # Model selection can prompt in the terminal. The desktop is not under control yet.
     model = await resolve_model(args, endpoint)
+    task = asyncio.current_task()
+    loop = asyncio.get_running_loop()
+    try:
+        with desktop.activity(lambda: loop.call_soon_threadsafe(task.cancel)):
+            desktop.check_running()
+            result = await run_model(args, desktop, endpoint, model)
+            desktop.check_running()
+            return result
+    except asyncio.CancelledError:
+        if desktop.activity_stopped:
+            raise DesktopStopped() from None
+        raise
+
+
+async def run_model(args, desktop, endpoint, model):
+    import asyncio
+    import httpx
+
+    from capylab_agent import AgentError
+
     async with httpx.AsyncClient(timeout=args.model_timeout, trust_env=False, follow_redirects=False) as http:
         async def complete(messages):
+            desktop.check_running()
             body = {"model":model, "messages":messages, "stream":False}
             if args.backend == "ollama":
                 body.update(format="json", options={"temperature":0, "num_predict":400})
@@ -194,6 +219,7 @@ async def run_local(args, desktop):
                 body.update(temperature=0, max_tokens=400)
             try:
                 response = await asyncio.wait_for(http.post(endpoint, json=body), args.model_timeout)
+                desktop.check_running()
                 response.raise_for_status()
                 payload = response.json()
                 msg = payload["message"] if args.backend == "ollama" else payload["choices"][0]["message"]
@@ -245,12 +271,11 @@ def main(argv=None):
         desktop = WindowsDesktop(vision=args.vision, preview_shutdown=args.preview_shutdown,
                                  allow_shutdown=owner_asked_shutdown(args.task),
                                  mode=args.permission_mode)
-        print("Desktop session active. Confirm actions on Windows. Ctrl+C or a pointer corner stops input.", flush=True)
         if owner_asked_shutdown(args.task):
             print(execute('{"action":"shutdown"}', desktop, owner_shutdown=True)[1])
         else:
             print(asyncio.run(run_local(args, desktop)))
-    except KeyboardInterrupt:
+    except (KeyboardInterrupt, DesktopStopped):
         p.exit(130, "Desktop session stopped.\n")
     except (AgentError, DesktopError, OSError, subprocess.SubprocessError) as exc:
         p.exit(1, f"capylab: {exc}\n")

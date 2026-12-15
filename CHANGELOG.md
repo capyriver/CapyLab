@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.3.0
+
+- Windows desktop sessions now show a Prism-colored border and a centered notice while the local model is active.
+- Press Esc to remove the indicator, cancel the current model request, and prevent further desktop actions. The local model server remains open. Browser-only mode is unchanged.
+
 ## 3.1.0.0
 
 - CapyLab runs with local models and custom local chats.
